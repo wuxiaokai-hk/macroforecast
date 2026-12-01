@@ -261,9 +261,13 @@ class DeepModel:
         Returns:
             list of dict rows.
         """
-        if self.kind != "tft" or not self._models:
+        none = [{"model": self.name, "term": "(own history only)",
+                 "reading": "no macro inputs: the network uses the target's own history (and the dummy quarters) only"
+                 + ("" if self.kind in NO_COV else "; it was given no drivers because no literature core model "
+                    "resolved to series in the macro data")}]
+        if self.kind != "tft" or not self._models or not self.features:
             return [{"model": self.name, "term": f, "reading": "see the scenario effect: networks have no coefficients"}
-                    for f in self.features] or [{"model": self.name, "term": "(own history only)", "reading": self.note}]
+                    for f in self.features] or none
         try:
             from darts.explainability import TFTExplainer
             cols = self._cov_cols(P)
@@ -291,7 +295,7 @@ class DeepModel:
             return rows
         except Exception as ex:                                  # explainability is optional
             return [{"model": self.name, "term": f, "reading": f"TFT importance not available ({type(ex).__name__})"}
-                    for f in self.features]
+                    for f in self.features] or none
 
     def forecast(self, P, origin, H):
         """Part of the model interface (see src/models/zoo.py): average of the networks' forecasts, back in growth units.

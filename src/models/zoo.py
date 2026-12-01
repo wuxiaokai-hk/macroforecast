@@ -410,6 +410,9 @@ def build(cfg, ctx, sel, log=print):
         else:
             for kind in dcfg["models"]:
                 feats = [] if kind in deep.NO_COV else core
+                if kind not in deep.NO_COV and not feats:
+                    log(f"  {deep.DEEP_LABELS[kind]}: no literature core drivers resolved for this target, so it gets "
+                        "no macro inputs (own history and dummies only)")
                 how = {"tide": "drivers' scenario paths as known future inputs",
                        "tft": "drivers' scenario paths as known future inputs (attention + LSTM)",
                        "tsmixer": "drivers' scenario paths as known future inputs",
