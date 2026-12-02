@@ -133,8 +133,14 @@ class ECM(ARDL):
         if fast:
             return self
         try:                                                  # Engle-Granger: is the long-run error stationary?
+            # The error is a residual from an estimated regression, so the ordinary ADF p-value is too lenient:
+            # use MacKinnon's cointegration p-value for 1 + (number of long-run regressors) variables, as
+            # statsmodels' coint() does (ADF on the residual without a constant, cointegrating regression
+            # with a constant).
+            from statsmodels.tsa.adfvalues import mackinnonp
             from statsmodels.tsa.stattools import adfuller
-            self.eg_p = float(adfuller(self.ect.loc[start:end].dropna(), autolag="AIC")[1])
+            stat = adfuller(self.ect.loc[start:end].dropna(), autolag="AIC", regression="n")[0]
+            self.eg_p = float(mackinnonp(stat, regression="c", N=1 + len(self.lr_names)))
         except Exception:
             self.eg_p = np.nan
         return self
