@@ -124,7 +124,8 @@ def score(cfg, models, ranking, run_dir, basis, log=print):
     R = ranking[(ranking["family"] != "Look-ahead check") & ranking[col].notna()].copy()
     if R.empty:
         return None
-    best_err = float(R[col].min())
+    full = R[R["complete_origins"].fillna(True).astype(bool)] if "complete_origins" in R else R
+    best_err = float((full if len(full) else R)[col].min())     # the yardstick: only models scored on every origin
     rd = lambda *p: pd.read_csv(os.path.join(run_dir, *p)) if os.path.exists(os.path.join(run_dir, *p)) \
         else pd.DataFrame()  # noqa: E731
     drv = rd("comparison", "3_drivers.csv")
@@ -187,6 +188,9 @@ def score(cfg, models, ranking, run_dir, basis, log=print):
         if mc > 0 and focus_n and not (np.isfinite(cov) and cov >= mc - 1e-9):
             why_not.append(f"responds to {0 if not np.isfinite(cov) else cov:.0%} of the focus drivers "
                            f"(needs {mc:.0%}): cannot answer what-if questions about them")
+        if "complete_origins" in r.index and pd.notna(r["complete_origins"]) and not bool(r["complete_origins"]):
+            why_not.append(f"scored at only {int(r.get('origins_scored', 0))} out-of-sample origins "
+                           f"({float(r.get('share_of_benchmark_origins', 0)):.0%} of the benchmark's)")
         if st.get("require_stable", True) and m is not None:      # explosive / unit-root / no error correction
             stb = stability.check(m)
             if stb and not stb["stable"]:

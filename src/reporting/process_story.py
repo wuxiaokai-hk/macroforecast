@@ -242,6 +242,8 @@ class Story:
             self.HZ = [h for h in self.HZ if h <= self.HM] or [self.HM]
         self.HAVE_OOS = not self.oos.empty and f"avg_1_{self.HM}_pct" in self.oos
         rank = (self.oos[self.oos["family"] != "Look-ahead check"] if self.HAVE_OOS else self.comp).copy()
+        if "complete_origins" in rank:                # scored at too few origins: a different period, not ranked
+            rank = rank[rank["complete_origins"].fillna(True).astype(bool)]
         rank = rank.drop(columns=["drivers"], errors="ignore").merge(self.mlist[["model", "drivers"]], on="model",
                                                                       how="left")
         rank["n_vars"] = rank["drivers"].map(self._n_vars)

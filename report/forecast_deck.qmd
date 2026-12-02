@@ -119,6 +119,8 @@ FAM_COL = {"Benchmark": "grey", "Data-driven": "teal", "Literature": "gold", "Hy
            "Auto ARDL": "3B5BA5", "Same growth as a driver": "8A6D3B", "Horizon combination": "B5487A"}
 
 ranking = (oos[oos["family"] != "Look-ahead check"] if HAVE_OOS else comp).copy()
+if "complete_origins" in ranking:                 # scored at too few origins: a different period, not ranked
+    ranking = ranking[ranking["complete_origins"].fillna(True).astype(bool)]
 basis = "out of sample, re-selected at every origin" if HAVE_OOS else "rolling backtest"
 ranking = ranking.drop(columns=["drivers"], errors="ignore").merge(mlist[["model", "drivers"]], on="model", how="left")
 

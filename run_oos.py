@@ -99,7 +99,15 @@ def run(cfg, args):
     if hc_rows is not None:                       # horizon combinations, chosen from errors realised at each origin
         E = pd.concat([E, hc_rows.drop(columns=["chosen"]).assign(drivers=hc_rows["chosen"])], ignore_index=True)
     hz = sorted({h for h in cfg["sample"]["report_horizons"] if h <= H} or {H})
-    by_h, summ, dm, stab = oos.summarise(E, picks, H, hz)
+    by_h, summ, dm, stab = oos.summarise(E, picks, H, hz, float(cfg["oos"].get("min_origin_share", 0.8)))
+    part = summ[~summ["complete_origins"]]
+    if len(part):                                 # say so: their averages cover a shorter, different period
+        log(f"\nScored at too few origins (under {float(cfg['oos'].get('min_origin_share', 0.8)):.0%} of the "
+            "benchmark's), so not ranked and not recommended - compare them with 'vs_AR_same_origins' instead:")
+        for _, r in part.iterrows():
+            log(f"  {r['model']}: {r['origins_scored']} origins "
+                f"({r['share_of_benchmark_origins']:.0%}); vs AR(1) on the same origins "
+                f"{r[f'vs_AR_same_origins_1_{max(hz)}_pct']:+.1f}%")
     log("Holdout ...")
     hold = oos.holdout(cfg, ctx, approaches, cache)
 

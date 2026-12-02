@@ -78,7 +78,8 @@ DEFAULTS = {
                   "min_coverage": 0.25, "max_drivers": 5, "transparency": {}, "require_stable": True},
     "oos": {"first_origin": None, "step": 4, "horizon": None, "window": "expanding", "window_length": 40,
             "holdout_quarters": 8, "macro_vintages": {"file": None},
-            "window_check": {"enabled": True, "recent_quarters": [60]}},
+            "window_check": {"enabled": True, "recent_quarters": [60]},
+            "min_origin_share": 0.8},
     "final_model": {"min_vars": 1, "max_vars": 3, "t_min": 1.96, "vif_max": 5.0, "one_per_theme": True,
                     "required_themes": [], "n_oos_candidates": 300, "selection_tolerance": 0.05},
 }

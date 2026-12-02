@@ -384,12 +384,15 @@ def _with_base(ctx, base):
     return c
 
 
-def summarise(E, picks, H, horizons):
+def summarise(E, picks, H, horizons, min_share=0.8):
     """Summarise out-of-sample errors: MAPE, RMSE, bias and Theil's U by horizon, and the averages
     over 1..h for each comparison horizon.
 
     Args:
         E: errors from run_oos. picks: drivers by origin. H: horizon. horizons: comparison horizons.
+        min_share: a model scored at fewer than this share of the AR(1) benchmark's origins is flagged
+            (complete_origins False) and not ranked: its average covers a different, shorter period. This happens
+            when a model only exists at some origins, e.g. a tested twin that has no passing driver elsewhere.
 
     Returns:
         (summary per model, errors by horizon).
@@ -418,7 +421,23 @@ def summarise(E, picks, H, horizons):
     if b is not None:
         for h in horizons:
             summ[f"vs_AR_1_{h}_pct"] = (1 - summ[f"avg_1_{h}_pct"] / b[f"avg_1_{h}_pct"]) * 100
-    summ[f"rank_1_{max(horizons)}"] = summ[f"avg_1_{max(horizons)}_pct"].rank(method="min").astype("Int64")
+    # coverage: a model scored on fewer origins than the benchmark is averaged over a different period
+    hm = max(horizons)
+    n_or = Ex.groupby("model")["origin"].nunique()
+    nb = n_or.get("AR(1) benchmark", n_or.max() if len(n_or) else 0)
+    summ["origins_scored"] = summ["model"].map(n_or).fillna(0).astype(int)
+    summ["share_of_benchmark_origins"] = summ["origins_scored"] / nb if nb else np.nan
+    summ["complete_origins"] = summ["share_of_benchmark_origins"] >= min_share
+    # each model against AR(1) on exactly the origins the model was scored on (a fair comparison either way)
+    ar = Ex[Ex["model"] == "AR(1) benchmark"].set_index(["origin", "horizon_q"])["error"].abs()
+    same = []
+    for m in summ["model"]:
+        e = Ex[(Ex["model"] == m) & (Ex["horizon_q"] <= hm)].set_index(["origin", "horizon_q"])["error"].abs()
+        j = pd.concat([e, ar], axis=1, keys=["m", "ar"], join="inner").dropna()
+        same.append((1 - j["m"].mean() / j["ar"].mean()) * 100 if len(j) and j["ar"].mean() else np.nan)
+    summ[f"vs_AR_same_origins_1_{hm}_pct"] = same
+    ok = summ["complete_origins"]
+    summ[f"rank_1_{hm}"] = summ[f"avg_1_{hm}_pct"].where(ok).rank(method="min").astype("Int64")
     # Diebold-Mariano vs benchmark at the report horizons
     dm = []
     piv = Ex.pivot_table(index=["origin", "horizon_q"], columns="model", values="error")
