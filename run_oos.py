@@ -145,6 +145,24 @@ def run(cfg, args):
             log(f"  note: {low['model'].nunique()} model(s) use series missing from the vintages "
                 f"({', '.join(sorted(set(', '.join(low['drivers_not_in_vintage']).split(', ')) - {''})[:6])}); "
                 f"those take their {vintages.settings(cfg)['missing']} path (see 13_vintage_coverage)")
+    TB, FB = wout.get("twins_by_origin"), wout.get("failed_by_origin")
+    if isinstance(TB, pd.DataFrame) and len(TB):   # why a tested twin exists at some origins and not at others
+        cols_ = ["origin", "model", "family", "twin", "outcome", "original_drivers", "tested_drivers"]
+        tables["18_tested_twins_by_origin"] = TB[[c for c in cols_ if c in TB]]
+        cnt = TB[TB["twin"] != ""].groupby("twin")["origin"].nunique()
+        n_o = E["origin"].nunique()
+        few = cnt[cnt < n_o]
+        if len(few):
+            log(f"\nTested twins that exist at only some of the {n_o} origins (why: oos/18_tested_twins_by_origin):")
+            for t_, n_ in few.sort_values().items():
+                why_ = TB[(TB["twin"] == "") & (TB["model"] == t_.replace(" (tested)", ""))]["outcome"]
+                log(f"  {t_}: {n_} origins; elsewhere: " +
+                    "; ".join(f"{o_} ({c_}x)" for o_, c_ in why_.str[:60].value_counts().head(3).items()))
+    if isinstance(FB, pd.DataFrame) and len(FB):
+        tables["19_failed_by_origin"] = FB
+        log(f"\nModel failures by origin: {len(FB)} (oos/19_failed_by_origin); most frequent:")
+        for (m_, e_), c_ in FB.groupby(["model", "error"]).size().sort_values(ascending=False).head(8).items():
+            log(f"  {m_}: {c_} origins - {e_[:150]}")
     WD, WS = oos.window_check(E, wout.get("errors"), cfg, hz)
     if WD is not None:                            # does the older history help or hurt?
         tables.update({"15_window_check": WD.round(4), "16_window_check_summary": WS.round(4),

@@ -104,17 +104,22 @@ def select_at(cfg, ctx, approach_mod, end_pos, cache, approach):
     return cache.run(f"oos:{approach}:{ctx.idx[end_pos]}", comp, work, lambda *_: None)
 
 
-def models_at(cfg, ctx, approaches, end_pos, cache, full_sample_drivers=None):
+def models_at(cfg, ctx, approaches, end_pos, cache, full_sample_drivers=None, info=None):
     """Every model, specified with data up to end_pos only (plus the look-ahead variants, if given).
 
     Args:
         full_sample_drivers: drivers chosen with all data, for the look-ahead variants (None = none).
+        info: optional dict; receives "twins" (the tested-twin outcome of each model at this origin) and
+            "not_run" (models that could not be built), so a model missing at some origins can be explained.
     """
     sel = {ap: select_at(cfg, ctx, mod, end_pos, cache, ap) for ap, mod in approaches.items()}
     c = truncated(ctx, end_pos, cfg)
     with contextlib.redirect_stdout(io.StringIO()):
-        models, notes, _ = zoo.build(cfg, c, {ap: {k: v for k, v in s.items() if k != "est_start"}
-                                              for ap, s in sel.items()}, log=lambda *_: None)
+        models, notes, extra_ = zoo.build(cfg, c, {ap: {k: v for k, v in s.items() if k != "est_start"}
+                                                   for ap, s in sel.items()}, log=lambda *_: None)
+    if info is not None:
+        info["twins"] = extra_.get("tested_twins")
+        info["not_run"] = extra_.get("models_not_run")
     keep_check = any(m.family == "Data-driven" for m in models)     # the check compares against data-driven models
     present = {m.name for m in models}
     for ap, feats in ((full_sample_drivers or {}).items() if keep_check else []):
@@ -226,13 +231,18 @@ def run_oos(cfg, ctx, approaches, full_sample_drivers, cache, store=None, vintag
     from . import vintages as vt
     vints = vt.load(cfg, log) if vintage_out is not None else {}
     vrows, vcov, wrows = [], [], []
+    twin_rows, fail_rows = [], []                    # why a model is missing at an origin
     alts = window_alternatives(cfg, ctx) if window_out is not None else []
     log(f"Out-of-sample: {len(origins)} origins {ctx.idx[origins[0]]}..{ctx.idx[origins[-1]]}, step {o['step']}, "
         f"horizon {H}, {o['window']} window" +
         (f"; window check: {base_window_label(cfg)} vs {', '.join(a[0] for a in alts)}" if alts else ""))
     for k, op in enumerate(origins):
         lab = ctx.idx[op]
-        models, sel, est = models_at(cfg, ctx, approaches, op, cache, full_sample_drivers)
+        info = {}
+        models, sel, est = models_at(cfg, ctx, approaches, op, cache, full_sample_drivers, info)
+        tw = info.get("twins")
+        if isinstance(tw, pd.DataFrame) and len(tw):
+            twin_rows.append(tw.assign(origin=str(lab)))
         est_full = cfg["sample"]["estimation_start"] if o["window"] == "expanding" else est
         # macro frame with the theme factors as estimated at this origin (their weights use data up to it)
         base_at = truncated(ctx, op, cfg).base if getattr(ctx, "factor_specs", None) else ctx.base
@@ -243,6 +253,8 @@ def run_oos(cfg, ctx, approaches, full_sample_drivers, cache, store=None, vintag
                 e, fc, act = forecast_errors(ctx, m, op, H, est_full, detail=True, mdf=base_at)
             except Exception as ex:                          # one model failing must not stop the test
                 failed[m.name] = f"{type(ex).__name__}: {ex}"
+                fail_rows.append({"origin": str(lab), "model": m.name, "family": m.family,
+                                  "error": f"{type(ex).__name__}: {str(ex)[:300]}"})
                 continue
             if V is not None:                                # the same model, forecasting with the macro forecast
                 try:
@@ -315,6 +327,8 @@ def run_oos(cfg, ctx, approaches, full_sample_drivers, cache, store=None, vintag
             log("  macro vintages: no origin had a vintage within oos.macro_vintages.max_age quarters")
     if window_out is not None:
         window_out["errors"] = pd.DataFrame(wrows)
+        window_out["twins_by_origin"] = pd.concat(twin_rows, ignore_index=True) if twin_rows else None
+        window_out["failed_by_origin"] = pd.DataFrame(fail_rows) if fail_rows else None
     return pd.DataFrame(rows), pd.DataFrame(picks), H
 
 
