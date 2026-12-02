@@ -31,6 +31,8 @@ def _drivers(m):
     cls = type(m).__name__
     if cls in SKIP_CLASSES or m.name in SEARCHED or m.name.endswith("(tested)"):
         return []
+    if getattr(m, "family", "") == "Explanatory":     # focus drivers always in, controls kept by double selection:
+        return []                                     # testing them away would bias the focus effects
     if cls == "AutoARDL":
         return [f"{b}|L0" for b in getattr(m, "bases", [])]
     feats = list(getattr(m, "features", None) or [])
