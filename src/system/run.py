@@ -2,8 +2,10 @@
 
 How it works
 
-1. Order. Targets are ordered so that every target comes after the targets it uses ("uses" in the config):
-   rates first, then the loans that respond to them, then the deposits that respond to rates and loans.
+1. Order. Targets are ordered so that every target comes after the targets it uses: rates first, then the
+   loans that respond to them, then the deposits that respond to rates and loans. Which target uses which is
+   given in the config ("uses"), found in the data (system.links: auto, a Granger-type test for every pair of
+   targets) or both (system.links: both); see src/system/links.py and system/0_target_links.csv.
 2. Chain. Each target runs through the complete single-target project (selection, every model family,
    backtest, formula, calculator), with the earlier targets added to its candidate drivers as series
    "SYS.<NAME>" (history = actual values, scenarios = the earlier target's forecast), optionally as a spread
@@ -40,6 +42,7 @@ from ..utils import target as tg
 from ..utils.io import Context, add_constructed, read_table, to_quarters
 
 DEFAULTS = {"presets": "fast", "hyperparameters": {}, "target_oos": False, "oos": True, "reconcile": True,
+            "links": "config", "link_lags": 2, "link_alpha": 0.05,
             "bvarx": {"enabled": True, "lambda": 0.2}, "sur": {"enabled": True, "simulations": 300},
             "vecm": {"enabled": True, "lambda": 0.2, "relations": []},
             "date_column": "date", "identities": [], "ratios": []}
@@ -194,9 +197,14 @@ def run_chain(scfg, base_cfg, data, out_dir, log=print):
     """Every target through the single-target project, in order. Returns {name: info}."""
     import macroforecast as mf
     from macroforecast.forecaster import PRESETS
+    from .links import resolve as resolve_links      # system.links: config, auto (from the data) or both
+    links_tab = resolve_links(scfg, data, (base_cfg.get("sample") or {}).get("dummy_quarters") or [], log)
     targets = order(scfg["targets"])
     inputs = os.path.join(out_dir, "system", "inputs")
     os.makedirs(inputs, exist_ok=True)
+    if len(links_tab):
+        links_tab.to_csv(os.path.join(out_dir, "system", "0_target_links.csv"), index=False)
+    log("System order: " + " -> ".join(t["name"] for t in targets))
     done, outs = {}, {}
     for t in targets:
         col = t["column"]

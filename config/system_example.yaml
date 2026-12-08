@@ -19,6 +19,11 @@ system:
   target_oos: false          # each target's own out-of-sample test (its earlier targets at their ACTUAL values)
   oos: true                  # the system's out-of-sample test: re-selection at every origin, chained forecasts
   reconcile: true
+  links: config              # which target feeds which: config (each target's `uses` below), auto (found in the
+                             #   data: a Granger-type test for every pair of targets, see system/0_target_links.csv)
+                             #   or both (`uses` kept, the data may add links that do not contradict them)
+  link_lags: 2               # lags in that test
+  link_alpha: 0.05           # a link needs p below this
   bvarx: {enabled: true, lambda: 0.2}   # lambda: prior std. dev. of cross-target effects (smaller = more shrinkage)
   sur: {enabled: true, simulations: 300}  # the chain's equations estimated jointly; fan charts from 300 joint draws
   vecm:                      # challenger with long-run relations between targets (error correction)

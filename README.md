@@ -228,7 +228,13 @@ Results go to `outputs/<run>/panel/`. They include driver selection (`P1`–`P3`
 
 ## Several related targets: the system (`run_system.py`, `src/system/`)
 
-For targets that affect each other, such as two loans, deposits and the bank's own rates, list them in one config (`config/system_example.yaml`). For each target, say what it may use:
+For targets that affect each other, such as two loans, deposits and the bank's own rates, list them in one config (`config/system_example.yaml`). For each target, say what it may use, or let the data decide (`system.links`):
+
+- `links: config` (default): each target's `uses` decides which earlier targets it is offered.
+- `links: auto`: the data decide. For every pair of targets, a Granger-type test asks whether A's past helps predict B's change beyond B's own past (`link_lags`, default 2; dummy quarters dummied out). A link needs p below `link_alpha` (0.05); with feedback both ways, only the stronger direction is kept (the chain runs one way); links are added strongest first and one that would close a circle is skipped. Each link's sign is the sign of the estimated effect. The order of the targets follows from the links.
+- `links: both`: your `uses` are kept, and the data may add links that do not contradict them.
+
+`system/0_target_links.csv` lists every pair with its p-value, sign, decision and reason. A link only offers the earlier target as a candidate driver; selection still decides whether it enters. Both targets respond to the same economy, so part of a link can be a common macro driver seen with a lag: review the links rather than reading them as causal.
 
 ```python
 from macroforecast import System
