@@ -15,9 +15,9 @@
   "changed": "2026-11-25"
  },
  "run_oos.run": {
-  "hash": "4731cd3771c3",
+  "hash": "d13f3ced5d23",
   "added": "",
-  "changed": "2026-11-25"
+  "changed": "2026-12-02"
  },
  "src.features.transforms.transform": {
   "hash": "f54d071d7390",
@@ -225,9 +225,9 @@
   "changed": ""
  },
  "src.models.deep.DeepModel": {
-  "hash": "e989fa3462e3",
+  "hash": "34770258b5c4",
   "added": "",
-  "changed": "2026-11-03"
+  "changed": "2026-12-02"
  },
  "src.models.deep.DeepModel.__init__": {
   "hash": "80caf6885ba0",
@@ -360,9 +360,9 @@
   "changed": ""
  },
  "src.models.ecm.ECM": {
-  "hash": "dbfac4afcfcb",
+  "hash": "9ab5ba28d118",
   "added": "",
-  "changed": "2026-11-25"
+  "changed": "2026-12-02"
  },
  "src.models.ecm.ECM.__init__": {
   "hash": "e15fa1bbe7c6",
@@ -395,9 +395,9 @@
   "changed": ""
  },
  "src.models.ecm.ECM.fit": {
-  "hash": "6f9b0edf9189",
+  "hash": "c8c4ab4f70b8",
   "added": "",
-  "changed": "2026-11-25"
+  "changed": "2026-12-02"
  },
  "src.models.ecm.ECM.forecast": {
   "hash": "99061c45b9d4",
@@ -585,9 +585,9 @@
   "changed": ""
  },
  "src.models.zoo.build": {
-  "hash": "b371f5ab9745",
+  "hash": "6511202e7678",
   "added": "",
-  "changed": "2026-11-26"
+  "changed": "2026-12-02"
  },
  "src.pipelines.en_first.run": {
   "hash": "681327439870",
@@ -1115,9 +1115,9 @@
   "changed": "2026-11-25"
  },
  "src.validation.oos.models_at": {
-  "hash": "597dc582fe1c",
+  "hash": "fc1d2c397aa9",
   "added": "",
-  "changed": "2026-11-02"
+  "changed": "2026-12-02"
  },
  "src.validation.oos.forecast_errors": {
   "hash": "ef248552ebed",
@@ -1130,14 +1130,14 @@
   "changed": ""
  },
  "src.validation.oos.run_oos": {
-  "hash": "cdb548f28a4b",
+  "hash": "d04ba23826b4",
   "added": "",
-  "changed": "2026-11-25"
+  "changed": "2026-12-02"
  },
  "src.validation.oos.summarise": {
-  "hash": "0125431fd6a9",
+  "hash": "4f5dc76d64a0",
   "added": "",
-  "changed": ""
+  "changed": "2026-12-02"
  },
  "src.validation.oos.holdout": {
   "hash": "e51e00cf050f",
@@ -1920,9 +1920,9 @@
   "changed": "2026-11-03"
  },
  "src.models.deep.DeepModel.detail_rows": {
-  "hash": "0042732be516",
+  "hash": "efff11dcf368",
   "added": "2026-10-28",
-  "changed": "2026-11-03"
+  "changed": "2026-12-02"
  },
  "src.models.deep.ARIMAX.detail_rows": {
   "hash": "7bf080730637",
@@ -2775,9 +2775,9 @@
   "changed": "2026-11-04"
  },
  "src.system.run.run_chain": {
-  "hash": "68e81d03e0dc",
+  "hash": "4a3d7f61aa09",
   "added": "2026-11-04",
-  "changed": "2026-11-04"
+  "changed": "2026-12-07"
  },
  "src.system.run.series_level": {
   "hash": "5d1ea218d0b7",
@@ -2905,9 +2905,9 @@
   "changed": "2026-11-04"
  },
  "src.system.run.run": {
-  "hash": "4a0f01691f3c",
+  "hash": "a747018fc794",
   "added": "2026-11-04",
-  "changed": "2026-11-19"
+  "changed": "2026-12-07"
  },
  "src.system.run.reconcile_all": {
   "hash": "731f49d2a3ab",
@@ -2985,9 +2985,9 @@
   "changed": "2026-11-04"
  },
  "src.system.joint.sur_scenarios": {
-  "hash": "90338dda0942",
+  "hash": "7dfff7aa4ee5",
   "added": "2026-11-04",
-  "changed": "2026-11-04"
+  "changed": "2026-12-07"
  },
  "src.system.joint.VECM": {
   "hash": "6b9467fcb8c8",
@@ -3285,9 +3285,9 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story": {
-  "hash": "8ce9c2592d14",
+  "hash": "8df9b5419f12",
   "added": "2026-11-18",
-  "changed": "2026-11-26"
+  "changed": "2026-12-02"
  },
  "src.reporting.process_story.Story.__init__": {
   "hash": "c145cee124cb",
@@ -3325,9 +3325,9 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story.load": {
-  "hash": "85b2c1cafbe8",
+  "hash": "77a2cd747997",
   "added": "2026-11-18",
-  "changed": "2026-11-26"
+  "changed": "2026-12-02"
  },
  "src.reporting.process_story.Story._n_vars": {
   "hash": "17e5a66aab1b",
@@ -4440,9 +4440,9 @@
   "changed": "2026-11-25"
  },
  "src.selection.scorecard.score": {
-  "hash": "f32239a7671e",
+  "hash": "29aac8f7d68e",
   "added": "2026-11-25",
-  "changed": "2026-11-26"
+  "changed": "2026-12-02"
  },
  "src.selection.scorecard.why_text": {
   "hash": "50aa2d993aa6",
@@ -4580,9 +4580,9 @@
   "changed": "2026-11-25"
  },
  "src.models.tested._drivers": {
-  "hash": "9392c5a65385",
+  "hash": "a93fcc4f5ea8",
   "added": "2026-11-25",
-  "changed": "2026-11-25"
+  "changed": "2026-12-02"
  },
  "src.models.tested._rebuild": {
   "hash": "416d2e116969",
@@ -4714,212 +4714,117 @@
   "added": "2026-11-26",
   "changed": "2026-11-26"
  },
+ "tools.simple_walkthrough.make_driver": {
+  "hash": "207cff3d95ea",
+  "added": "2026-12-02",
+  "changed": "2026-12-02"
+ },
+ "tools.simple_walkthrough.make_table": {
+  "hash": "e5b67868adf3",
+  "added": "2026-12-02",
+  "changed": "2026-12-02"
+ },
+ "tools.simple_walkthrough.fit_ols": {
+  "hash": "cfcdde300f07",
+  "added": "2026-12-02",
+  "changed": "2026-12-02"
+ },
+ "tools.simple_walkthrough.forecast_ols": {
+  "hash": "963d337570cc",
+  "added": "2026-12-02",
+  "changed": "2026-12-02"
+ },
+ "tools.simple_walkthrough.fit_theta": {
+  "hash": "d79ee4ed63f7",
+  "added": "2026-12-02",
+  "changed": "2026-12-02"
+ },
+ "tools.simple_walkthrough.forecast_model": {
+  "hash": "3fc7f1ea44f8",
+  "added": "2026-12-02",
+  "changed": "2026-12-02"
+ },
+ "src.system.links._changes": {
+  "hash": "db2b4c357bad",
+  "added": "2026-12-07",
+  "changed": "2026-12-07"
+ },
+ "src.system.links._granger": {
+  "hash": "58225913bca8",
+  "added": "2026-12-07",
+  "changed": "2026-12-07"
+ },
+ "src.system.links._reaches": {
+  "hash": "d4fe35caef1d",
+  "added": "2026-12-07",
+  "changed": "2026-12-07"
+ },
+ "src.system.links.resolve": {
+  "hash": "2cba880ec3f9",
+  "added": "2026-12-07",
+  "changed": "2026-12-07"
+ },
+ "src.system.structure.sysname": {
+  "hash": "f78720712c4b",
+  "added": "2026-12-07",
+  "changed": "2026-12-07"
+ },
+ "src.system.structure.approach_of": {
+  "hash": "c561fea38274",
+  "added": "2026-12-07",
+  "changed": "2026-12-07"
+ },
+ "src.system.structure._pipelines": {
+  "hash": "e58e127ab3e0",
+  "added": "2026-12-07",
+  "changed": "2026-12-07"
+ },
+ "src.system.structure._aug": {
+  "hash": "a76135899f24",
+  "added": "2026-12-07",
+  "changed": "2026-12-08"
+ },
+ "src.system.structure._changes": {
+  "hash": "d3b2dcc7302c",
+  "added": "2026-12-07",
+  "changed": "2026-12-07"
+ },
+ "src.system.structure.select_one": {
+  "hash": "ffe2a5cdd473",
+  "added": "2026-12-07",
+  "changed": "2026-12-08"
+ },
+ "src.system.structure.select_all": {
+  "hash": "72d03f69358d",
+  "added": "2026-12-07",
+  "changed": "2026-12-07"
+ },
+ "src.system.structure.SURStructure": {
+  "hash": "cb23164d5dac",
+  "added": "2026-12-07",
+  "changed": "2026-12-07"
+ },
+ "src.system.structure.SURStructure.__init__": {
+  "hash": "c67e12b83e44",
+  "added": "2026-12-07",
+  "changed": "2026-12-07"
+ },
+ "src.system.structure.SURStructure.forecast": {
+  "hash": "9aac303d0c85",
+  "added": "2026-12-07",
+  "changed": "2026-12-07"
+ },
+ "src.system.structure.SURStructure.equations": {
+  "hash": "0ba0d151ae54",
+  "added": "2026-12-07",
+  "changed": "2026-12-07"
+ },
+ "src.system.structure.backtest": {
+  "hash": "2473d08376b8",
+  "added": "2026-12-07",
+  "changed": "2026-12-07"
+ },
  "_log": [
-  {
-   "date": "2026-11-24",
-   "id": "src.panel.sample.describe",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.panel.sample.candidates",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.panel.sample.weights",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.panel.sample.restrict",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.panel.sample.choose",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.panel.select.screen",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.panel.select.pooled_fit",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.panel.select._FastPooled",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.panel.select._FastPooled.__init__",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.panel.select._FastPooled._sample",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.panel.select._FastPooled.slopes",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.panel.select._FastPooled.tstats",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.panel.select.search",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.panel.select.quick_error",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "tools.panel_compare.main",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.apply_theme",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story._style",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story.save",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story.s_overview",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.story_html.css",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.story_html.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.story_pptx.apply_theme",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.story_pptx.background",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.story_pptx.table",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.story_pptx.chrome",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.story_pptx.tiles",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.story_pptx.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.themes.get",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.themes.describe",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.themes.is_dark",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "tools.process_story.make",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "tools.process_story._gallery",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "tools.process_story.main",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.story_pptx._borders",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.story_pptx.table",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.story_pptx.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "run_pipeline.main",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "run_pipeline.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "run_oos.main",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.models.zoo.selection_info",
-   "what": "changed"
-  },
   {
    "date": "2026-11-24",
    "id": "src.models.zoo.build",
@@ -6213,6 +6118,211 @@
   {
    "date": "2026-11-26",
    "id": "src.selection.scorecard.score",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "run_oos.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "src.models.deep.DeepModel",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "src.models.deep.DeepModel.detail_rows",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "src.models.ecm.ECM",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "src.models.ecm.ECM.fit",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "src.models.tested._drivers",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "src.models.zoo.build",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "src.reporting.process_story.Story",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "src.reporting.process_story.Story.load",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "src.selection.scorecard.score",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "src.validation.oos.summarise",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "tools.simple_walkthrough.make_driver",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "tools.simple_walkthrough.make_table",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "tools.simple_walkthrough.fit_ols",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "tools.simple_walkthrough.forecast_ols",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "tools.simple_walkthrough.fit_theta",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "tools.simple_walkthrough.forecast_model",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "run_oos.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "src.validation.oos.models_at",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-02",
+   "id": "src.validation.oos.run_oos",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.links._changes",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.links._granger",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.links._reaches",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.links.resolve",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.run.run_chain",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.joint.sur_scenarios",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.run.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.structure.sysname",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.structure.approach_of",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.structure._pipelines",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.structure._aug",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.structure._changes",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.structure.select_one",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.structure.select_all",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.structure.SURStructure",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.structure.SURStructure.__init__",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.structure.SURStructure.forecast",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.structure.SURStructure.equations",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-07",
+   "id": "src.system.structure.backtest",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-08",
+   "id": "src.system.structure._aug",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-08",
+   "id": "src.system.structure.select_one",
    "what": "changed"
   }
  ]

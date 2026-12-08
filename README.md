@@ -257,6 +257,12 @@ sy.vecm_coefficients(); sy.cointegration()
 4. **Out of sample** (`system.oos`). At each origin, every target's drivers are re-selected with data up to the origin, then the chain forecasts itself.
 5. **BVARX challenger.** All targets' changes go in one VAR(1) with the chain's macro drivers as inputs from outside. Cross-target effects are shrunk toward 0 (`bvarx.lambda`); own lags and macro effects are not shrunk.
 6. **SUR estimation of the chain** (`sur`). The same equations (each target's chosen drivers, its lagged change, constant, dummies) are estimated jointly by feasible GLS (Zellner's seemingly unrelated regressions), using the correlation of the targets' surprises. That gives slightly more precise coefficients and joint uncertainty. The joint backtest scores it as `SUR chain`. The fan charts (`4b_sur_fan`, `system_fan.png`) draw shocks from the estimated covariance, so loans, deposits and rates move together as they did in history.
+6b. **Selected structure** (`structure`). A small structural model whose cross-target links are chosen by the data, with feedback allowed both ways:
+   - each target selects its drivers from its own macro candidates plus every other target's past values (`SYS.<NAME>` at the lags in `structure.lags`, default 1, 2 and 4 quarters; never the same quarter). The selection approach is the one behind the target's chain model (screen first when that model doesn't select drivers). A cross-target sign is the config's `uses` sign, otherwise the sign found in the data;
+   - the chosen equations (constant, own lagged change, drivers, dummies) are estimated jointly by SUR;
+   - all targets are forecast together, quarter by quarter, each using the others' forecasts from earlier quarters. Because only past values enter, nothing has to be solved simultaneously.
+
+   The joint backtest scores it as `Selected structure (SUR)`, re-estimating the coefficients at each refit origin (the drivers are chosen once, on all history). Tables: `7f_structure_equations` (each equation's drivers and which came from other targets), `7g_structure_coefficients` and `7h_structure_cross_target_effects`. Its scenario paths are in `4_scenario_paths`. Turn it off with `structure: {enabled: false}`.
 7. **VECM challenger** (`vecm.relations`). Every target's change, with error-correction terms for long-run relations:
    - `numerator`/`denominator`: a ratio such as loan-to-deposit, ln(loans) − ln(deposits);
    - `target` + `against`: an own rate on market rates in levels, estimated as an Engle–Granger regression.

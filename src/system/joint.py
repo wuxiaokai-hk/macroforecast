@@ -228,7 +228,8 @@ def sur_scenarios(members, sur, n_sims=300, seed=7):
         base_of = {m.name: m.ctx.macro[sc] for m in members}
         out = sur.forecast(hist_end, 10 ** 6, base_of)
         for nm, (g, lv) in out.items():
-            pts += [{"target": nm, "method": "SUR chain", "scenario": sc, "date": str(q), "level": float(v)}
+            pts += [{"target": nm, "method": getattr(sur, "name", "SUR chain"), "scenario": sc, "date": str(q),
+                     "level": float(v)}
                     for q, v in lv.items()]
         H = max(len(v[0]) for v in out.values()) if out else 0
         if not H or n_sims <= 0:

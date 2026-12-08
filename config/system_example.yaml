@@ -25,6 +25,8 @@ system:
   link_lags: 2               # lags in that test
   link_alpha: 0.05           # a link needs p below this
   bvarx: {enabled: true, lambda: 0.2}   # lambda: prior std. dev. of cross-target effects (smaller = more shrinkage)
+  structure: {enabled: true, lags: [1, 2, 4]}  # each target selects from macro drivers + the other targets' past
+                             # values (these lags); the chosen equations estimated jointly (SUR), forecast together
   sur: {enabled: true, simulations: 300}  # the chain's equations estimated jointly; fan charts from 300 joint draws
   vecm:                      # challenger with long-run relations between targets (error correction)
     enabled: true

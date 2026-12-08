@@ -43,6 +43,7 @@ from ..utils.io import Context, add_constructed, read_table, to_quarters
 
 DEFAULTS = {"presets": "fast", "hyperparameters": {}, "target_oos": False, "oos": True, "reconcile": True,
             "links": "config", "link_lags": 2, "link_alpha": 0.05,
+            "structure": {"enabled": True, "lags": [1, 2, 4]},
             "bvarx": {"enabled": True, "lambda": 0.2}, "sur": {"enabled": True, "simulations": 300},
             "vecm": {"enabled": True, "lambda": 0.2, "relations": []},
             "date_column": "date", "identities": [], "ratios": []}
@@ -747,6 +748,15 @@ def run(config_path, out_root=None, log=print):
         Es, sur = joint.sur_backtest(members, H, covid, _rows, skeep)
         E = pd.concat([E, Es], ignore_index=True)
         sur_pts, fan = joint.sur_scenarios(members, sur, int(scfg["sur"].get("simulations", 300)))
+    stm, st_eq, st_pts = None, pd.DataFrame(), pd.DataFrame()
+    if (scfg.get("structure") or {}).get("enabled", True) and len(members) > 1:
+        from . import structure
+        log("System: selected structure (each target selects from macro drivers and the other targets' past "
+            "values; the chosen equations estimated jointly by SUR and forecast together) ...")
+        st_feats, st_eq = structure.select_all(members, scfg, log)
+        Est, stm = structure.backtest(members, st_feats, H, covid, _rows)
+        E = pd.concat([E, Est], ignore_index=True)
+        st_pts, _ = joint.sur_scenarios(members, stm, 0)
     vm, vkeep, coint, vec_pts = None, {}, pd.DataFrame(), pd.DataFrame()
     rels = (scfg.get("vecm") or {}).get("relations") or []
     if (scfg.get("vecm") or {}).get("enabled", True) and rels:
@@ -765,7 +775,7 @@ def run(config_path, out_root=None, log=print):
         E = pd.concat([E, Eo], ignore_index=True)
     rec = pd.DataFrame()
     paths = scenario_paths(members, outs, bv, Y, X, scfg)
-    paths = pd.concat([paths, sur_pts, vec_pts], ignore_index=True)
+    paths = pd.concat([paths, sur_pts, st_pts, vec_pts], ignore_index=True)
     if scfg.get("reconcile") and scfg.get("identities"):
         log("System: reconciliation to identities ...")
         E, rec, paths = reconcile_all(scfg, base_cfg, data, members, outs, E, paths, out_dir, H, log)
@@ -782,6 +792,9 @@ def run(config_path, out_root=None, log=print):
               if sur is not None else pd.DataFrame(),
               "7d_vecm_coefficients": vm.table() if vm is not None else pd.DataFrame(),
               "7e_cointegration": coint,
+              "7f_structure_equations": st_eq,
+              "7g_structure_coefficients": stm.table() if stm is not None else pd.DataFrame(),
+              "7h_structure_cross_target_effects": stm.equations() if stm is not None else pd.DataFrame(),
               "0_chain": pd.DataFrame([{"order": i + 1, "target": t["name"], "form": outs[t["name"]]["form"],
                                         "uses": ", ".join(u["target"] + (f" (spread over {u['spread_over']})"
                                                                          if u.get("spread_over") else "")
@@ -804,6 +817,9 @@ def run(config_path, out_root=None, log=print):
     if sur is not None:
         with open(os.path.join(fd, "sur.pkl"), "wb") as f:
             pickle.dump({"final": pickle.dumps(sur), "by_origin": skeep}, f)
+    if stm is not None:
+        with open(os.path.join(fd, "structure.pkl"), "wb") as f:
+            pickle.dump({"final": pickle.dumps(stm)}, f)
     if vm is not None:
         with open(os.path.join(fd, "vecm.pkl"), "wb") as f:
             pickle.dump({"final": pickle.dumps(vm), "by_origin": vkeep}, f)
