@@ -260,13 +260,13 @@ def impact_section(out, cfg_path):
                 wide_image(os.path.join(d, "what_if.png"))
 
 
-def story_theme_picker():
+def story_theme_picker(key="story_theme", allow_all=True):
     """The look of the process story: a theme name, or "all" for one copy of each to compare."""
     from src.reporting import themes as TH
-    names = list(TH.THEMES) + ["all"]
+    names = list(TH.THEMES) + (["all"] if allow_all else [])
     lab = {**{k: f"{v['label']}: {v['note']}" for k, v in TH.THEMES.items()},
            "all": "All themes: one copy of each, to compare (takes longer)"}
-    return st.selectbox("Style of the deck and page", names, format_func=lambda k: lab[k], key="story_theme",
+    return st.selectbox("Style of the deck and page", names, format_func=lambda k: lab[k], key=key,
                         help="The same content in another look. Charts follow the theme. Set a project default "
                              "with `process_story: {theme: corporate}` in the config.")
 
@@ -585,6 +585,18 @@ def system_run_section(cfg_path, raw, key=""):
     st.caption("A system run takes several times longer than one target: every target is selected and backtested.")
 
 
+def system_excel(sd):
+    """Every system table in one workbook (one sheet each), as bytes."""
+    import io
+    buf = io.BytesIO()
+    with pd.ExcelWriter(buf, engine="openpyxl") as xw:
+        for f in sorted(glob.glob(os.path.join(sd, "*.csv"))):
+            t = read_result(f)
+            if not t.empty:
+                t.to_excel(xw, sheet_name=os.path.splitext(os.path.basename(f))[0][:31], index=False)
+    return buf.getvalue()
+
+
 SYS_TABLES = [("0_target_links.csv", "Links found in the data (which target's past helps forecast which)"),
               ("0_chain.csv", "Chain order and each target's recommended model"),
               ("6_links.csv", "Effects between targets in the chain"),
@@ -605,6 +617,48 @@ def system_results(out, raw):
     if lb.empty:
         st.info("No system results yet: run the system in ④.")
         return None, None
+    from src.system import recommend as R
+    RT, RI = R.load(sd, raw)
+    if RI:
+        st.subheader(f"Recommended for the whole system: {RI['recommended']}")
+        st.success(RI["why"])
+        st.caption(f"{RI.get('description', '')}. Judged on all targets together: each model's error on a target is "
+                   "divided by the Chain's on that target (so % and pp are comparable), then averaged across targets "
+                   f"(geometric mean). A challenger must beat the Chain overall by more than "
+                   f"{RI['tolerance'] * 100:.0f}% and be at most {RI['max_worse'] * 100:.0f}% worse on any target "
+                   "(system.recommend in the config). Basis: " + RI["basis"] + ".")
+        show_ = RT[["rank", "method", "overall_vs_chain", "better_than_chain_on", "worst_target", "worst_ratio",
+                    "eligible", "reason"] + [c for c in RT.columns if c.startswith("ratio_")]].rename(
+            columns={"method": "System model", "overall_vs_chain": "Overall vs Chain (below 1 = better)",
+                     "better_than_chain_on": "Better on (targets)", "worst_target": "Worst target",
+                     "worst_ratio": "Worst ratio", "eligible": "Candidate", "reason": "Why not"})
+        st.dataframe(show_.round(3), hide_index=True, use_container_width=True)
+        if RI.get("chain_oos_vs_backtest"):
+            st.caption("Chain out of sample / backtest error: " + ", ".join(
+                f"{t} {v:.2f}x" for t, v in RI["chain_oos_vs_backtest"].items()))
+    st.subheader("Story and downloads")
+    st.caption("The system's story: the targets, how they are linked, each one's model, the system models compared, "
+               "the overall recommendation and the scenarios of every target. An HTML page and a PowerPoint deck; "
+               "a few seconds. Each target's own story is under 'One target's own results' below.")
+    story_dir = os.path.join(sd, "story")
+    files_ = [os.path.join(story_dir, f) for f in ("system_story.html", "system_story.pptx")]
+    th_ = story_theme_picker("sys_story_theme", allow_all=False)
+    if st.button("Rebuild the system story" if os.path.exists(files_[0]) else "Build the system story", key="sys_story"):
+        _cfgf = S.get("_sys_cfg_path")
+        if not _cfgf or run_script(os.path.join("tools", "system_story.py"), _cfgf,
+                                    ["--run-dir", out, "--theme", th_]) != 0:
+            st.error("The system story could not be built: see the log above.")
+    d1, d2, d3 = st.columns(3)
+    for col_, f_, mime_ in zip((d1, d2), files_, ("text/html",
+                               "application/vnd.openxmlformats-officedocument.presentationml.presentation")):
+        if os.path.exists(f_):
+            col_.download_button(f"⬇ {os.path.basename(f_)}", open(f_, "rb").read(), file_name=os.path.basename(f_),
+                                 mime=mime_, key=f"dl_sys_{os.path.basename(f_)}")
+    d3.download_button("⬇ All system tables (Excel)", system_excel(sd), file_name="system_results.xlsx",
+                       mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_sys_xlsx")
+    if os.path.exists(os.path.join(sd, "summary.md")):
+        d3.download_button("⬇ Summary (markdown)", open(os.path.join(sd, "summary.md"), "rb").read(),
+                           file_name="system_summary.md", key="dl_sys_md")
     st.subheader("Which system model forecasts each target best")
     st.caption("Joint backtest: every method forecasts all targets from the same origins (average error by horizon; "
                "% for balances, percentage points for rates). Chain = each target's own best model, fed the earlier "
@@ -1913,6 +1967,7 @@ with tabs[4]:
                                                        and S.get("sys_saved") and os.path.exists(S["sys_saved"]) else None)
     if _sys_cfg:                                      # a system: its results, then (optionally) one target's own
         _sr = system_raw(_sys_cfg)
+        S["_sys_cfg_path"] = _sys_cfg
         _tout, _tcfg = system_results(os.path.join(HERE, "outputs", _sr.get("run_name", "system")), _sr)
         if _tout is None:
             if S.get("last_log"):

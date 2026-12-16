@@ -30,6 +30,10 @@ system:
   bvarx: {enabled: true, lambda: 0.2}   # lambda: prior std. dev. of cross-target effects (smaller = more shrinkage)
   structure: {enabled: true, lags: [1, 2, 4]}  # each target selects from macro drivers + the other targets' past
                              # values (these lags); the chosen equations estimated jointly (SUR), forecast together
+  recommend: {tolerance: 0.02, max_worse: 0.25}   # one model for the whole system, judged on all targets: each
+                             # model's error / the Chain's on every target, geometric mean across targets (weights:
+                             # {target: w}, default equal); a challenger must beat the Chain overall by > tolerance
+                             # and be at most max_worse worse on any target, else the Chain is kept
   sur: {enabled: true, simulations: 300}  # the chain's equations estimated jointly; fan charts from 300 joint draws
   vecm:                      # challenger with long-run relations between targets (error correction)
     enabled: true

@@ -48,6 +48,7 @@ The searchable version with examples from the last run is `docs/reference.html`.
 - [src/reporting/story.py](#srcreportingstorypy)
 - [src/reporting/story_html.py](#srcreportingstoryhtmlpy)
 - [src/reporting/story_pptx.py](#srcreportingstorypptxpy)
+- [src/reporting/system_story.py](#srcreportingsystemstorypy)
 - [src/reporting/themes.py](#srcreportingthemespy)
 - [src/selection/bayes.py](#srcselectionbayespy)
 - [src/selection/clustering.py](#srcselectionclusteringpy)
@@ -61,6 +62,7 @@ The searchable version with examples from the last run is `docs/reference.html`.
 - [src/system/joint.py](#srcsystemjointpy)
 - [src/system/links.py](#srcsystemlinkspy)
 - [src/system/panel.py](#srcsystempanelpy)
+- [src/system/recommend.py](#srcsystemrecommendpy)
 - [src/system/run.py](#srcsystemrunpy)
 - [src/system/structure.py](#srcsystemstructurepy)
 - [src/utils/cache.py](#srcutilscachepy)
@@ -88,6 +90,7 @@ The searchable version with examples from the last run is `docs/reference.html`.
 - [tools/process_story.py](#toolsprocessstorypy)
 - [tools/simple_walkthrough.py](#toolssimplewalkthroughpy)
 - [tools/simulate_data.py](#toolssimulatedatapy)
+- [tools/system_story.py](#toolssystemstorypy)
 - [tools/trace_to_html.py](#toolstracetohtmlpy)
 - [tools/walkthrough.py](#toolswalkthroughpy)
 - [report/make_reference.py](#reportmakereferencepy)
@@ -6555,8 +6558,6 @@ _file_hash(path, memo={})
 | `path` |  | file to write or read. |
 | `memo` | `{}` |  |
 
-**Calls:** `Story.read`
-
 **Called by:** `_canon`
 
 <sub>src/panel/reuse.py:21</sub>
@@ -6587,7 +6588,7 @@ code_hash()
 
 Hash of every .py file under src/ (comments and docstrings ignored; this file left out, as it does not change results).
 
-**Calls:** `Story.read`, `_code_only`
+**Calls:** `_code_only`
 
 **Called by:** `bank_components`, `panel_components`
 
@@ -7117,7 +7118,7 @@ The evaluation is cheap and depends only on the saved errors: redo it with the c
 
 **Config:** `metric`, `penalty`, `tail_share`
 
-**Calls:** `describe`, `evaluate`, `load_errors`, `settings`, `write`, `_eval_lines`, `Story.read`
+**Calls:** `describe`, `evaluate`, `load_errors`, `settings`, `write`, `_eval_lines`
 
 **Called by:** `run`
 
@@ -7354,7 +7355,7 @@ array(cols, nb=None)
 | `cols` |  |  |
 | `nb` | `None` |  |
 
-**Called by:** `responses`, `refit_flags`, `Combination._weights`, `MarkovSwitchingARDL._start_state`, `MarkovSwitchingARDL._unpack`, `TimeVaryingARDL._kalman`, `Panel.__init__`, `PanelModel._shrink`, `PanelModel._topdown`, `driscoll_kraay`, `_arr`, `weights`, `BankFeatures.stacked`, `quick_error`, `screen`, `search`, `worked`, `worked_levels`, `Story.s_contrib`, `mc3`, `rlasso`, `_prepare`, `_select_at_target`, `select`, `VECM.fit`, `VECM.forecast`, `sur_scenarios`, `_err_rows`, `build_node`, `chain_forecast`, `run`, `BVARX.fit`, `BVARX.forecast`, `reconcile_all`, `rebuild`, `forecast_ols`, `scen_path`, `main`
+**Called by:** `responses`, `refit_flags`, `Combination._weights`, `MarkovSwitchingARDL._start_state`, `MarkovSwitchingARDL._unpack`, `TimeVaryingARDL._kalman`, `Panel.__init__`, `PanelModel._shrink`, `PanelModel._topdown`, `driscoll_kraay`, `_arr`, `weights`, `BankFeatures.stacked`, `quick_error`, `screen`, `search`, `worked`, `worked_levels`, `Story.s_contrib`, `mc3`, `rlasso`, `_prepare`, `_select_at_target`, `select`, `VECM.fit`, `VECM.forecast`, `sur_scenarios`, `_err_rows`, `build_node`, `chain_forecast`, `run`, `recommend`, `BVARX.fit`, `BVARX.forecast`, `reconcile_all`, `rebuild`, `forecast_ols`, `scen_path`, `main`
 
 <sub>src/panel/select.py:43</sub>
 
@@ -8236,7 +8237,7 @@ Chart colours from a theme (src/reporting/themes.py); call before Story(...).bui
 
 **Calls:** `_style`, `get`, `is_dark`
 
-**Called by:** `make`
+**Called by:** `make`, `make`
 
 <sub>src/reporting/process_story.py:72</sub>
 
@@ -8246,7 +8247,7 @@ Chart colours from a theme (src/reporting/themes.py); call before Story(...).bui
 _style()
 ```
 
-**Called by:** `Story.__init__`, `apply_theme`
+**Called by:** `Story.__init__`, `apply_theme`, `SystemStory.__init__`
 
 <sub>src/reporting/process_story.py:90</sub>
 
@@ -8358,7 +8359,7 @@ read(*p)
 |---|---|---|
 | `*p` |  |  |
 
-**Called by:** `check_package`, `_file_hash`, `code_hash`, `_re_evaluate`, `Story.s_oos_vintages`, `Story.s_twins`, `_img`, `hash_code`, `fingerprint`, `is_stale`, `scan`, `_rename_plain`, `extract`, `post`, `write_config`, `install_hook`, `write_config`, `build`, `main`
+**Called by:** `Story.s_oos_vintages`, `Story.s_twins`
 
 <sub>src/reporting/process_story.py:143</sub>
 
@@ -8399,7 +8400,7 @@ fig(name, w=9, h=4.4)
 | `w` | `9` |  |
 | `h` | `4.4` |  |
 
-**Called by:** `Story.s_all_origins`, `Story.s_backtest_design`, `Story.s_bayes`, `Story.s_by_horizon`, `Story.s_coef_paths`, `Story.s_contrib`, `Story.s_driver_stability`, `Story.s_factors`, `Story.s_funnel`, `Story.s_impact_attribution`, `Story.s_impact_headline`, `Story.s_leaderboard`, `Story.s_macro`, `Story.s_one_origin`, `Story.s_oos_gap`, `Story.s_oos_vintages`, `Story.s_overview`, `Story.s_rec_effects`, `Story.s_scen_forecast`, `Story.s_scorecard`, `Story.s_screen`, `Story.s_search_rank`, `Story.s_search_rules`, `Story.s_signs`, `Story.s_stability`, `Story.s_stable`, `Story.s_stationarity`
+**Called by:** `Story.s_all_origins`, `Story.s_backtest_design`, `Story.s_bayes`, `Story.s_by_horizon`, `Story.s_coef_paths`, `Story.s_contrib`, `Story.s_driver_stability`, `Story.s_factors`, `Story.s_funnel`, `Story.s_impact_attribution`, `Story.s_impact_headline`, `Story.s_leaderboard`, `Story.s_macro`, `Story.s_one_origin`, `Story.s_oos_gap`, `Story.s_oos_vintages`, `Story.s_overview`, `Story.s_rec_effects`, `Story.s_scen_forecast`, `Story.s_scorecard`, `Story.s_screen`, `Story.s_search_rank`, `Story.s_search_rules`, `Story.s_signs`, `Story.s_stability`, `Story.s_stable`, `Story.s_stationarity`, `SystemStory.s_by_target`, `SystemStory.s_overall`, `SystemStory.s_ratios`, `SystemStory.s_sur`
 
 <sub>src/reporting/process_story.py:154</sub>
 
@@ -8504,8 +8505,6 @@ build()
 ```
 
 **Calls:** `Story.load`
-
-**Called by:** `make`
 
 <sub>src/reporting/process_story.py:290</sub>
 
@@ -9736,8 +9735,6 @@ _img(p)
 |---|---|---|
 | `p` |  |  |
 
-**Calls:** `Story.read`
-
 **Called by:** `build`
 
 <sub>src/reporting/story_html.py:80</sub>
@@ -9831,7 +9828,7 @@ build(sections, path, title, theme=None)
 
 **Calls:** `_img`, `_list`, `_slug`, `_table`, `_tiles`, `css`
 
-**Called by:** `make`
+**Called by:** `make`, `make`
 
 <sub>src/reporting/story_html.py:113</sub>
 
@@ -10088,9 +10085,314 @@ build(sections, path, footer, theme=None)
 
 **Calls:** `_fit`, `apply_theme`, `box`, `chrome`, `notes`, `points`, `table`, `text`, `tiles`
 
-**Called by:** `make`
+**Called by:** `make`, `make`
 
 <sub>src/reporting/story_pptx.py:211</sub>
+
+
+## src/reporting/system_story.py
+
+The process story of a system run: how several related targets were forecast together, as an HTML page and a
+PowerPoint deck (the same writers and themes as the single-target story, src/reporting/process_story.py).
+
+### `SystemStory`
+
+```python
+SystemStory(raw, out, charts)
+```
+
+Reads a system run and builds its sections.
+
+| argument | default | meaning |
+|---|---|---|
+| `raw` |  | the system config (as written). |
+| `out` |  | the run's folder (outputs/<run>). |
+| `charts` |  | folder for the PNGs. |
+
+**Called by:** `make`
+
+<sub>src/reporting/system_story.py:23</sub>
+
+### `SystemStory.__init__`
+
+```python
+__init__(raw, out, charts)
+```
+
+| argument | default | meaning |
+|---|---|---|
+| `raw` |  |  |
+| `out` |  |  |
+| `charts` |  |  |
+
+**Calls:** `_style`
+
+<sub>src/reporting/system_story.py:30</sub>
+
+### `SystemStory.read`
+
+```python
+read(name)
+```
+
+| argument | default | meaning |
+|---|---|---|
+| `name` |  | display name. |
+
+**Called by:** `SystemStory.load`, `SystemStory.s_by_horizon`, `SystemStory.s_chain`, `SystemStory.s_links`, `SystemStory.s_ratios`, `SystemStory.s_reconcile`, `SystemStory.s_structure`, `SystemStory.s_sur`, `SystemStory.s_vecm`
+
+<sub>src/reporting/system_story.py:40</sub>
+
+### `SystemStory.load`
+
+```python
+load()
+```
+
+**Calls:** `SystemStory.read`, `load`, `read_table`, `to_quarters`
+
+**Called by:** `SystemStory.build`
+
+<sub>src/reporting/system_story.py:45</sub>
+
+### `SystemStory.build`
+
+```python
+build()
+```
+
+**Calls:** `SystemStory.load`
+
+<sub>src/reporting/system_story.py:80</sub>
+
+### `SystemStory.e`
+
+```python
+e(v, t)
+```
+
+| argument | default | meaning |
+|---|---|---|
+| `v` |  |  |
+| `t` |  |  |
+
+**Called by:** `SystemStory.s_by_target`
+
+<sub>src/reporting/system_story.py:92</sub>
+
+### `SystemStory.s_title`
+
+```python
+s_title()
+```
+
+<sub>src/reporting/system_story.py:96</sub>
+
+### `SystemStory.s_question`
+
+```python
+s_question()
+```
+
+<sub>src/reporting/system_story.py:106</sub>
+
+### `SystemStory.s_targets`
+
+```python
+s_targets()
+```
+
+<sub>src/reporting/system_story.py:117</sub>
+
+### `SystemStory.s_links`
+
+```python
+s_links()
+```
+
+**Calls:** `SystemStory.read`
+
+<sub>src/reporting/system_story.py:146</sub>
+
+### `SystemStory.s_chain`
+
+```python
+s_chain()
+```
+
+**Calls:** `SystemStory.read`
+
+<sub>src/reporting/system_story.py:170</sub>
+
+### `SystemStory.s_methods`
+
+```python
+s_methods()
+```
+
+**Calls:** `get`
+
+<sub>src/reporting/system_story.py:188</sub>
+
+### `SystemStory.s_backtest`
+
+```python
+s_backtest()
+```
+
+<sub>src/reporting/system_story.py:204</sub>
+
+### `SystemStory._ratio_frame`
+
+```python
+_ratio_frame()
+```
+
+**Called by:** `SystemStory.s_by_target`
+
+<sub>src/reporting/system_story.py:213</sub>
+
+### `SystemStory.s_by_target`
+
+```python
+s_by_target()
+```
+
+**Calls:** `Story.fig`, `SystemStory._ratio_frame`, `SystemStory.e`
+
+<sub>src/reporting/system_story.py:221</sub>
+
+### `SystemStory.s_overall`
+
+```python
+s_overall()
+```
+
+**Calls:** `Story.fig`
+
+<sub>src/reporting/system_story.py:255</sub>
+
+### `SystemStory.s_by_horizon`
+
+```python
+s_by_horizon()
+```
+
+**Calls:** `SystemStory.read`
+
+<sub>src/reporting/system_story.py:288</sub>
+
+### `SystemStory.s_oos`
+
+```python
+s_oos()
+```
+
+<sub>src/reporting/system_story.py:312</sub>
+
+### `SystemStory.s_structure`
+
+```python
+s_structure()
+```
+
+**Calls:** `SystemStory.read`
+
+<sub>src/reporting/system_story.py:324</sub>
+
+### `SystemStory.s_sur`
+
+```python
+s_sur()
+```
+
+**Calls:** `Story.fig`, `SystemStory.read`, `Report.text`
+
+<sub>src/reporting/system_story.py:336</sub>
+
+### `SystemStory.s_vecm`
+
+```python
+s_vecm()
+```
+
+**Calls:** `SystemStory.read`
+
+<sub>src/reporting/system_story.py:361</sub>
+
+### `SystemStory.s_scenarios`
+
+```python
+s_scenarios()
+```
+
+<sub>src/reporting/system_story.py:373</sub>
+
+### `SystemStory.s_fan`
+
+```python
+s_fan()
+```
+
+<sub>src/reporting/system_story.py:414</sub>
+
+### `SystemStory.s_ratios`
+
+```python
+s_ratios()
+```
+
+**Calls:** `Story.fig`, `SystemStory.read`, `get`
+
+<sub>src/reporting/system_story.py:421</sub>
+
+### `SystemStory.s_reconcile`
+
+```python
+s_reconcile()
+```
+
+**Calls:** `SystemStory.read`
+
+<sub>src/reporting/system_story.py:441</sub>
+
+### `SystemStory.s_limits`
+
+```python
+s_limits()
+```
+
+<sub>src/reporting/system_story.py:449</sub>
+
+### `SystemStory.s_next`
+
+```python
+s_next()
+```
+
+<sub>src/reporting/system_story.py:458</sub>
+
+### `make`
+
+```python
+make(config_path, out_dir=None, fmt='both', theme=None, log=print)
+```
+
+Build the system story. Returns {html, pptx, sections, warnings}.
+
+| argument | default | meaning |
+|---|---|---|
+| `config_path` |  |  |
+| `out_dir` | `None` |  |
+| `fmt` | `'both'` |  |
+| `theme` | `None` |  |
+| `log` | `print` | function used to print progress messages. |
+
+**Calls:** `apply_theme`, `build`, `build`, `SystemStory`
+
+**Called by:** `main`
+
+<sub>src/reporting/system_story.py:464</sub>
 
 
 ## src/reporting/themes.py
@@ -10109,7 +10411,7 @@ The theme dict (unknown names raise with the list).
 |---|---|---|
 | `name` | `None` | display name. |
 
-**Called by:** `_coefficient_table`, `apply_theme`, `css`, `apply_theme`, `make`
+**Called by:** `_coefficient_table`, `apply_theme`, `css`, `apply_theme`, `SystemStory.s_methods`, `SystemStory.s_ratios`, `make`
 
 <sub>src/reporting/themes.py:89</sub>
 
@@ -11777,6 +12079,88 @@ _summary(sd, run_name, chain, LB, L, R, col)
 <sub>src/system/panel.py:491</sub>
 
 
+## src/system/recommend.py
+
+Which system model to use: judged on all targets together, not target by target.
+
+### `defaults`
+
+```python
+defaults(scfg)
+```
+
+| argument | default | meaning |
+|---|---|---|
+| `scfg` |  |  |
+
+**Called by:** `recommend`
+
+<sub>src/system/recommend.py:43</sub>
+
+### `recommend`
+
+```python
+recommend(LB, targets, scfg=None)
+```
+
+The overall comparison of the system models and the recommended one.
+
+| argument | default | meaning |
+|---|---|---|
+| `LB` |  | the system leaderboard (target, method, test, units, avg_1_h..., ranked_on). |
+| `targets` |  | the system's target names (identity totals are not scored). |
+| `scfg` | `None` | system settings (recommend block). |
+
+**Returns:** (table: one row per method, with its ratio on each target and the overall score; dict: the choice).
+
+**Calls:** `BankFeatures.array`, `defaults`
+
+**Called by:** `load`, `write`
+
+<sub>src/system/recommend.py:49</sub>
+
+### `write`
+
+```python
+write(sd, LB, targets, scfg=None, log=print)
+```
+
+Write system/1b_system_recommendation.csv and system/recommended.json. Returns (table, info).
+
+| argument | default | meaning |
+|---|---|---|
+| `sd` |  |  |
+| `LB` |  |  |
+| `targets` |  |  |
+| `scfg` | `None` |  |
+| `log` | `print` | function used to print progress messages. |
+
+**Calls:** `recommend`
+
+**Called by:** `run`
+
+<sub>src/system/recommend.py:126</sub>
+
+### `load`
+
+```python
+load(sd, raw=None)
+```
+
+The recommendation of a finished run; computed from its leaderboard when an older run did not write it.
+
+| argument | default | meaning |
+|---|---|---|
+| `sd` |  |  |
+| `raw` | `None` |  |
+
+**Calls:** `recommend`
+
+**Called by:** `SystemStory.load`
+
+<sub>src/system/recommend.py:137</sub>
+
+
 ## src/system/run.py
 
 System of targets: e.g. a mortgage rate and a deposit rate, mortgage and commercial loans, deposits.
@@ -12455,7 +12839,7 @@ The whole system analysis from a system config (see config/system_example.yaml).
 
 **Config:** `_base_cfg`, `base`, `bvarx`, `data`, `data.macro.scenarios`, `date_column`, `identities`, `oos`, `presets`, `ratios`, `reconcile`, `sample.estimation_start`, `sample.horizon`, `sample.report_horizons`, `structure`, `sur`, `target_oos`, `targets`, `vecm`
 
-**Calls:** `SURChain.correlation`, `cointegration_tests`, `sur_backtest`, `sur_scenarios`, `vecm_backtest`, `vecm_scenarios`, `run`, `Member`, `_chart`, `_fan_chart`, `_summary`, `apply_names`, `bvarx_backtest`, `bvarx_inputs`, `covid_checker`, `joint_backtest`, `joint_oos`, `leaderboard`, `links_table`, `ratio_table`, `reconcile_all`, `resolve_master`, `run_chain`, `scenario_paths`, `settings`, `SURStructure.equations`, `backtest`, `select_all`, `read_table`, `to_quarters`
+**Calls:** `SURChain.correlation`, `cointegration_tests`, `sur_backtest`, `sur_scenarios`, `vecm_backtest`, `vecm_scenarios`, `run`, `write`, `Member`, `_chart`, `_fan_chart`, `_summary`, `apply_names`, `bvarx_backtest`, `bvarx_inputs`, `covid_checker`, `joint_backtest`, `joint_oos`, `leaderboard`, `links_table`, `ratio_table`, `reconcile_all`, `resolve_master`, `run_chain`, `scenario_paths`, `settings`, `SURStructure.equations`, `backtest`, `select_all`, `read_table`, `to_quarters`
 
 <sub>src/system/run.py:716</sub>
 
@@ -12486,12 +12870,12 @@ For each identity (total = sum of parts): forecast the total on its own (single-
 
 **Called by:** `run`
 
-<sub>src/system/run.py:876</sub>
+<sub>src/system/run.py:878</sub>
 
 ### `_summary`
 
 ```python
-_summary(sd, run_name, tables, LB)
+_summary(sd, run_name, tables, LB, rec=None)
 ```
 
 | argument | default | meaning |
@@ -12500,10 +12884,11 @@ _summary(sd, run_name, tables, LB)
 | `run_name` |  |  |
 | `tables` |  |  |
 | `LB` |  |  |
+| `rec` | `None` |  |
 
 **Called by:** `run`
 
-<sub>src/system/run.py:958</sub>
+<sub>src/system/run.py:960</sub>
 
 
 ## src/system/structure.py
@@ -12830,7 +13215,7 @@ Hash of source files under src/ (so editing the code re-runs the step). Docstrin
 |---|---|---|
 | `*relpaths` |  | files or folders under src/. |
 
-**Calls:** `Story.read`, `_code_only`
+**Calls:** `_code_only`
 
 **Called by:** `run`, `select_at`
 
@@ -13189,7 +13574,7 @@ Parse every documented file into a list of items (modules, classes, functions, m
 
 **Returns:** (items dict id -> item, modules list in file order).
 
-**Calls:** `Story.read`, `parse`, `_calls`, `_config_keys`, `_imports`, `_resolve_calls`, `_signature`, `code_hash`, `module_name`, `parse_docstring`, `source_files`
+**Calls:** `parse`, `_calls`, `_config_keys`, `_imports`, `_resolve_calls`, `_signature`, `code_hash`, `module_name`, `parse_docstring`, `source_files`
 
 **Called by:** `build`
 
@@ -13351,7 +13736,7 @@ Hash of everything the reference depends on: the source files, this generator an
 
 **Returns:** str.
 
-**Calls:** `Story.read`, `source_files`, `trace_files`
+**Calls:** `source_files`, `trace_files`
 
 **Called by:** `build`, `is_stale`
 
@@ -13372,7 +13757,7 @@ True if the reference does not match the current code and traces.
 
 **Returns:** bool.
 
-**Calls:** `Story.read`, `fingerprint`
+**Calls:** `fingerprint`
 
 **Called by:** `refresh`, `main`, `watch`
 
@@ -13721,7 +14106,7 @@ Read a CSV or Excel file.
 
 **Returns:** DataFrame.
 
-**Called by:** `bank_events`, `load_long`, `Story.s_events`, `_augment`, `run`, `load_bank`, `load_macro`, `load_metadata`, `organic_growth`, `_rename_plain`, `columns`, `_read`, `load`, `names_sheet`, `_events_bank_column`, `build_metadata`, `extract_single_bank`, `propose`, `read_bank`, `read_macro`, `main`
+**Called by:** `bank_events`, `load_long`, `Story.s_events`, `SystemStory.load`, `_augment`, `run`, `load_bank`, `load_macro`, `load_metadata`, `organic_growth`, `_rename_plain`, `columns`, `_read`, `load`, `names_sheet`, `_events_bank_column`, `build_metadata`, `extract_single_bank`, `propose`, `read_bank`, `read_macro`, `main`
 
 <sub>src/utils/io.py:17</sub>
 
@@ -13737,7 +14122,7 @@ to_quarters(values)
 |---|---|---|
 | `values` |  | dates or quarter labels. |
 
-**Called by:** `bank_events`, `load_long`, `Story.s_events`, `_augment`, `run`, `load_bank`, `load_macro`, `organic_growth`, `columns`, `_dates`, `_q`, `_table`, `load`, `bank_summary`, `find_date_column`, `find_panel_column`, `read_bank`, `read_macro`, `main`
+**Called by:** `bank_events`, `load_long`, `Story.s_events`, `SystemStory.load`, `_augment`, `run`, `load_bank`, `load_macro`, `organic_growth`, `columns`, `_dates`, `_q`, `_table`, `load`, `bank_summary`, `find_date_column`, `find_panel_column`, `read_bank`, `read_macro`, `main`
 
 <sub>src/utils/io.py:32</sub>
 
@@ -14161,7 +14546,7 @@ Write one target's workbook and metadata from the master.
 
 **Returns:** dict workbook=<xlsx or None>, metadata=<csv or None>, target=<the master's name for it>.
 
-**Calls:** `Story.read`, `_match`, `_norm`, `_rename_concepts`, `_rename_meta`, `_rename_settings`, `_sheets`, `_sign_for`, `_write_if_changed`, `name_map`, `new_macro`, `target_rows`
+**Calls:** `_match`, `_norm`, `_rename_concepts`, `_rename_meta`, `_rename_settings`, `_sheets`, `_sign_for`, `_write_if_changed`, `name_map`, `new_macro`, `target_rows`
 
 **Called by:** `resolve_master`, `apply`, `resolve`, `main`
 
@@ -14267,7 +14652,7 @@ A plain literature workbook and metadata file with the names map applied (writte
 
 **Config:** `data.metadata`, `literature.columns`, `literature.file`, `literature.sheet`
 
-**Calls:** `Story.read`, `read_table`, `_rename_concepts`, `_rename_settings`, `_write_if_changed`
+**Calls:** `read_table`, `_rename_concepts`, `_rename_settings`, `_write_if_changed`
 
 **Called by:** `apply`
 
@@ -14501,7 +14886,7 @@ The report as text, grouped by area.
 
 **Returns:** str.
 
-**Called by:** `Story.s_backtest_design`, `Story.s_funnel`, `Story.s_macro`, `Story.s_overview`, `Story.s_search_rules`, `Story.s_stationarity`, `chart_family_bars`, `preflight`, `main`, `main`
+**Called by:** `Story.s_backtest_design`, `Story.s_funnel`, `Story.s_macro`, `Story.s_overview`, `Story.s_search_rules`, `Story.s_stationarity`, `chart_family_bars`, `SystemStory.s_sur`, `preflight`, `main`, `main`
 
 <sub>src/utils/preflight.py:43</sub>
 
@@ -16165,8 +16550,6 @@ POST to the Web Data Service; returns the parsed JSON (retries on network errors
 | `body` |  |  |
 | `tries` | `4` |  |
 
-**Calls:** `Story.read`
-
 **Called by:** `download`, `metadata`
 
 <sub>tools/fetch_statcan.py:45</sub>
@@ -16350,7 +16733,7 @@ config/<name>.yaml through the set-up tool (tools/new_data_setup.py): dates from
 | `hist_end` |  |  |
 | `log` | `print` | function used to print progress messages. |
 
-**Calls:** `Story.read`, `propose`, `yq`
+**Calls:** `propose`, `yq`
 
 **Called by:** `build`
 
@@ -16724,8 +17107,6 @@ install_hook()
 Write .git/hooks/pre-commit so every commit rebuilds the reference and includes it.
 
 **Returns:** path of the hook, or None if the project is not a git repository.
-
-**Calls:** `Story.read`
 
 **Called by:** `main`
 
@@ -17239,7 +17620,7 @@ Write config/<name>.yaml (a copy of the example config, comments kept) and its l
 
 **Returns:** (config path, literature table path).
 
-**Calls:** `write_workbook`, `Story.read`, `_events_bank_column`, `extract_single_bank`, `rel`, `replace_block`, `set_key`, `single_bank`, `yq`
+**Calls:** `write_workbook`, `_events_bank_column`, `extract_single_bank`, `rel`, `replace_block`, `set_key`, `single_bank`, `yq`
 
 **Called by:** `main`
 
@@ -17302,7 +17683,7 @@ Build the story of a finished run.
 
 **Config:** `out_dir`, `process_story`, `run_name`
 
-**Calls:** `Story`, `Story.build`, `apply_theme`, `build`, `build`, `get`, `load_config`, `_gallery`
+**Calls:** `Story`, `apply_theme`, `build`, `build`, `get`, `load_config`, `_gallery`
 
 **Called by:** `main`
 
@@ -17588,6 +17969,21 @@ Generate every registered series from the core factors with noise.
 <sub>tools/simulate_data.py:377</sub>
 
 
+## tools/system_story.py
+
+The process story of a system run (several related targets forecast together): an HTML page and a PowerPoint deck.
+
+### `main`
+
+```python
+main()
+```
+
+**Calls:** `make`
+
+<sub>tools/system_story.py:23</sub>
+
+
 ## tools/trace_to_html.py
 
 Turn a run trace (trace.json, written by src/utils/trace.py during a run) into a clickable HTML page.
@@ -17605,8 +18001,6 @@ Turn a trace.json into a self-contained HTML page (or the page body for embeddin
 | `trace_path` |  |  |
 | `out` | `None` |  |
 | `body_only` | `False` |  |
-
-**Calls:** `Story.read`
 
 **Called by:** `main`
 
@@ -17839,7 +18233,7 @@ Run the step-by-step walkthrough on the mini example data and write walkthrough.
 
 **Config:** `cache.dir`, `data.bank.file`, `data.bank.target_column`, `data.constructed`, `data.events.amount_column`, `data.events.date_column`, `data.events.file`, `data.events.series_column`, `data.macro.base_scenario`, `en_first.group_corr`, `en_first.l1_ratio`, `en_first.primary_geography`, `en_first.rep_tolerance`, `en_first.sign_constraints`, `en_first.stability`, `en_first.target_n`, `features.adf_p`, `features.allowed_geographies`, `features.deflator`, `features.excluded_themes`, `features.max_lag`, `features.real_themes`, `features.require_sign_prior`, `features.transforms_level`, `features.transforms_rate`, `final_model.max_vars`, `final_model.min_vars`, `final_model.one_per_theme`, `final_model.selection_tolerance`, `final_model.t_min`, `final_model.vif_max`, `oos.first_origin`, `oos.step`, `out_dir`, `run_name`, `sample.backtest_start`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.hist_end`, `sample.horizon`, `screen_first.cluster_corr`, `screen_first.primary_geography`, `screen_first.rep_tolerance`, `screen_first.screen_p`, `screen_first.shortlist_max`
 
-**Calls:** `all_features`, `candidate_forms`, `describe`, `parse_feature`, `transform`, `all`, `ARDL`, `make_panel`, `ols_np`, `vif`, `evaluate`, `exhaustive_search`, `BankFeatures.array`, `run`, `run`, `Story.read`, `cluster`, `representatives`, `_prepare`, `elastic_net_select`, `stability_selection`, `controls`, `screen`, `StepCache`, `load_config`, `Context`, `add_constructed`, `load_bank`, `load_macro`, `load_metadata`, `organic_growth`, `read_table`, `to_quarters`, `run_oos`, `summarise`, `Recorder`, `Recorder.step`, `_cell`, `chart`, `kv`, `note`, `table`, `text`
+**Calls:** `all_features`, `candidate_forms`, `describe`, `parse_feature`, `transform`, `all`, `ARDL`, `make_panel`, `ols_np`, `vif`, `evaluate`, `exhaustive_search`, `BankFeatures.array`, `run`, `run`, `cluster`, `representatives`, `_prepare`, `elastic_net_select`, `stability_selection`, `controls`, `screen`, `StepCache`, `load_config`, `Context`, `add_constructed`, `load_bank`, `load_macro`, `load_metadata`, `organic_growth`, `read_table`, `to_quarters`, `run_oos`, `summarise`, `Recorder`, `Recorder.step`, `_cell`, `chart`, `kv`, `note`, `table`, `text`
 
 <sub>tools/walkthrough.py:154</sub>
 
@@ -18528,7 +18922,7 @@ Checks every slide and chart: text bodies without a paragraph, duplicate shape i
 
 **Returns:** list of problem descriptions (empty = clean).
 
-**Calls:** `search`, `Story.read`
+**Calls:** `search`
 
 **Called by:** `main`
 

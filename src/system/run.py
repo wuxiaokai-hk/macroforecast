@@ -865,7 +865,9 @@ def run(config_path, out_root=None, log=print, no_oos=False):
     _chart(sd, paths, members)
     if len(fan):
         _fan_chart(sd, fan, members)
-    _summary(sd, run_name, tables, LB)
+    from . import recommend as _rec
+    _rt, _ri = _rec.write(sd, LB, [m.name for m in members], scfg, log)
+    _summary(sd, run_name, tables, LB, rec=(_rt, _ri))
     with open(os.path.join(fd, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump({"order": [t["name"] for t in targets], "best": {m.name: m.best for m in members},
                    "forms": {m.name: m.form for m in members}}, f, indent=1)
@@ -955,8 +957,22 @@ def reconcile_all(scfg, base_cfg, data, members, outs, E, paths, out_dir, H, log
     return pd.concat(newE, ignore_index=True), pd.DataFrame(rec_rows), pd.concat(newP, ignore_index=True)
 
 
-def _summary(sd, run_name, tables, LB):
-    L = [f"# System run: {run_name}", "", "## Chain (in order)", "",
+def _summary(sd, run_name, tables, LB, rec=None):
+    L = [f"# System run: {run_name}", ""]
+    if rec and rec[1]:
+        T, info = rec
+        L += ["## Recommended system model", "", f"**{info['recommended']}**: {info['why']}", "",
+              f"Basis: {info['basis']}. Overall = geometric mean of the ratios (below 1 = better than the Chain).", "",
+              "| Rank | Method | Overall vs Chain | Better on | Worst target (ratio) | Candidate |", "|---|---|---|---|---|---|"]
+        for r in T.itertuples():
+            L.append(f"| {r.rank} | {r.method} | {r.overall_vs_chain:.3f} | {r.better_than_chain_on} of "
+                     f"{len(info['targets'])} | {r.worst_target or '-'} ({r.worst_ratio:.2f}) | "
+                     f"{'yes' if r.eligible else 'no: ' + str(r.reason)} |")
+        if info.get("chain_oos_vs_backtest"):
+            L += ["", "Chain out of sample / backtest error: " + ", ".join(f"{t} {v:.2f}x" for t, v in
+                                                                         info["chain_oos_vs_backtest"].items())]
+        L.append("")
+    L += ["## Chain (in order)", "",
          "| # | Target | Form | Uses | Best model | Drivers |", "|---|---|---|---|---|---|"]
     for r in tables["0_chain"].itertuples():
         L.append(f"| {r.order} | {r.target} | {r.form} | {r.uses or '-'} | {r.best_model} | {r.drivers} |")
