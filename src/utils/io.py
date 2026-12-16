@@ -224,5 +224,8 @@ class Context:
                                      for q in cfg["sample"]["dummy_quarters"]}, index=self.idx)
         from ..features import factors                  # theme factors: one index per theme (FAC.<THEME>)
         self.factor_table, self.factor_loadings = factors.attach(cfg, self, log)
+        self.macro, self.meta = drop_duplicates(self.macro, self.meta, log)   # again: rows added since
+        self.base = self.macro[cfg["data"]["macro"]["base_scenario"]]
+        self.hist = self.hist.loc[:, ~self.hist.columns.duplicated(keep="first")]
         if len(self.factor_table):
             log(f"  theme factors: {len(self.factor_table)} ({', '.join(self.factor_table['mnemonic'])})")

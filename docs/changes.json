@@ -50,7 +50,7 @@
   "changed": "2026-11-25"
  },
  "src.features.transforms.candidate_forms": {
-  "hash": "393abc87c3ad",
+  "hash": "cb072915f682",
   "added": "",
   "changed": "2026-12-16"
  },
@@ -970,12 +970,12 @@
   "changed": ""
  },
  "src.utils.io.Context": {
-  "hash": "7e9507ddb648",
+  "hash": "2a0af96d847f",
   "added": "",
   "changed": "2026-12-16"
  },
  "src.utils.io.Context.__init__": {
-  "hash": "8a97235168cf",
+  "hash": "66135f7b22b5",
   "added": "",
   "changed": "2026-12-16"
  },
@@ -5009,27 +5009,12 @@
   "added": "2026-12-16",
   "changed": "2026-12-16"
  },
+ "src.features.transforms.as_list": {
+  "hash": "c8486f6788e2",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
  "_log": [
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story.s_impact_whatif",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.validation.oos.select_at",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.system.run.joint_oos",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "run_pipeline.run",
-   "what": "changed"
-  },
   {
    "date": "2026-11-25",
    "id": "run_oos.run",
@@ -6508,6 +6493,26 @@
   {
    "date": "2026-12-16",
    "id": "src.system.run._augment",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.features.transforms.as_list",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.features.transforms.candidate_forms",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.io.Context",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.io.Context.__init__",
    "what": "changed"
   }
  ]

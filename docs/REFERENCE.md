@@ -681,6 +681,22 @@ Plain-language label of a feature for tables and charts.
 
 <sub>src/features/transforms.py:190</sub>
 
+### `as_list`
+
+```python
+as_list(v)
+```
+
+A setting that should be a list (e.g. allowed_geographies): a list whatever form it arrives in (None, one string, a tuple, a pandas Series or array).
+
+| argument | default | meaning |
+|---|---|---|
+| `v` |  |  |
+
+**Called by:** `candidate_forms`
+
+<sub>src/features/transforms.py:206</sub>
+
 ### `candidate_forms`
 
 ```python
@@ -697,11 +713,11 @@ Relevance filter + every transformation of every variable + ADF test. One row pe
 
 **Config:** `features.adf_p`, `features.allowed_geographies`, `features.deflator`, `features.excluded_themes`, `features.form_rule`, `features.moving_average`, `features.real_themes`, `features.require_sign_prior`, `features.transforms_level`, `features.transforms_rate`, `features.volatility`
 
-**Calls:** `configure`, `sign_of`, `transform`
+**Calls:** `as_list`, `configure`, `sign_of`, `transform`
 
 **Called by:** `run`, `_screen_tables`, `run`, `build_node`, `select_one`, `select_at`, `main`
 
-<sub>src/features/transforms.py:206</sub>
+<sub>src/features/transforms.py:219</sub>
 
 ### `all_features`
 
@@ -723,7 +739,7 @@ All stationary (variable, transform) pairs at every lag, with no gaps in the est
 
 **Called by:** `run`, `_screen_tables`, `run`, `build_node`, `select_one`, `select_at`, `main`
 
-<sub>src/features/transforms.py:255</sub>
+<sub>src/features/transforms.py:272</sub>
 
 
 ## src/impact/__init__.py

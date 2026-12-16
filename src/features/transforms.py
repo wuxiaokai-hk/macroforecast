@@ -203,6 +203,19 @@ def describe(name, meta):
     return f"{d} ({tr_desc(tr)}, {'same quarter' if lag == 0 else f'lag {lag}Q'})"
 
 
+def as_list(v):
+    """A setting that should be a list (e.g. allowed_geographies): a list whatever form it arrives in (None, one
+    string, a tuple, a pandas Series or array)."""
+    if v is None or (isinstance(v, float) and v != v):
+        return []
+    if isinstance(v, str):
+        return [v] if v.strip() else []
+    try:
+        return [x for x in list(v) if x is not None and str(x).strip() and str(x).lower() != "nan"]
+    except TypeError:
+        return [v]
+
+
 def candidate_forms(cfg, hist, meta):
     """Relevance filter + every transformation of every variable + ADF test. One row per (variable, transform).
 
@@ -212,22 +225,26 @@ def candidate_forms(cfg, hist, meta):
     f = cfg["features"]
     configure(cfg)
     rows = []
+    meta = meta[~meta.index.duplicated(keep="first")]            # a variable listed twice: its first row
+    meta = meta.loc[:, ~meta.columns.duplicated(keep="first")]
+    hist = hist.loc[:, ~hist.columns.duplicated(keep="first")]
+    allowed = as_list(f.get("allowed_geographies"))
+    excluded = as_list(f.get("excluded_themes"))
     for code in hist.columns:
         if code not in meta.index:
             continue
-        geo, theme = meta.loc[code, "geography"], meta.loc[code, "theme"]
-        is_factor = meta.loc[code, "transform"] == "factor"       # members already filtered by geography
+        geo, theme = str(meta.at[code, "geography"]), str(meta.at[code, "theme"])
+        is_factor = str(meta.at[code, "transform"]) == "factor"   # members already filtered by geography
         is_sys = str(code).startswith("SYS.")                     # another target of a system: not a geography
-        if f["allowed_geographies"] and not is_factor and not is_sys \
-                and not any(str(geo).startswith(g) for g in f["allowed_geographies"]):
+        if allowed and not is_factor and not is_sys and not any(geo.startswith(str(g)) for g in allowed):
             continue
-        if theme in (f["excluded_themes"] or []):
+        if theme in excluded:
             continue
-        if f["require_sign_prior"] and meta.loc[code, "expected_sign"] == 0:
+        if f["require_sign_prior"] and meta.at[code, "expected_sign"] == 0:
             continue
         x = hist[code].dropna()
-        is_level = meta.loc[code, "transform"] == "dlog" and len(x) and (x > 0).all()
-        if meta.loc[code, "transform"] == "factor":          # theme factors are already growth/change indexes
+        is_level = str(meta.at[code, "transform"]) == "dlog" and len(x) and (x > 0).all()
+        if str(meta.at[code, "transform"]) == "factor":          # theme factors are already growth/change indexes
             trs = ["lvl"]
         elif f.get("form_rule", "all") == "by_type":          # one form per variable: growth or change
             trs = ["dlog"] if is_level else ["diff"]
@@ -237,7 +254,7 @@ def candidate_forms(cfg, hist, meta):
         pre = "" if is_level else "d"
         trs += [f"{pre}ma{k}" for k in (f.get("moving_average") or [])]
         trs += [f"{pre}vol{k}" for k in (f.get("volatility") or [])]
-        if meta.loc[code, "transform"] == "factor":
+        if str(meta.at[code, "transform"]) == "factor":
             trs = ["lvl"]
         elif is_level and theme in (f["real_themes"] or []) and f["deflator"] in hist.columns:
             trs += ["rdlog"] if f.get("form_rule", "all") == "by_type" else ["rdlog", "ryoy"]
