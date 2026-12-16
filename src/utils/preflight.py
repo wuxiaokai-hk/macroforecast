@@ -166,8 +166,13 @@ def check(cfg):
                 rep.add(ERROR, "data.bank", "several rows per quarter", "set frequency: M for monthly data")
             level = v.dropna().sort_index()
             gaps = pd.period_range(level.index[0], level.index[-1], freq="Q").difference(level.index)
-            if (level <= 0).any():
-                rep.add(ERROR, "data.bank", "the balance has zero or negative values", "the model uses log growth: check the column")
+            form_ = str((cfg.get("target") or {}).get("transform", "auto") or "auto").lower()
+            if (level <= 0).any() and form_ == "dlog":
+                rep.add(ERROR, "data.bank", "the balance has zero or negative values", "the model uses log growth: check the "
+                        "column, or set target.transform: diff (with a literature master: form in target_names)")
+            elif (level <= 0).any() and form_ in ("auto", "none", ""):
+                rep.add(WARN, "data.bank", "the target has zero or negative values: it is modelled as a change (diff)",
+                        "set target.transform: dlog only for a series that is always positive")
             if len(gaps):
                 rep.add(WARN, "data.bank", f"{len(gaps)} missing quarters, e.g. {[str(g) for g in gaps[:3]]}",
                         "fill them, or start the sample after the gap")
@@ -278,10 +283,10 @@ def check(cfg):
     fe = cfg["features"]
     names = set(base.columns) if base is not None else set()
     names |= {c["name"] for c in d.get("constructed") or []}
-    if fe.get("deflator"):
-        rep.add(OK if fe["deflator"] in names else ERROR, "features", f"deflator '{fe['deflator']}'"
-                + (" found" if fe["deflator"] in names else " not in the macro data"),
-                "set features.deflator to your CPI series, or null")
+    if fe.get("deflator"):                          # missing: not used (no real, deflated forms are built)
+        rep.add(OK if fe["deflator"] in names else WARN, "features", f"deflator '{fe['deflator']}'"
+                + (" found" if fe["deflator"] in names else " not in the macro data - not used: no real (deflated) forms"),
+                "" if fe["deflator"] in names else "set features.deflator to your CPI series to use real forms")
     if meta is not None:
         geos = set(meta["geography"].astype(str))
         themes = set(meta["theme"].astype(str))

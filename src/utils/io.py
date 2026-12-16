@@ -185,6 +185,10 @@ class Context:
         if self.lit_table is not None and (cfg.get("literature") or {}).get("apply_signs_to_metadata", True):
             self.meta = lit.apply_signs(self.meta, self.lit_table, log)
         self.base = self.macro[cfg["data"]["macro"]["base_scenario"]]
+        fe_ = cfg.get("features") or {}
+        if fe_.get("deflator") and fe_["deflator"] not in self.base.columns:   # not in your data: not used
+            log(f"  deflator '{fe_['deflator']}' is not in the macro data: not used (no real, deflated forms)")
+            fe_["deflator"] = None
         unknown = [c for c in self.base.columns if c not in self.meta.index]
         if unknown:
             log(f"  {len(unknown)} macro columns have no metadata row and are ignored (e.g. {unknown[:3]})")
