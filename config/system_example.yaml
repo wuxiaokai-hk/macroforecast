@@ -13,6 +13,9 @@ system:
   data: data/system_data.csv
   date_column: date
   presets: fast              # fast | medium | best | full, for every target
+  # base: config/my_bank.yaml  # optional: every target starts from your own single-target config (geographies,
+                             #   deflator, constructed series, sample, models) instead of a preset; the app writes this.
+                             #   Per target: literature: none = no literature models for that target
   hyperparameters:           # any config setting, for every target (a target can add its own)
     sample.horizon: 8
     sample.report_horizons: [4, 8]

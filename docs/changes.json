@@ -125,9 +125,9 @@
   "changed": ""
  },
  "src.modelling.evaluate.diagnostics": {
-  "hash": "7ae13f867a83",
+  "hash": "9ca96d771179",
   "added": "",
-  "changed": "2026-11-26"
+  "changed": "2026-12-16"
  },
  "src.modelling.evaluate.driver_table": {
   "hash": "6d6f26bc7139",
@@ -635,9 +635,9 @@
   "changed": ""
  },
  "src.reporting.report.summary_md": {
-  "hash": "235d269df490",
+  "hash": "0ea9e6766fcf",
   "added": "",
-  "changed": "2026-11-03"
+  "changed": "2026-12-16"
  },
  "src.reporting.report.chart_oos": {
   "hash": "93e9622e05c7",
@@ -2775,9 +2775,9 @@
   "changed": "2026-11-04"
  },
  "src.system.run.run_chain": {
-  "hash": "4a3d7f61aa09",
+  "hash": "e4ea7ed84557",
   "added": "2026-11-04",
-  "changed": "2026-12-07"
+  "changed": "2026-12-16"
  },
  "src.system.run.series_level": {
   "hash": "5d1ea218d0b7",
@@ -2905,14 +2905,14 @@
   "changed": "2026-11-04"
  },
  "src.system.run.run": {
-  "hash": "a747018fc794",
+  "hash": "e67adefdb0a7",
   "added": "2026-11-04",
-  "changed": "2026-12-07"
+  "changed": "2026-12-16"
  },
  "src.system.run.reconcile_all": {
-  "hash": "731f49d2a3ab",
+  "hash": "4fcc4e1c3881",
   "added": "2026-11-04",
-  "changed": "2026-11-04"
+  "changed": "2026-12-16"
  },
  "src.system.run._summary": {
   "hash": "42bbd2842647",
@@ -3175,9 +3175,9 @@
   "changed": "2026-11-12"
  },
  "src.system.run.resolve_master": {
-  "hash": "478c72624c78",
+  "hash": "f83a734b1f59",
   "added": "2026-11-12",
-  "changed": "2026-11-24"
+  "changed": "2026-12-16"
  },
  "src.utils.master._sheets": {
   "hash": "718f60500de3",
@@ -3205,9 +3205,9 @@
   "changed": "2026-11-12"
  },
  "src.utils.master.extract": {
-  "hash": "c881d622c552",
+  "hash": "533369cc3061",
   "added": "2026-11-12",
-  "changed": "2026-11-24"
+  "changed": "2026-12-16"
  },
  "src.utils.master._write_if_changed": {
   "hash": "21c6910fc024",
@@ -4824,57 +4824,17 @@
   "added": "2026-12-07",
   "changed": "2026-12-07"
  },
+ "src.reporting.report._target_form": {
+  "hash": "e7d53c730bab",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.system.run.target_options": {
+  "hash": "1ed583eb2891",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
  "_log": [
-  {
-   "date": "2026-11-24",
-   "id": "src.selection.double_selection.double_selection",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.selection.double_selection.double_selection",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.impact.analysis.is_level",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.impact.analysis._chg4",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.impact.analysis.typical_size",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.impact.analysis.unit_label",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.impact.analysis.describe",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.impact.analysis.lookalikes",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.impact.analysis.resolve_variable",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.impact.analysis.apply_shocks",
-   "what": "added"
-  },
   {
    "date": "2026-11-24",
    "id": "src.impact.analysis.forecast",
@@ -6323,6 +6283,56 @@
   {
    "date": "2026-12-15",
    "id": "tools.literature_master.add_views",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.modelling.evaluate.diagnostics",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.report._target_form",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.report.summary_md",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.run.target_options",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.run.run_chain",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.run.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.run.reconcile_all",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.master.extract",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.run.resolve_master",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.run.run",
    "what": "changed"
   }
  ]

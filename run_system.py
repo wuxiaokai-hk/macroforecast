@@ -32,8 +32,9 @@ def main():
     ap = argparse.ArgumentParser(description="System run: several related targets")
     ap.add_argument("--config", default=os.path.join(HERE, "config", "system_example.yaml"))
     ap.add_argument("--output-dir", default=None)
+    ap.add_argument("--no-oos", action="store_true", help="skip the out-of-sample tests (quicker)")
     a = ap.parse_args()
-    system.run(a.config, a.output_dir, log)
+    system.run(a.config, a.output_dir, log, no_oos=a.no_oos)
 
 
 if __name__ == "__main__":

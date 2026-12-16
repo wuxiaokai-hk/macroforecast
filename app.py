@@ -374,6 +374,246 @@ def run_buttons(cfg_path, key=""):
             run_script("run_oos.py", cfg_path)
 
 
+def sys_name(col):
+    """A target name from a column name: lower case, letters, digits and underscores."""
+    import re
+    return re.sub(r"[^0-9a-z]+", "_", str(col).strip().lower()).strip("_") or "target"
+
+
+def guess_master(names, col):
+    """The master target a column most likely is: the same name, or the same once words like 'balance' or 'loans' and
+    plurals are ignored (mortgage_balance -> mortgage, deposit_balance -> deposits, but mortgage_rate is not
+    mortgage). None when unclear: you choose it in the table."""
+    import re
+    from src.utils import master as ms
+    hit = ms._match(names, col)
+    if hit:
+        return hit
+    drop = {"balance", "balances", "bal", "amount", "outstanding", "total", "level", "value", "portfolio", "loan", "loans"}
+    def key(x):
+        w = [t for t in re.split(r"[^0-9a-z]+", str(x).lower()) if t and t not in drop]
+        return "_".join(t[:-1] if t.endswith("s") and len(t) > 3 else t for t in w)
+    k = key(col)
+    same = [n for n in names if k and key(n) == k]
+    return same[0] if len(same) == 1 else None
+
+
+def guess_form(col, s):
+    """dlog for a balance, diff for a rate or anything that can be zero or negative."""
+    v = pd.to_numeric(s, errors="coerce").dropna()
+    hint = any(w in str(col).lower() for w in ("rate", "spread", "ratio", "yield", "pct", "percent", "margin", "share"))
+    return "diff" if hint or (len(v) and v.min() <= 0) else "dlog"
+
+
+def write_system_config(P, name, base_path, targets, links, master=None, lit_first=None):
+    """config/<name>_system.yaml: the targets, with every target using your config (base_path) for its settings.
+
+    Args:
+        P: the proposal (target file, date column). name: set-up name. base_path: the single-target config just saved.
+        targets: rows of the targets table (column, name, transform, label, master target).
+        links: config | auto | both. master: the literature master file, if one was uploaded.
+        lit_first: the first target's reviewed literature workbook (②).
+
+    Returns:
+        path of the system config.
+    """
+    import yaml
+    rel = lambda p: os.path.relpath(p, HERE) if p and os.path.isabs(p) else p
+    tl, seen = [], set()
+    for i, r in enumerate(targets):
+        nm = sys_name(r.get("name") or r["column"])
+        while nm in seen:
+            nm += "_2"
+        seen.add(nm)
+        t = {"name": nm, "column": r["column"], "transform": r.get("transform") or "dlog",
+             "label": r.get("label") or nm.replace("_", " ")}
+        mt = r.get("master target")
+        if master and mt and mt != "(none)":
+            t["master_target"] = mt
+        elif master and i > 0:                        # in the master's system, but without rows of its own
+            t["literature"] = "none"
+            if (P.get("metadata") or {}).get("file"):
+                t["metadata"] = rel(P["metadata"]["file"])
+        if i == 0:                                    # the first target: what you reviewed in ②
+            if lit_first:
+                t["literature"] = rel(lit_first)
+            if (P.get("metadata") or {}).get("file"):
+                t["metadata"] = rel(P["metadata"]["file"])
+        elif not master and (P.get("metadata") or {}).get("file"):
+            t["metadata"] = rel(P["metadata"]["file"])
+        tl.append(t)
+    raw = {"run_name": f"{name}_system",
+           "system": {"data": rel(P["bank"]["file"]), "date_column": P["bank"]["date_column"],
+                      "base": rel(base_path), "links": links, **({"master": rel(master)} if master else {}),
+                      "targets": tl}}
+    path = os.path.join(HERE, "config", f"{name}_system.yaml")
+    head = ("# System set-up written by the app: the targets below are forecast together (run_system.py).\n"
+            "# Every target uses the settings of `base` (your single-target config); edit this file to add\n"
+            "# links between targets (uses), identities, ratios or VECM relations (see config/system_example.yaml).\n")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(head + yaml.safe_dump(raw, sort_keys=False, allow_unicode=True))
+    return path
+
+
+def system_raw(path):
+    """The config as written, if it is a system config (a 'system' section: several targets); else None."""
+    import yaml
+    try:
+        with open(path, encoding="utf-8") as f:
+            raw = yaml.safe_load(f) or {}
+    except Exception:
+        return None
+    return raw if isinstance(raw, dict) and isinstance(raw.get("system"), dict) else None
+
+
+def _proj_path(p):
+    """A path from a config, resolved like the system run does (working folder, then project)."""
+    if not p:
+        return None
+    for b in (os.getcwd(), HERE, os.path.join(HERE, "config")):
+        q = os.path.join(b, p)
+        if os.path.exists(q):
+            return os.path.abspath(q)
+    return p
+
+
+def system_check(raw):
+    """Quick check of a system config: files exist, every target's column is in the data file.
+
+    Returns:
+        (targets table, list of problems).
+    """
+    from src.utils.io import read_table
+    scfg, probs = raw["system"], []
+    data_f = _proj_path(scfg.get("data"))
+    cols, dcol = [], scfg.get("date_column", "date")
+    if not data_f or not os.path.exists(data_f):
+        probs.append(f"Data file not found: {scfg.get('data')}")
+    else:
+        try:
+            d = read_table(data_f)
+            cols = list(d.columns)
+            if dcol not in cols:
+                probs.append(f"Date column '{dcol}' is not in {os.path.basename(data_f)}")
+        except Exception as e:
+            probs.append(f"Cannot read {data_f}: {e}")
+    for k in ("base", "master"):
+        if scfg.get(k) and not os.path.exists(_proj_path(scfg[k]) or ""):
+            probs.append(f"system.{k} not found: {scfg[k]}")
+    for k, v in (raw.get("macro") or {}).items():
+        if not os.path.exists(_proj_path(v) or ""):
+            probs.append(f"Scenario file for {k} not found: {v}")
+    rows = []
+    for t in scfg.get("targets") or []:
+        ok = t.get("column") in cols if cols else None
+        if ok is False:
+            probs.append(f"Target {t.get('name')}: column '{t.get('column')}' is not in the data file")
+        rows.append({"target": t.get("name"), "column": t.get("column"), "in data": ok,
+                     "transform": t.get("transform") or t.get("form") or "(from the master)",
+                     "uses": ", ".join(u.get("target", "") for u in t.get("uses") or []) or "",
+                     "literature": os.path.basename(str(t.get("literature"))) if t.get("literature") else
+                     ("(master)" if scfg.get("master") else ""),
+                     "master target": t.get("master_target") or ""})
+    if len(rows) < 2:
+        probs.append("A system needs at least two targets")
+    return pd.DataFrame(rows), probs
+
+
+def system_run_section(cfg_path, raw, key=""):
+    """④ for a system config: the targets, a quick check and the run buttons (run_system.py)."""
+    scfg = raw["system"]
+    st.info(f"System configuration: {len(scfg.get('targets') or [])} related targets forecast together "
+            "(run_system.py). Each target runs the complete single-target project, then the system models "
+            "(chain, BVARX, SUR, selected structure, VECM) are compared in one joint backtest.")
+    T, probs = system_check(raw)
+    st.dataframe(T, hide_index=True, use_container_width=True)
+    st.caption(f"Links between targets: **{scfg.get('links', 'config')}** · settings for every target: "
+               + (f"your config `{scfg['base']}`" if scfg.get("base") else f"preset **{scfg.get('presets', 'fast')}**")
+               + (f" · master file `{scfg['master']}`" if scfg.get("master") else ""))
+    for p in probs:
+        st.error(p)
+    c1, c2 = st.columns(2)
+    if c1.button("Run the system (without the out-of-sample test)", type="primary", key=f"rs{key}", disabled=bool(probs)):
+        run_script("run_system.py", cfg_path, ["--no-oos"])
+    if c2.button("Run it with the out-of-sample test (slower: re-selects every target at every origin)",
+                 key=f"rso{key}", disabled=bool(probs)):
+        run_script("run_system.py", cfg_path)
+    st.caption("A system run takes several times longer than one target: every target is selected and backtested.")
+
+
+SYS_TABLES = [("0_target_links.csv", "Links found in the data (which target's past helps forecast which)"),
+              ("0_chain.csv", "Chain order and each target's recommended model"),
+              ("6_links.csv", "Effects between targets in the chain"),
+              ("7f_structure_equations.csv", "Selected structure: each target's equation"),
+              ("7h_structure_cross_target_effects.csv", "Selected structure: effects of the other targets' past"),
+              ("5_ratios.csv", "Ratios (e.g. loans to deposits) by scenario"),
+              ("8_reconciliation.csv", "Reconciliation of totals with their parts")]
+
+
+def system_results(out, raw):
+    """⑤ for a system config: the system's results (outputs/<run>/system/) and a choice of one target's own results.
+
+    Returns:
+        (target output folder, its run_config.yaml) to show with the single-target results, or (None, None).
+    """
+    sd = os.path.join(out, "system")
+    lb = read_result(os.path.join(sd, "1_system_leaderboard.csv"), need=("target", "method"))
+    if lb.empty:
+        st.info("No system results yet: run the system in ④.")
+        return None, None
+    st.subheader("Which system model forecasts each target best")
+    st.caption("Joint backtest: every method forecasts all targets from the same origins (average error by horizon; "
+               "% for balances, percentage points for rates). Chain = each target's own best model, fed the earlier "
+               "targets' forecasts.")
+    tg = st.selectbox("Target", list(dict.fromkeys(lb["target"])), key="sys_lb_t")
+    st.dataframe(friendly(lb[lb["target"] == tg].drop(columns=["target"])), hide_index=True, use_container_width=True)
+    with st.expander("All targets"):
+        st.dataframe(friendly(lb), hide_index=True, use_container_width=True)
+    P = read_result(os.path.join(sd, "4_scenario_paths.csv"), need=("target", "method", "scenario", "date", "level"))
+    if not P.empty:
+        st.subheader("Scenario paths")
+        c1, c2 = st.columns(2)
+        t2 = c1.selectbox("Target", list(dict.fromkeys(P["target"])), key="sys_p_t")
+        mths = list(dict.fromkeys(P.loc[P["target"] == t2, "method"]))
+        m2 = c2.selectbox("Method", mths, key="sys_p_m")
+        W = P[(P["target"] == t2) & (P["method"] == m2)].pivot_table(index="date", columns="scenario", values="level")
+        try:                                          # the target's history, from the system data file
+            from src.utils.io import read_table
+            col = next(t["column"] for t in raw["system"]["targets"] if t["name"] == t2)
+            d = read_table(_proj_path(raw["system"]["data"]))
+            h = pd.Series(pd.to_numeric(d[col], errors="coerce").values,
+                          index=pd.PeriodIndex(pd.to_datetime(d[raw["system"].get("date_column", "date")]), freq="Q").astype(str))
+            W = pd.concat([h.dropna().iloc[-16:].rename("history").to_frame(), W], axis=1)
+        except Exception:
+            pass
+        st.line_chart(W)
+    for f, cap in (("system_scenarios.png", "All targets by scenario"), ("system_fan.png", "Fan charts (joint SUR draws)")):
+        if os.path.exists(os.path.join(sd, f)):
+            with st.expander(cap):
+                st.image(os.path.join(sd, f))
+    for f, cap in SYS_TABLES:
+        t = read_result(os.path.join(sd, f))
+        if not t.empty:
+            with st.expander(cap):
+                st.dataframe(friendly(t), hide_index=True, use_container_width=True)
+    if os.path.exists(os.path.join(sd, "summary.md")):
+        with st.expander("Summary of the system run"):
+            st.markdown(open(os.path.join(sd, "summary.md"), encoding="utf-8").read())
+    st.divider()
+    st.subheader("One target's own results")
+    tdir = os.path.join(out, "targets")
+    names = [n for n in sorted(os.listdir(tdir)) if os.path.exists(os.path.join(tdir, n, "run_config.yaml"))] \
+        if os.path.isdir(tdir) else []
+    order = [t["name"] for t in raw["system"]["targets"] if t["name"] in names] + \
+        [n for n in names if n not in [t["name"] for t in raw["system"]["targets"]]]
+    pick = st.selectbox("Show the complete results of", ["(none)"] + order, key="sys_one",
+                        help="Every target's own run: its models, drivers, backtest, scenarios, deck and story, "
+                             "as for a single target. Totals (identities) are listed after the targets.")
+    if pick == "(none)":
+        return None, None
+    return os.path.join(tdir, pick), os.path.join(tdir, pick, "run_config.yaml")
+
+
 PANEL_KINDS = {"separate": "Separate (each bank alone)", "pooled": "Pooled fixed effects (one effect for all banks)",
                "partial": "Partial pooling (each bank pulled toward the pooled effect)",
                "topdown": "Top-down (total of all banks x each bank's share; balances only)"}
@@ -863,11 +1103,20 @@ if mode == "New data set":
                     _num = [c for c in _bd.columns if pd.to_numeric(_bd[c], errors="coerce").notna().mean() > 0.5
                             and not str(c).lower().startswith(("date", "quarter", "period"))]
                     if len(_num) > 1:
-                        _pick = st.selectbox(f"Target to forecast ({len(_num)} series in the file)", ["(detect)"] + _num,
-                                             key="target_pick",
-                                             help="The file holds several series side by side. To run many of them "
-                                                  "one after another, use run_targets.py (see the README).")
-                        target = None if _pick == "(detect)" else _pick
+                        _picks = st.multiselect(
+                            f"Target(s) to forecast ({len(_num)} series in the file; empty = detect)", _num,
+                            key="target_picks",
+                            help="One series: the usual single-target project. Two or more: a system, where the "
+                                 "targets are forecast together and can feed each other (run_system.py); every "
+                                 "target uses the settings you choose in ② and ③.")
+                        target = _picks[0] if _picks else None
+                        S["sys_cols"] = _picks if len(_picks) > 1 else []
+                        S["sys_guess"] = {c: guess_form(c, _bd[c]) for c in _picks}
+                        if len(_picks) > 1:
+                            st.caption(f"System of {len(_picks)} targets. ② and ③ are proposed from the first one "
+                                       f"({_picks[0]}); each target's transform is set below.")
+                    else:
+                        S["sys_cols"] = []
                 except Exception:
                     pass
             master_t = None
@@ -886,6 +1135,16 @@ if mode == "New data set":
                                                  "master's target_names sheet (your_name = your column) when you "
                                                  "have filled it. A metadata file uploaded on the left takes "
                                                  "precedence over the master's.")
+                    S["sys_master_names"] = _names
+                    if len(S.get("sys_cols") or []) > 1:
+                        S["sys_master_map"] = {c: (ms._match(_names, _yours[str(c).strip().lower()])
+                                                   if str(c).strip().lower() in _yours else guess_master(_names, c))
+                                               for c in S["sys_cols"]}
+                        from src.system.run import tr_row
+                        for c, mt in S["sys_master_map"].items():
+                            r_ = tr_row(_lp, mt) if mt else None
+                            if r_ is not None and getattr(r_, "form", None) in ("dlog", "diff"):
+                                S["sys_guess"][c] = r_.form
                     _have = _tr[_tr["your_name"] != ""]
                     if len(_have):
                         st.caption(f"target_names: you have {len(_have)} of the master's series "
@@ -896,11 +1155,32 @@ if mode == "New data set":
             st.download_button("Download a template workbook (filled with the example's models)", lit_template(),
                                file_name="literature_workbook.xlsx", key="dl_tpl")
             sheet = st.text_input("Excel sheet name (if not the first sheet)", value="", key="sheet") or None
-            if target is None and not st.session_state.get("target_pick"):
+            if target is None and not st.session_state.get("target_picks"):
                 target = st.text_input("Balance column (leave empty to detect)", value="", key="target") or None
             panel_in = st.text_input("Bank column, if the file holds several banks (leave empty to detect)", value="",
                                      key="panel_col", help="One row per bank and quarter: date, bank name, balance. "
                                                            "Detected when every date repeats once per value of a text column.") or None
+        if len(S.get("sys_cols") or []) > 1:
+            st.subheader("The targets of the system")
+            _mn = S.get("sys_master_names") if up_lit is not None else None
+            _rows = [{"column": c, "name": sys_name(c), "transform": (S.get("sys_guess") or {}).get(c, "dlog"),
+                      "label": str(c).replace("_", " "),
+                      **({"master target": (S.get("sys_master_map") or {}).get(c) or "(none)"} if _mn else {})}
+                     for c in S["sys_cols"]]
+            _cc = {"column": st.column_config.TextColumn(disabled=True),
+                   "transform": st.column_config.SelectboxColumn(options=["dlog", "diff"], help="dlog: log growth "
+                                "(balances); diff: change (rates, ratios, anything that can be zero or negative)")}
+            if _mn:
+                _cc["master target"] = st.column_config.SelectboxColumn(
+                    options=["(none)"] + list(_mn),
+                    help="Whose literature rows and metadata it uses. (none): no literature models, and the uploaded "
+                         "metadata (or the first target's) for its expected signs")
+            S["sys_targets"] = st.data_editor(pd.DataFrame(_rows), hide_index=True, use_container_width=True,
+                                              column_config=_cc, key="sys_tab").to_dict("records")
+            st.caption("The first target's literature models and metadata are the ones you review in ②; "
+                       + ("the others take theirs from the master file." if _mn else
+                          "the others use the uploaded metadata and no literature models (use a master file to give "
+                          "each target its own)."))
         ready = up_bank is not None and up_macro and up_lit is not None
         if not ready:
             st.caption("Needed: the target series, at least one scenario file and the literature workbook.")
@@ -912,6 +1192,16 @@ if mode == "New data set":
             ev = save_upload(up_events, folder) if up_events else None
             litwb = save_upload(up_lit, folder)
             log = []
+            _st = S.get("sys_targets") if len(S.get("sys_cols") or []) > 1 else None
+            S["sys_master_file"] = None
+            if _st:                                        # a system: ② and ③ are proposed from its first target
+                target = _st[0]["column"]
+                if master_t:
+                    S["sys_master_file"] = litwb
+                    _m0 = _st[0].get("master target")
+                    master_t = _m0 if _m0 and _m0 != "(none)" else None
+                log.append(f"System of {len(_st)} targets: {', '.join(r['column'] for r in _st)}; settings proposed "
+                           f"from {target}")
             if master_t:                                   # one target's workbook and metadata from the master
                 from src.utils import master as ms
                 x = ms.extract(litwb, master_t, os.path.join(folder, "master"))
@@ -1417,20 +1707,45 @@ if mode == "New data set":
         if not P:
             st.info("Upload the files in ① first.")
         else:
+            _st = S.get("sys_targets") if len(S.get("sys_cols") or []) > 1 else None
+            if _st:
+                st.markdown(f"**System of {len(_st)} targets** ({', '.join(r['column'] for r in _st)}). Your settings "
+                            f"in ② and ③ are saved as `config/{name}.yaml` and used by every target; the system "
+                            f"itself is saved as `config/{name}_system.yaml`.")
+                links = st.selectbox(
+                    "Which target feeds which", ["auto", "config"], key="sys_links",
+                    format_func={"auto": "Found in the data (a Granger-type test for every pair of targets)",
+                                 "config": "None for now (add `uses` to the system config yourself)"}.get,
+                    help="Either way the 'selected structure' model also lets every target choose from the other "
+                         "targets' past values.")
             if st.button("Save the configuration and check it", type="primary"):
                 path, lit_path = setup.write_config(P, name, overrides=S.get("ov", {}), log=lambda *_: None)
                 S["saved"] = path
                 st.success(f"Saved `{setup.rel(path)}` and `{setup.rel(lit_path)}`")
+                S["sys_saved"] = None
+                if _st:
+                    sp = write_system_config(P, name, path, _st, links, master=S.get("sys_master_file"),
+                                             lit_first=lit_path)
+                    S["sys_saved"] = sp
+                    st.success(f"Saved the system `{setup.rel(sp)}`")
             if S.get("saved") == cfg_path and os.path.exists(cfg_path):
-                show_report(run_check(cfg_path))
-                run_buttons(cfg_path, "new")
+                if S.get("sys_saved") and os.path.exists(S["sys_saved"]):
+                    with st.expander(f"Check of `config/{name}.yaml` (the settings every target uses)"):
+                        show_report(run_check(cfg_path))
+                    system_run_section(S["sys_saved"], system_raw(S["sys_saved"]), "new")
+                else:
+                    show_report(run_check(cfg_path))
+                    run_buttons(cfg_path, "new")
 else:
     with tabs[3]:
         st.header("Check and run")
-        if is_panel(load_config(cfg_path)):
+        if system_raw(cfg_path):
+            system_run_section(cfg_path, system_raw(cfg_path), "old")
+        elif is_panel(load_config(cfg_path)):
             st.info("Panel configuration: several banks in one file, analysed together (run_panel.py).")
-        show_report(run_check(cfg_path))
-        run_buttons(cfg_path, "old")
+        if not system_raw(cfg_path):
+            show_report(run_check(cfg_path))
+            run_buttons(cfg_path, "old")
     with tabs[5]:
         st.header("Edit the config file")
         st.caption("Every setting, with its explanation. Saved as it is; the check in ④ runs on the saved file.")
@@ -1444,6 +1759,17 @@ else:
 # ⑤ results
 with tabs[4]:
     st.header("Results")
+    _sys_cfg = cfg_path if system_raw(cfg_path) else (S.get("sys_saved") if mode == "New data set" and S.get("sys_saved")
+                                                       and os.path.exists(S["sys_saved"]) else None)
+    if _sys_cfg:                                      # a system: its results, then (optionally) one target's own
+        _sr = system_raw(_sys_cfg)
+        _tout, _tcfg = system_results(os.path.join(HERE, "outputs", _sr.get("run_name", "system")), _sr)
+        if _tout is None:
+            if S.get("last_log"):
+                with st.expander("Log of the last run"):
+                    st.code(S["last_log"][-20000:], language=None)
+            st.stop()
+        cfg_path = _tcfg
     try:
         out = load_config(cfg_path)["out_dir"]
     except Exception:

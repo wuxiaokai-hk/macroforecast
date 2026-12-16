@@ -324,8 +324,17 @@ streamlit run app.py
 | ① Files | Upload the loan balance, the scenario files, the **literature workbook (required; a filled-in template can be downloaded here)**, the metadata (recommended) and the events (optional). The app reads them and proposes every setting |
 | ② Data settings | **The dependent variable**: pick the balance column, with charts of its level and quarterly growth. Then the scenario names and the baseline, the metadata column mapping, the geographies and themes, the deflator, which of your series stands for each literature concept, and the published models to compare with their expected signs (the workbook's models sheet, editable: add or delete rows) and the literature settings (error-correction model, channels, regime threshold) |
 | ③ Sample and models | Dates (estimation start, backtest window, out-of-sample origins, one-off quarters), **the transforms tried for each candidate (level forms, rate forms), the maximum lag and the ADF threshold**, the horizon and re-estimation schedule, the selection rules (most drivers, smallest \|t\|, VIF), which model families compete, **the auto-ARDL settings (criterion, most lags, driver sets, levels + bounds test), the horizon-combination blocks, the same-growth variables, and which models to run** |
-| ④ Check and run | Save the configuration (`config/<name>.yaml`), see the pre-flight check, run the pipeline or the out-of-sample test with a live log |
+| ④ Check and run | Save the configuration (`config/<name>.yaml`), see the pre-flight check, run the pipeline or the out-of-sample test with a live log; for several targets, run the system (see below) |
 | ⑤ Results | **Results to show**: the latest run or any saved earlier run. **The model to use by hand**: the recommended formula, the next 4 quarters term by term and an Excel calculator (plus the most accurate model overall if it has no formula). The out-of-sample ranking (the one to use) and the backtest, the charts, **a detail page for every model**, downloads (the Excel tables, the summary and the run trace with its data story), and **the presentation**: one button builds the styled PowerPoint deck for this run (title and region editable) and offers it for download |
+
+**Several targets at once (a system).** In ①, when the target file holds several series side by side, pick two or more in *Target(s) to forecast*. A table then lists them with:
+- a name;
+- the transform (`dlog` for balances, `diff` for rates and anything that can be zero or negative; guessed from the name and the data);
+- with a literature master file, the master target each one uses. It's matched from the master's `target_names` sheet or the name (`mortgage_balance` → `mortgage`, `deposit_balance` → `deposits`). `(none)` means no literature models for that target.
+
+② and ③ are proposed from the first target, and your choices there apply to every target. ④ saves two configs: `config/<name>.yaml`, with your settings, and `config/<name>_system.yaml`, the system. The system config's `system.base` points at the first, so every target runs with your settings, not a preset. ④ also chooses how targets feed each other (found in the data, or added by hand later as `uses`), and runs `run_system.py`, with or without the out-of-sample test.
+
+⑤ shows which system model forecasts each target best (chain, BVARX, SUR, selected structure, VECM), the scenario paths of every target and method, and the links between targets. It also lists every target, so you can open that target's complete single-target results. An existing system config (e.g. `system_example.yaml`) can also be picked under *Existing configuration*.
 
 **The model detail page** (⑤, pick a model):
 - What the model is, its source and drivers.

@@ -46,7 +46,35 @@ DEFAULTS = {"presets": "fast", "hyperparameters": {}, "target_oos": False, "oos"
             "structure": {"enabled": True, "lags": [1, 2, 4]},
             "bvarx": {"enabled": True, "lambda": 0.2}, "sur": {"enabled": True, "simulations": 300},
             "vecm": {"enabled": True, "lambda": 0.2, "relations": []},
-            "date_column": "date", "identities": [], "ratios": []}
+            "date_column": "date", "identities": [], "ratios": [], "base": None}
+
+
+def target_options(scfg, t, preset_opts):
+    """The settings one target runs with: the preset, then (with system.base) your own config's settings, then the
+    system's and the target's hyperparameters. With a base config, what belongs to one target only is reset, so a
+    target never inherits another's events file, literature workbook or same-growth concepts.
+
+    Args:
+        scfg: system settings. t: the target (dict; may have literature, events, hyperparameters).
+        preset_opts: the preset's options.
+
+    Returns:
+        nested options dict for macroforecast.run.
+    """
+    import macroforecast as mf
+    opts = copy.deepcopy(preset_opts)
+    base = scfg.get("_base_cfg")
+    if base:
+        from macroforecast.api import DATE_KEYS
+        keep = {k: v for k, v in (base.get("sample") or {}).items() if k in DATE_KEYS}
+        if keep:                                     # your sample dates (run() would otherwise re-infer them)
+            opts = mf.api._merge(opts, {"sample": keep})
+        opts = mf.api._merge(opts, {"data": {"events": {"file": t.get("events")}}})
+        if not t.get("literature"):                   # this target has no workbook: no theory-based models
+            opts = mf.api._merge(opts, {"literature": {"workbook": None},
+                                        "models": {"literature": False, "hybrids": False, "same_growth": []}})
+    opts = mf.api._merge(opts, mf.parse_options(scfg.get("hyperparameters")))
+    return mf.api._merge(opts, mf.parse_options(t.get("hyperparameters")))
 
 
 def sysname(name):
@@ -95,12 +123,14 @@ def resolve_master(scfg, t, path_of, folder):
     The target's rows are those of t['master_target'] (default: the target's name)."""
     from ..utils import master as ms
     m = path_of(scfg.get("master"))
+    if t.get("_no_literature") and t.get("metadata") and not ms.is_master(t["metadata"]):
+        return                                       # its own metadata, no literature: nothing from the master
     for k in ("metadata", "literature"):
-        if ms.is_master(t.get(k)) or (m and not t.get(k)):
+        if ms.is_master(t.get(k)) or (m and not t.get(k) and not (k == "literature" and t.get("_no_literature"))):
             t["_master"] = t.get(k) if ms.is_master(t.get(k)) else m
     if m:
         t["metadata"] = t.get("metadata") or m
-        if "literature" not in t or t["literature"] is None:
+        if ("literature" not in t or t["literature"] is None) and not t.get("_no_literature"):
             t["literature"] = m
     src = t.get("_master") or (t.get("metadata") if ms.is_master(t.get("metadata")) else None)
     if not t.get("master_target") and src:           # the master's target_names: your column -> its target
@@ -214,9 +244,7 @@ def run_chain(scfg, base_cfg, data, out_dir, log=print):
         t = {**t, "form": form}
         log(f"System: target {t['name']} ({form}){' using ' + ', '.join(u['target'] for u in t.get('uses') or []) if t.get('uses') else ''} ...")
         macro, meta_f, cons = _augment(base_cfg, t, done, outs, inputs)
-        opts = copy.deepcopy(PRESETS[scfg["presets"]])
-        opts = mf.api._merge(opts, mf.parse_options(scfg.get("hyperparameters")))
-        opts = mf.api._merge(opts, mf.parse_options(t.get("hyperparameters")))
+        opts = target_options(scfg, t, PRESETS[scfg["presets"]])
         opts.setdefault("target", {}).update(transform=form, label=t.get("label") or t["name"],
                                              units=t.get("units") or ("pp" if form == "diff" else None))
         if cons:
@@ -224,7 +252,7 @@ def run_chain(scfg, base_cfg, data, out_dir, log=print):
         series = s.rename(col)
         series.index = series.index.astype(str)
         res = mf.run(series.rename_axis("date"), meta_f, t.get("literature"), target_column=col, macro=macro,
-                     events=t.get("events"), options=opts, run_name=t["name"],
+                     events=t.get("events"), options=opts, run_name=t["name"], base_config=scfg.get("base"),
                      output_dir=os.path.join(out_dir, "targets"), oos=bool(scfg.get("target_oos")))
         best = (res.best or {}).get("best_model")
         S = res.forecasts
@@ -685,7 +713,7 @@ def _chart(out, paths, members):
 
 
 # ------------------------------------------------------------------------------------------------- run
-def run(config_path, out_root=None, log=print):
+def run(config_path, out_root=None, log=print, no_oos=False):
     """The whole system analysis from a system config (see config/system_example.yaml)."""
     from macroforecast.api import DEFAULT_BASE, PROJECT_ROOT, _abs
     with open(config_path, encoding="utf-8") as f:
@@ -694,6 +722,10 @@ def run(config_path, out_root=None, log=print):
         from . import panel as psys
         return psys.run(config_path, out_root, log)
     scfg = settings(raw["system"])
+    if no_oos:                                       # a quicker run: no out-of-sample test of the system
+        scfg["oos"], scfg["target_oos"] = False, False
+    if scfg.get("base") and "presets" not in raw["system"]:
+        scfg["presets"] = "full"                     # your own config decides the models
     root = os.path.dirname(os.path.abspath(config_path))
     proj = PROJECT_ROOT
 
@@ -706,12 +738,19 @@ def run(config_path, out_root=None, log=print):
                 return os.path.abspath(q)
         return _abs(p)
     for t in scfg["targets"]:
+        if str(t.get("literature")).strip().lower() in ("none", "no", "false"):   # no literature models
+            t["literature"], t["_no_literature"] = None, True
         for k in ("metadata", "literature", "events"):
             t[k] = path_of(t.get(k))
         resolve_master(scfg, t, path_of, os.path.join(_abs(out_root) if out_root else os.path.join(proj, "outputs"),
                                                       raw.get("run_name", "system"), "inputs", "master"))
-    with open(DEFAULT_BASE, encoding="utf-8") as f:
+    if scfg.get("base"):                             # your own single-target config: its settings for every target
+        scfg["base"] = path_of(scfg["base"])
+        if not os.path.exists(scfg["base"]):
+            raise SystemExit(f"system.base: {scfg['base']} not found")
+    with open(scfg.get("base") or DEFAULT_BASE, encoding="utf-8") as f:
         base_cfg = yaml.safe_load(f)
+    scfg["_base_cfg"] = copy.deepcopy(base_cfg) if scfg.get("base") else None
     if raw.get("macro"):
         base_cfg["data"]["macro"]["scenarios"] = {k: path_of(v) for k, v in raw["macro"].items()}
     else:
@@ -844,14 +883,14 @@ def reconcile_all(scfg, base_cfg, data, members, outs, E, paths, out_dir, H, log
     for idn in scfg["identities"]:
         parts = idn["sum"]
         tot = sum(data[members_by(members)[p].t["column"]] for p in parts).dropna()
-        opts = copy.deepcopy(PRESETS[scfg["presets"]])
-        opts = mf.api._merge(opts, mf.parse_options(scfg.get("hyperparameters")))
+        opts = target_options(scfg, idn, PRESETS[scfg["presets"]])
         opts.setdefault("target", {}).update(transform="dlog", label=idn["name"])
         s = tot.rename(idn["name"])
         s.index = s.index.astype(str)
         res = mf.run(s.rename_axis("date"), idn.get("metadata") and os.path.abspath(idn["metadata"]) or
                      members_by(members)[parts[0]].t["metadata"], idn.get("literature"), target_column=idn["name"],
                      macro=base_cfg["data"]["macro"]["scenarios"], options=opts, run_name=idn["name"],
+                     base_config=scfg.get("base"),
                      output_dir=os.path.join(out_dir, "targets"), oos=False)
         best = (res.best or {}).get("best_model")
         bt = pd.read_csv(os.path.join(res.out_dir, "comparison", "12_backtest_forecasts.csv")) \
