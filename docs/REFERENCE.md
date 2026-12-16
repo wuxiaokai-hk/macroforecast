@@ -13880,7 +13880,7 @@ Everything both approaches need: target, macro data, metadata, sample indices.
 |---|---|---|
 | `cfg` |  | configuration from load_config. |
 
-**Config:** `data.macro.base_scenario`, `form`, `literature`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.hist_end`, `transform`
+**Config:** `data.macro.base_scenario`, `features`, `form`, `literature`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.hist_end`, `transform`
 
 **Called by:** `run`, `run`, `Panel.__init__`, `Story.load`, `Member.__init__`, `make`, `main`
 
@@ -13898,7 +13898,7 @@ Load and align everything a run needs: target, organic growth, scenarios, metada
 |---|---|---|
 | `cfg` |  | configuration from load_config. |
 
-**Config:** `data.macro.base_scenario`, `form`, `literature`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.hist_end`, `transform`
+**Config:** `data.macro.base_scenario`, `features`, `form`, `literature`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.hist_end`, `transform`
 
 **Calls:** `attach`, `apply_signs`, `load`, `outcome_themes`, `add_constructed`, `load_bank`, `load_macro`, `load_metadata`, `log`, `organic_growth`, `resolve`, `set_form`, `state`
 
@@ -14606,7 +14606,7 @@ Check a loaded config and its input files.
 
 **Returns:** Report.
 
-**Config:** `data.backtest_end`, `data.backtest_start`, `data.dummy_quarters`, `data.estimation_start`, `data.hist_end`, `data.horizon`, `features.allowed_geographies`, `features.deflator`, `features.excluded_themes`, `features.require_sign_prior`, `features.transforms_level`, `features.transforms_rate`, `final_model`, `literature`, `models`, `only`, `oos`, `same_growth`, `sample`
+**Config:** `data.backtest_end`, `data.backtest_start`, `data.dummy_quarters`, `data.estimation_start`, `data.hist_end`, `data.horizon`, `features.allowed_geographies`, `features.deflator`, `features.excluded_themes`, `features.require_sign_prior`, `features.transforms_level`, `features.transforms_rate`, `final_model`, `literature`, `models`, `only`, `oos`, `same_growth`, `sample`, `target`
 
 **Calls:** `window`, `clean_settings`, `load`, `read_workbook`, `Report`, `_dates`, `_gap`, `_q`, `_read`
 
@@ -14634,7 +14634,7 @@ Run the check at the start of a run: print problems and stop on errors.
 
 **Called by:** `main`, `main`
 
-<sub>src/utils/preflight.py:494</sub>
+<sub>src/utils/preflight.py:500</sub>
 
 
 ## src/utils/saved.py

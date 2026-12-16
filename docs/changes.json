@@ -970,14 +970,14 @@
   "changed": ""
  },
  "src.utils.io.Context": {
-  "hash": "6302e317cb6d",
+  "hash": "756ff0ec1109",
   "added": "",
-  "changed": "2026-11-25"
+  "changed": "2026-12-16"
  },
  "src.utils.io.Context.__init__": {
-  "hash": "4dc024567265",
+  "hash": "fd6aed16a0e0",
   "added": "",
-  "changed": "2026-11-25"
+  "changed": "2026-12-16"
  },
  "src.utils.trace._cell": {
   "hash": "80c73f8add03",
@@ -1760,9 +1760,9 @@
   "changed": "2026-10-27"
  },
  "src.utils.preflight.check": {
-  "hash": "fa8216fb5325",
+  "hash": "7639eb838ff9",
   "added": "2026-10-27",
-  "changed": "2026-12-15"
+  "changed": "2026-12-16"
  },
  "src.utils.preflight.preflight": {
   "hash": "b7ec2dcc9b15",
@@ -4837,21 +4837,6 @@
  "_log": [
   {
    "date": "2026-11-24",
-   "id": "src.impact.analysis.forecast",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.impact.analysis.effect",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.impact.analysis.has_drivers",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
    "id": "src.impact.analysis.tied_models",
    "what": "added"
   },
@@ -6333,6 +6318,21 @@
   {
    "date": "2026-12-16",
    "id": "src.system.run.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.io.Context",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.io.Context.__init__",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.preflight.check",
    "what": "changed"
   }
  ]

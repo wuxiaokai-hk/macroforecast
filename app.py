@@ -1031,10 +1031,32 @@ def model_details(out, comp, H):
         st.dataframe(pk.drop(columns=["model"]), hide_index=True, use_container_width=True)
 
 
+KINDS = {"single": "One target",
+         "system": "Several related targets, forecast together (system)",
+         "panel": "Several banks, analysed together (panel)"}
+KIND_HELP = ("**One target**: one balance or rate, its own drivers and models (run_pipeline.py).\n\n"
+             "**System**: several series of one institution side by side in one file (e.g. mortgages, deposits, "
+             "their rates), forecast together so they can feed each other (run_system.py).\n\n"
+             "**Panel**: the same series for several banks, one row per bank and quarter; drivers chosen on all "
+             "banks together (run_panel.py).")
+
+
+def config_kind(path):
+    """single, system or panel, for a saved config."""
+    if system_raw(path):
+        return "system"
+    try:
+        return "panel" if is_panel(load_config(path)) else "single"
+    except Exception:
+        return "single"
+
+
 # --------------------------------------------------------------------------------------------- sidebar
 st.sidebar.title("macroforecast")
 mode = st.sidebar.radio("Start from", ["New data set", "Existing configuration"], key="mode")
+kind = "single"
 if mode == "New data set":
+    kind = st.sidebar.radio("What to forecast", list(KINDS), format_func=KINDS.get, key="kind", help=KIND_HELP)
     name = st.sidebar.text_input("Name of this set-up", value=S.get("name", "my_portfolio"),
                                  help="Used for config/<name>.yaml and outputs/<name>/").strip().replace(" ", "_")
     S["name"] = name
@@ -1044,10 +1066,14 @@ else:
     pick = st.sidebar.selectbox("Configuration", [os.path.basename(c) for c in cfgs])
     cfg_path = os.path.join(HERE, "config", pick)
     name = os.path.splitext(pick)[0]
+    kind = config_kind(cfg_path)
+    st.sidebar.caption(f"Type: **{KINDS[kind]}**")
 st.sidebar.caption(f"Config file: `config/{os.path.basename(cfg_path)}`")
 st.sidebar.divider()
 if mode == "New data set":
-    st.sidebar.markdown("**Steps**\n1. Files\n2. Data settings\n3. Sample and models\n4. Check and run\n5. Results")
+    st.sidebar.markdown("**Steps**\n1. Files\n2. Data settings\n3. Sample and models\n4. Check and run\n5. Results"
+                        + {"system": "\n\n② and ③ apply to every target.",
+                           "panel": "\n\n② and ③ apply to every bank."}.get(kind, ""))
 else:
     st.sidebar.markdown("**Steps**\n\n- ④ Check and run\n- ⑤ Results\n- Edit any setting in the config file")
 
@@ -1065,8 +1091,13 @@ if mode == "New data set":
                    "Files are copied to data/<name>/ in the project folder.")
         c1, c2 = st.columns(2)
         with c1:
-            up_bank = st.file_uploader("Target series (required)", type=["csv", "xlsx", "xls"], key="up_bank",
-                                       help="A date column and the balance; quarterly or monthly")
+            up_bank = st.file_uploader(
+                {"single": "Target series (required)", "system": "Target series, one column each (required)",
+                 "panel": "Banks' series, one row per bank and quarter (required)"}[kind],
+                type=["csv", "xlsx", "xls"], key="up_bank",
+                help={"single": "A date column and the balance; quarterly or monthly",
+                      "system": "A date column and one column per target (balances, rates, ...)",
+                      "panel": "A date column, a bank-name column and the balance"}[kind])
             up_meta = st.file_uploader("Variable metadata (recommended)", type=["csv", "xlsx", "xls"], key="up_meta",
                                        help="One row per macro variable: code, description, geography, theme, transform, sign. "
                                             "Missing columns are suggested.")
@@ -1102,21 +1133,25 @@ if mode == "New data set":
                     _bd = _rt(_bp, None)
                     _num = [c for c in _bd.columns if pd.to_numeric(_bd[c], errors="coerce").notna().mean() > 0.5
                             and not str(c).lower().startswith(("date", "quarter", "period"))]
-                    if len(_num) > 1:
-                        _picks = st.multiselect(
-                            f"Target(s) to forecast ({len(_num)} series in the file; empty = detect)", _num,
-                            key="target_picks",
-                            help="One series: the usual single-target project. Two or more: a system, where the "
-                                 "targets are forecast together and can feed each other (run_system.py); every "
-                                 "target uses the settings you choose in ② and ③.")
+                    S["sys_cols"] = []
+                    if kind == "system":
+                        _picks = st.multiselect(f"Targets to forecast together ({len(_num)} series in the file)", _num,
+                                                key="target_picks",
+                                                help="Two or more. Every target uses the settings you choose in ② and ③.")
                         target = _picks[0] if _picks else None
                         S["sys_cols"] = _picks if len(_picks) > 1 else []
                         S["sys_guess"] = {c: guess_form(c, _bd[c]) for c in _picks}
-                        if len(_picks) > 1:
+                        if len(_num) < 2:
+                            st.error("A system needs a file with two or more series side by side (one column each).")
+                        elif len(_picks) > 1:
                             st.caption(f"System of {len(_picks)} targets. ② and ③ are proposed from the first one "
                                        f"({_picks[0]}); each target's transform is set below.")
-                    else:
-                        S["sys_cols"] = []
+                        else:
+                            st.caption("Pick two or more.")
+                    elif len(_num) > 1:
+                        _pick = st.selectbox(f"{'Balance' if kind == 'panel' else 'Target'} to forecast "
+                                             f"({len(_num)} series in the file)", ["(detect)"] + _num, key="target_pick")
+                        target = None if _pick == "(detect)" else _pick
                 except Exception:
                     pass
             master_t = None
@@ -1155,12 +1190,15 @@ if mode == "New data set":
             st.download_button("Download a template workbook (filled with the example's models)", lit_template(),
                                file_name="literature_workbook.xlsx", key="dl_tpl")
             sheet = st.text_input("Excel sheet name (if not the first sheet)", value="", key="sheet") or None
-            if target is None and not st.session_state.get("target_picks"):
+            if target is None and kind != "system" and not st.session_state.get("target_pick"):
                 target = st.text_input("Balance column (leave empty to detect)", value="", key="target") or None
-            panel_in = st.text_input("Bank column, if the file holds several banks (leave empty to detect)", value="",
-                                     key="panel_col", help="One row per bank and quarter: date, bank name, balance. "
-                                                           "Detected when every date repeats once per value of a text column.") or None
-        if len(S.get("sys_cols") or []) > 1:
+            panel_in = ""                                  # one series (or, for a system, one column each)
+            if kind == "panel":
+                panel_in = st.text_input("Bank column (leave empty to detect)", value="",
+                                         key="panel_col", help="One row per bank and quarter: date, bank name, balance. "
+                                                               "Detected when every date repeats once per value of a "
+                                                               "text column.") or None
+        if kind == "system" and len(S.get("sys_cols") or []) > 1:
             st.subheader("The targets of the system")
             _mn = S.get("sys_master_names") if up_lit is not None else None
             _rows = [{"column": c, "name": sys_name(c), "transform": (S.get("sys_guess") or {}).get(c, "dlog"),
@@ -1184,6 +1222,9 @@ if mode == "New data set":
         ready = up_bank is not None and up_macro and up_lit is not None
         if not ready:
             st.caption("Needed: the target series, at least one scenario file and the literature workbook.")
+        elif kind == "system" and len(S.get("sys_cols") or []) < 2:
+            ready = False
+            st.caption("Needed for a system: two or more targets.")
         if st.button("Read the files and propose settings", type="primary", disabled=not ready):
             folder = os.path.join(HERE, "data", name)
             bank = save_upload(up_bank, folder)
@@ -1192,7 +1233,7 @@ if mode == "New data set":
             ev = save_upload(up_events, folder) if up_events else None
             litwb = save_upload(up_lit, folder)
             log = []
-            _st = S.get("sys_targets") if len(S.get("sys_cols") or []) > 1 else None
+            _st = S.get("sys_targets") if kind == "system" and len(S.get("sys_cols") or []) > 1 else None
             S["sys_master_file"] = None
             if _st:                                        # a system: ② and ③ are proposed from its first target
                 target = _st[0]["column"]
@@ -1217,6 +1258,20 @@ if mode == "New data set":
                                        panel=panel_in)
                 S["setup_log"] = "\n".join(log)
                 st.success("Done: review the proposed settings in ② and ③.")
+                if kind == "panel" and not S["P"]["bank"].get("panel_column"):
+                    st.warning("No bank column was found: the file is read as one series. Give the bank column "
+                               "above, or choose 'One target' if it is a single bank.")
+                elif kind != "panel":
+                    try:
+                        from src.utils.io import read_table as _rt
+                        _df = _rt(S["P"]["bank"]["file"], S["P"]["bank"].get("sheet"))
+                        _pc = setup.find_panel_column(_df, S["P"]["bank"]["date_column"],
+                                                      [S["P"]["bank"]["target_column"]])
+                    except Exception:
+                        _pc = None
+                    if _pc:
+                        st.warning(f"The file looks like several banks (every date repeats once per value of "
+                                   f"'{_pc}'): choose 'Several banks (panel)' in the sidebar if so.")
             except SystemExit as e:
                 st.error(str(e))
             except Exception as e:
@@ -1707,7 +1762,7 @@ if mode == "New data set":
         if not P:
             st.info("Upload the files in ① first.")
         else:
-            _st = S.get("sys_targets") if len(S.get("sys_cols") or []) > 1 else None
+            _st = S.get("sys_targets") if kind == "system" and len(S.get("sys_cols") or []) > 1 else None
             if _st:
                 st.markdown(f"**System of {len(_st)} targets** ({', '.join(r['column'] for r in _st)}). Your settings "
                             f"in ② and ③ are saved as `config/{name}.yaml` and used by every target; the system "
@@ -1729,7 +1784,7 @@ if mode == "New data set":
                     S["sys_saved"] = sp
                     st.success(f"Saved the system `{setup.rel(sp)}`")
             if S.get("saved") == cfg_path and os.path.exists(cfg_path):
-                if S.get("sys_saved") and os.path.exists(S["sys_saved"]):
+                if kind == "system" and S.get("sys_saved") and os.path.exists(S["sys_saved"]):
                     with st.expander(f"Check of `config/{name}.yaml` (the settings every target uses)"):
                         show_report(run_check(cfg_path))
                     system_run_section(S["sys_saved"], system_raw(S["sys_saved"]), "new")
@@ -1759,8 +1814,8 @@ else:
 # ⑤ results
 with tabs[4]:
     st.header("Results")
-    _sys_cfg = cfg_path if system_raw(cfg_path) else (S.get("sys_saved") if mode == "New data set" and S.get("sys_saved")
-                                                       and os.path.exists(S["sys_saved"]) else None)
+    _sys_cfg = cfg_path if system_raw(cfg_path) else (S.get("sys_saved") if mode == "New data set" and kind == "system"
+                                                       and S.get("sys_saved") and os.path.exists(S["sys_saved"]) else None)
     if _sys_cfg:                                      # a system: its results, then (optionally) one target's own
         _sr = system_raw(_sys_cfg)
         _tout, _tcfg = system_results(os.path.join(HERE, "outputs", _sr.get("run_name", "system")), _sr)

@@ -319,6 +319,13 @@ pip install streamlit
 streamlit run app.py
 ```
 
+First, in the sidebar, choose **what to forecast**. The steps adapt to the choice:
+- **One target**: one balance or rate (run_pipeline.py).
+- **Several related targets, forecast together (a system)**: several series of one institution, side by side in one file (run_system.py).
+- **Several banks, analysed together (a panel)**: one row per bank and quarter (run_panel.py).
+
+The app warns if the file looks like several banks but another type was chosen. For a saved config, the sidebar shows its type.
+
 | Tab | What you do |
 |---|---|
 | ① Files | Upload the loan balance, the scenario files, the **literature workbook (required; a filled-in template can be downloaded here)**, the metadata (recommended) and the events (optional). The app reads them and proposes every setting |
@@ -327,7 +334,7 @@ streamlit run app.py
 | ④ Check and run | Save the configuration (`config/<name>.yaml`), see the pre-flight check, run the pipeline or the out-of-sample test with a live log; for several targets, run the system (see below) |
 | ⑤ Results | **Results to show**: the latest run or any saved earlier run. **The model to use by hand**: the recommended formula, the next 4 quarters term by term and an Excel calculator (plus the most accurate model overall if it has no formula). The out-of-sample ranking (the one to use) and the backtest, the charts, **a detail page for every model**, downloads (the Excel tables, the summary and the run trace with its data story), and **the presentation**: one button builds the styled PowerPoint deck for this run (title and region editable) and offers it for download |
 
-**Several targets at once (a system).** In ①, when the target file holds several series side by side, pick two or more in *Target(s) to forecast*. A table then lists them with:
+**Several targets at once (a system).** Choose the system type in the sidebar; then in ① pick two or more series in *Targets to forecast together*. A table then lists them with:
 - a name;
 - the transform (`dlog` for balances, `diff` for rates and anything that can be zero or negative; guessed from the name and the data);
 - with a literature master file, the master target each one uses. It's matched from the master's `target_names` sheet or the name (`mortgage_balance` → `mortgage`, `deposit_balance` → `deposits`). `(none)` means no literature models for that target.
