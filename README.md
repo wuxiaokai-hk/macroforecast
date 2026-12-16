@@ -408,6 +408,12 @@ You may have only a few targets: fill those rows and leave the rest blank. With 
 (`dlog`/`diff`), units and label from the sheet; a `your_name` that is not a column of your file is listed as
 "not in your data".
 
+Without `your_name`, a column is matched to the master target of the same name, ignoring case, spaces, hyphens,
+plurals and words like *balance*, *amount*, *total* or *loans*: `mortgage_balance` → `mortgage`, `deposit_balance` →
+`deposits`, `Commercial Loans` → `commercial_loans`, but `mortgage_rate` is not `mortgage`. When no single target
+fits, the app asks you to choose (it never falls back to another target), and the config route uses the column's
+own name.
+
 **Adding what the master does not have.** Add rows at the bottom and leave `source` empty (`source = master` marks
 the master's own rows; refreshing the sheets keeps your rows and your entries):
 

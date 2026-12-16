@@ -14458,9 +14458,28 @@ The master's spelling of target (case, spaces, hyphens and underscores ignored).
 | `names` |  |  |
 | `target` |  |  |
 
-**Called by:** `tr_row`, `_sign_for`, `apply`, `extract`, `targets`, `catalog`
+**Called by:** `tr_row`, `_sign_for`, `apply`, `extract`, `guess`, `targets`, `catalog`
 
 <sub>src/utils/master.py:181</sub>
+
+### `guess`
+
+```python
+guess(names, col)
+```
+
+The master target a series most likely is: the same name (case, spaces, hyphens ignored), or the same once words like 'balance' or 'loans' and plurals are ignored (mortgage_balance -> mortgage, deposit_balance -> deposits; mortgage_rate is not mortgage). None when no single target fits.
+
+| argument | default | meaning |
+|---|---|---|
+| `names` |  |  |
+| `col` |  |  |
+
+**Calls:** `_match`
+
+**Called by:** `apply`
+
+<sub>src/utils/master.py:191</sub>
 
 ### `_blank`
 
@@ -14474,7 +14493,7 @@ _blank(v)
 
 **Called by:** `apply`, `new_macro`
 
-<sub>src/utils/master.py:188</sub>
+<sub>src/utils/master.py:207</sub>
 
 ### `target_rows`
 
@@ -14492,7 +14511,7 @@ The target_names sheet: target, your_name, form, units, label, like, new (True f
 
 **Called by:** `resolve_master`, `tr_row`, `apply`, `extract`, `targets`, `catalog`
 
-<sub>src/utils/master.py:192</sub>
+<sub>src/utils/master.py:211</sub>
 
 ### `new_macro`
 
@@ -14510,7 +14529,7 @@ Macro series you added to macro_names (rows whose source is not 'master'): one r
 
 **Called by:** `extract`
 
-<sub>src/utils/master.py:206</sub>
+<sub>src/utils/master.py:225</sub>
 
 ### `_sign_for`
 
@@ -14527,7 +14546,7 @@ _sign_for(row, target)
 
 **Called by:** `extract`
 
-<sub>src/utils/master.py:229</sub>
+<sub>src/utils/master.py:248</sub>
 
 ### `extract`
 
@@ -14550,7 +14569,7 @@ Write one target's workbook and metadata from the master.
 
 **Called by:** `resolve_master`, `apply`, `resolve`, `main`
 
-<sub>src/utils/master.py:242</sub>
+<sub>src/utils/master.py:261</sub>
 
 ### `_write_if_changed`
 
@@ -14569,7 +14588,7 @@ Write the workbook only when its content changed (keeps the file hash, and so th
 
 **Called by:** `_rename_plain`, `extract`
 
-<sub>src/utils/master.py:331</sub>
+<sub>src/utils/master.py:350</sub>
 
 ### `resolve`
 
@@ -14590,7 +14609,7 @@ path if it is an ordinary file; the target's extracted file if path is a master.
 
 **Called by:** `resolve_master`
 
-<sub>src/utils/master.py:347</sub>
+<sub>src/utils/master.py:366</sub>
 
 ### `apply`
 
@@ -14609,11 +14628,11 @@ Resolve literature.master / a master given as literature.workbook or data.metada
 
 **Config:** `data.bank`, `data.file`, `data.sheet`, `run_name`, `targets`
 
-**Calls:** `_blank`, `_match`, `_rename_plain`, `extract`, `is_master`, `name_map`, `rename_config`, `target_rows`, `targets`
+**Calls:** `_blank`, `_match`, `_rename_plain`, `extract`, `guess`, `is_master`, `name_map`, `rename_config`, `target_rows`, `targets`
 
 **Called by:** `load_config`
 
-<sub>src/utils/master.py:361</sub>
+<sub>src/utils/master.py:380</sub>
 
 ### `rename_config`
 
@@ -14634,7 +14653,7 @@ Master codes named in the config -> your names: deflator, constructed series, sa
 
 **Called by:** `apply_names`, `apply`
 
-<sub>src/utils/master.py:428</sub>
+<sub>src/utils/master.py:448</sub>
 
 ### `_rename_plain`
 
@@ -14656,7 +14675,7 @@ A plain literature workbook and metadata file with the names map applied (writte
 
 **Called by:** `apply`
 
-<sub>src/utils/master.py:444</sub>
+<sub>src/utils/master.py:464</sub>
 
 ### `rename_tree`
 
@@ -14676,7 +14695,7 @@ Master codes -> your names everywhere in a nested config (strings equal to a cod
 
 **Called by:** `apply_names`
 
-<sub>src/utils/master.py:470</sub>
+<sub>src/utils/master.py:490</sub>
 
 ### `write_names`
 
@@ -14693,7 +14712,7 @@ The names map as a CSV (code, your_name), for runs that start from extracted fil
 
 **Called by:** `apply_names`
 
-<sub>src/utils/master.py:484</sub>
+<sub>src/utils/master.py:504</sub>
 
 
 ## src/utils/multi.py

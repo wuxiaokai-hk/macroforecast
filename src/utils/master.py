@@ -185,6 +185,25 @@ def _match(names, target):
     return m.get(key(target))
 
 
+FILLER = {"balance", "balances", "bal", "amount", "outstanding", "total", "level", "value", "portfolio", "loan", "loans"}
+
+
+def guess(names, col):
+    """The master target a series most likely is: the same name (case, spaces, hyphens ignored), or the same once
+    words like 'balance' or 'loans' and plurals are ignored (mortgage_balance -> mortgage, deposit_balance ->
+    deposits; mortgage_rate is not mortgage). None when no single target fits."""
+    hit = _match(names, col)
+    if hit:
+        return hit
+
+    def key(x):
+        w = [t for t in re.split(r"[^0-9a-z]+", str(x).lower()) if t and t not in FILLER]
+        return "_".join(t[:-1] if t.endswith("s") and len(t) > 3 else t for t in w)
+    k = key(col)
+    same = [n for n in names if k and key(n) == k]
+    return same[0] if len(same) == 1 else None
+
+
 def _blank(v):
     return "" if v is None or (isinstance(v, float) and pd.isna(v)) or str(v).strip().lower() == "nan" else str(v).strip()
 
@@ -389,7 +408,8 @@ def apply(cfg, folder):
         tr = target_rows(src)
         yours = {_blank(y).lower(): t for t, y in zip(tr["target"], tr["your_name"]) if y}
         mapped = ((cfg.get("targets") or {}).get("map") or {}).get(tc) or yours.get(str(tc).strip().lower())
-        target = next((x for x in (mapped, tc, cfg.get("run_name")) if x and _match(tnames, x)), mapped or tc)
+        target = next((x for x in (mapped, tc, cfg.get("run_name")) if x and _match(tnames, x)), None) \
+            or next((guess(tnames, x) for x in (tc, cfg.get("run_name")) if x and guess(tnames, x)), None) or mapped or tc
     used = None
     row = next((r for r in target_rows(src_master).itertuples() if _match([r.target], target or "")), None)
     if row is not None:                              # form, units and label from target_names (the config wins)

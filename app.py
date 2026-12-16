@@ -381,21 +381,9 @@ def sys_name(col):
 
 
 def guess_master(names, col):
-    """The master target a column most likely is: the same name, or the same once words like 'balance' or 'loans' and
-    plurals are ignored (mortgage_balance -> mortgage, deposit_balance -> deposits, but mortgage_rate is not
-    mortgage). None when unclear: you choose it in the table."""
-    import re
+    """The master target a column most likely is (see src/utils/master.py guess). None when unclear."""
     from src.utils import master as ms
-    hit = ms._match(names, col)
-    if hit:
-        return hit
-    drop = {"balance", "balances", "bal", "amount", "outstanding", "total", "level", "value", "portfolio", "loan", "loans"}
-    def key(x):
-        w = [t for t in re.split(r"[^0-9a-z]+", str(x).lower()) if t and t not in drop]
-        return "_".join(t[:-1] if t.endswith("s") and len(t) > 3 else t for t in w)
-    k = key(col)
-    same = [n for n in names if k and key(n) == k]
-    return same[0] if len(same) == 1 else None
+    return ms.guess(names, col)
 
 
 def guess_form(col, s):
@@ -1232,6 +1220,7 @@ if mode == "New data set":
                     _num = [c for c in _bd.columns if pd.to_numeric(_bd[c], errors="coerce").notna().mean() > 0.5
                             and not str(c).lower().startswith(("date", "quarter", "period"))]
                     S["sys_cols"] = []
+                    S["bank_num"] = _num
                     if kind == "system":
                         _picks = st.multiselect(f"Targets to forecast together ({len(_num)} series in the file)", _num,
                                                 key="target_picks",
@@ -1253,17 +1242,22 @@ if mode == "New data set":
                 except Exception:
                     pass
             master_t = None
+            S["lit_is_master"] = False
             if up_lit is not None:
                 from src.utils import master as ms
                 _lp = save_upload(up_lit, os.path.join(HERE, "data", name))
                 if ms.is_master(_lp):
+                    S["lit_is_master"] = True
                     _T = ms.targets(_lp)
                     _names = list(_T["target"])
                     _tr = ms.target_rows(_lp)
                     _yours = {str(y).strip().lower(): t for t, y in zip(_tr["target"], _tr["your_name"]) if y}
-                    _m = ms._match(_names, _yours.get(str(target).strip().lower()) or target) if target else None
-                    master_t = st.selectbox("Target in the master file", _names, key="master_t",
-                                            index=_names.index(_m) if _m in _names else 0,
+                    _col = target or (S["bank_num"][0] if len(S.get("bank_num") or []) == 1 else None)
+                    _m = (ms._match(_names, _yours[str(_col).strip().lower()]) if str(_col).strip().lower() in _yours
+                          else guess_master(_names, _col)) if _col else None
+                    _opts = ["(choose)"] + _names
+                    master_t = None if kind == "system" else st.selectbox("Target in the master file", _opts, key=f"master_t_{_col}",
+                                            index=_opts.index(_m) if _m in _names else 0,
                                             help="Its literature rows and its metadata are used. Filled from the "
                                                  "master's target_names sheet (your_name = your column) when you "
                                                  "have filled it. A metadata file uploaded on the left takes "
@@ -1282,9 +1276,18 @@ if mode == "New data set":
                     if len(_have):
                         st.caption(f"target_names: you have {len(_have)} of the master's series "
                                    f"({', '.join(f'{y} = {t}' for t, y in zip(_have['target'], _have['your_name']))}).")
-                    st.caption(f"Master file: {len(_T)} targets. {master_t}: "
-                               + ", ".join(f"{int(_T.set_index('target').loc[master_t].get(k, 0))} {k} rows"
-                                           for k in ("models", "concepts", "metadata")))
+                    if master_t == "(choose)":
+                        master_t = None
+                        if kind != "system":
+                            st.warning(f"Could not match {'the target' if not _col else repr(str(_col))} to a target "
+                                       "in the master: choose it above (or fill your_name in the master's "
+                                       "target_names sheet so it is matched next time).")
+                    elif master_t and kind != "system":
+                        st.caption("Matched automatically." if master_t == _m else "Chosen by you.")
+                    if master_t:
+                        st.caption(f"Master file: {len(_T)} targets. {master_t}: "
+                                   + ", ".join(f"{int(_T.set_index('target').loc[master_t].get(k, 0))} {k} rows"
+                                               for k in ("models", "concepts", "metadata")))
             st.download_button("Download a template workbook (filled with the example's models)", lit_template(),
                                file_name="literature_workbook.xlsx", key="dl_tpl")
             sheet = st.text_input("Excel sheet name (if not the first sheet)", value="", key="sheet") or None
@@ -1323,6 +1326,9 @@ if mode == "New data set":
         elif kind == "system" and len(S.get("sys_cols") or []) < 2:
             ready = False
             st.caption("Needed for a system: two or more targets.")
+        elif kind != "system" and S.get("lit_is_master") and not master_t:
+            ready = False
+            st.caption("Needed: the target in the master file (above).")
         if st.button("Read the files and propose settings", type="primary", disabled=not ready):
             folder = os.path.join(HERE, "data", name)
             bank = save_upload(up_bank, folder)
@@ -1335,7 +1341,8 @@ if mode == "New data set":
             S["sys_master_file"] = None
             if _st:                                        # a system: ② and ③ are proposed from its first target
                 target = _st[0]["column"]
-                if master_t:
+                from src.utils import master as ms
+                if ms.is_master(litwb):
                     S["sys_master_file"] = litwb
                     _m0 = _st[0].get("master target")
                     master_t = _m0 if _m0 and _m0 != "(none)" else None

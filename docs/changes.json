@@ -3220,9 +3220,9 @@
   "changed": "2026-11-12"
  },
  "src.utils.master.apply": {
-  "hash": "74b0fe81dd1c",
+  "hash": "f244a786e068",
   "added": "2026-11-12",
-  "changed": "2026-11-24"
+  "changed": "2026-12-16"
  },
  "tools.literature_master.build": {
   "hash": "00d1db5ee470",
@@ -4999,17 +4999,12 @@
   "added": "2026-12-16",
   "changed": "2026-12-16"
  },
+ "src.utils.master.guess": {
+  "hash": "d34e359c2f50",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
  "_log": [
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story.s_recommend",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story._ex_name",
-   "what": "added"
-  },
   {
    "date": "2026-11-24",
    "id": "src.reporting.process_story.Story._hm",
@@ -6499,6 +6494,16 @@
    "date": "2026-12-16",
    "id": "tools.system_story.main",
    "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.master.guess",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.master.apply",
+   "what": "changed"
   }
  ]
 }
