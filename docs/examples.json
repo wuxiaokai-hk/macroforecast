@@ -27573,9 +27573,9 @@ null
 "source_hash": "669feb34ac95"
 },
 "src.reporting.formula._lr_def": {
-"run": "outputs/wb_commercial/trace/20261102_234717",
-"started": "2026-11-02T23:47:17",
-"command": "run_pipeline.py --config /tmp/claude-0/-home-claude/e4fafd18-352f-5a14-a809-b0398b99d955/scratchpad/t_commercial.yaml",
+"run": "outputs/t_mort/trace/20261216_121603",
+"started": "2026-12-16T12:16:03",
+"command": "run_pipeline.py --config config/t_mort.yaml",
 "args": [
 {
 "name": "item",
@@ -27587,18 +27587,18 @@ null
 "name": "deflator",
 "type": "str",
 "size": "",
-"detail": "'GDP_DEFL.CA'"
+"detail": "'FCPI.IC'"
 }
 ],
 "result": {
 "type": "str",
 "size": "",
-"detail": "'ln GDP_REAL.ON(t)'"
+"detail": "'ln FGDPR.IC(t)'"
 },
 "tables": [],
 "calls": 2,
 "time": 0.0,
-"label": "GDP_DEFL.CA",
+"label": "FCPI.IC",
 "source_hash": "a281cbe0d7b7"
 },
 "src.utils.saved.portable": {
@@ -37734,5 +37734,21 @@ true,
 "time": 0.252219721002632,
 "label": "",
 "source_hash": "c0cf3a03e274"
+},
+"src.reporting.report._target_form": {
+"run": "outputs/t_mort/trace/20261216_121603",
+"started": "2026-12-16T12:16:03",
+"command": "run_pipeline.py --config config/t_mort.yaml",
+"args": [],
+"result": {
+"type": "str",
+"size": "",
+"detail": "'log change'"
+},
+"tables": [],
+"calls": 1,
+"time": 0.0001,
+"label": "",
+"source_hash": "e7d53c730bab"
 }
 }

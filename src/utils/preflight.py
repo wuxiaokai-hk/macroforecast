@@ -425,8 +425,10 @@ def check(cfg):
                     for f in m_["features"]:
                         v, tr, lg = f.split("|")
                         if v not in cids and v not in names:
-                            rep.add(ERROR, "literature", f"model '{m_['name']}': '{v}' is neither a concept in sheet 'concepts' nor a series in the data",
-                                    "use a concept_id from sheet 'concepts' or an exact series name")
+                            rep.add(WARN, "literature", f"model '{m_['name']}': '{v}' is neither a concept in sheet 'concepts' "
+                                    "nor a series in the data - not used (the model goes without it)",
+                                    "use a concept_id from sheet 'concepts' or an exact series name (with a literature "
+                                    "master: the concept's row in sheet concepts, or your_name in macro_names)")
                         from ..features.transforms import window as _win
                         if tr not in ok_tr and not _win(tr):
                             rep.add(WARN, "literature", f"model '{m_['name']}': transform '{tr}' of {v} is not among the transforms tried",
