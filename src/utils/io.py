@@ -129,6 +129,28 @@ def load_metadata(cfg):
     return df.set_index("mnemonic")
 
 
+def drop_duplicates(macro, meta, log=print):
+    """A variable listed twice (two metadata rows, or two columns of a scenario file) would be ambiguous: keep the
+    first and say which. Two rows typically come from a literature master whose macro_names gives two of its codes
+    the same your_name, or from a metadata file with a repeated row.
+
+    Returns:
+        (macro, meta) without duplicates.
+    """
+    dup = meta.index[meta.index.duplicated()]
+    if len(dup):
+        log(f"  {len(set(dup))} variable(s) have more than one metadata row; the first row is used: "
+            f"{sorted(set(map(str, dup)))[:8]} (check your metadata, or your_name in the master's macro_names)")
+        meta = meta[~meta.index.duplicated(keep="first")]
+    for k, d in macro.items():
+        dc = d.columns[d.columns.duplicated()]
+        if len(dc):
+            log(f"  scenario {k}: {len(set(dc))} column(s) appear more than once; the first is used: "
+                f"{sorted(set(map(str, dc)))[:8]}")
+            macro[k] = d.loc[:, ~d.columns.duplicated(keep="first")]
+    return macro, meta
+
+
 def add_constructed(cfg, macro, meta):
     """Build the variables listed under data.constructed in every scenario.
 
@@ -173,6 +195,7 @@ class Context:
         self.macro = load_macro(cfg)
         self.meta = load_metadata(cfg)
         self.macro, self.meta = add_constructed(cfg, self.macro, self.meta)
+        self.macro, self.meta = drop_duplicates(self.macro, self.meta, log)
         from ..models import literature as lit          # the literature table: names, signs, include flags
         self.lit_table = lit.load(cfg)
         if self.lit_table is not None:                  # a concept whose series is not in your macro data: not used

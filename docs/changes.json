@@ -50,9 +50,9 @@
   "changed": "2026-11-25"
  },
  "src.features.transforms.candidate_forms": {
-  "hash": "bac327a638ae",
+  "hash": "393abc87c3ad",
   "added": "",
-  "changed": "2026-11-25"
+  "changed": "2026-12-16"
  },
  "src.features.transforms.all_features": {
   "hash": "a91ca9a2fd6f",
@@ -970,12 +970,12 @@
   "changed": ""
  },
  "src.utils.io.Context": {
-  "hash": "756ff0ec1109",
+  "hash": "7e9507ddb648",
   "added": "",
   "changed": "2026-12-16"
  },
  "src.utils.io.Context.__init__": {
-  "hash": "fd6aed16a0e0",
+  "hash": "8a97235168cf",
   "added": "",
   "changed": "2026-12-16"
  },
@@ -2770,9 +2770,9 @@
   "changed": "2026-11-04"
  },
  "src.system.run._augment": {
-  "hash": "1c704885c42b",
+  "hash": "1fa9f141cf07",
   "added": "2026-11-04",
-  "changed": "2026-11-04"
+  "changed": "2026-12-16"
  },
  "src.system.run.run_chain": {
   "hash": "e4ea7ed84557",
@@ -3120,9 +3120,9 @@
   "changed": "2026-11-12"
  },
  "src.system.panel.sys_meta": {
-  "hash": "6ef57a2c5c9e",
+  "hash": "2c8155e474fc",
   "added": "2026-11-12",
-  "changed": "2026-11-12"
+  "changed": "2026-12-16"
  },
  "src.system.panel.Node": {
   "hash": "cc7618c4d44f",
@@ -3140,9 +3140,9 @@
   "changed": "2026-11-12"
  },
  "src.system.panel.build_node": {
-  "hash": "e0b9c3ba3832",
+  "hash": "ceb6a0d0f486",
   "added": "2026-11-12",
-  "changed": "2026-11-12"
+  "changed": "2026-12-16"
  },
  "src.system.panel.chain_forecast": {
   "hash": "827e0deca03f",
@@ -3285,9 +3285,9 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story": {
-  "hash": "8df9b5419f12",
+  "hash": "8486ed55a589",
   "added": "2026-11-18",
-  "changed": "2026-12-02"
+  "changed": "2026-12-16"
  },
  "src.reporting.process_story.Story.__init__": {
   "hash": "c145cee124cb",
@@ -3520,9 +3520,9 @@
   "changed": "2026-11-26"
  },
  "src.reporting.process_story.Story.s_rec_fit": {
-  "hash": "68226fe99c4b",
+  "hash": "722d50c593c1",
   "added": "2026-11-18",
-  "changed": "2026-11-26"
+  "changed": "2026-12-16"
  },
  "src.reporting.process_story.Story.s_coef_paths": {
   "hash": "a2bb774d7294",
@@ -3535,9 +3535,9 @@
   "changed": "2026-11-26"
  },
  "src.reporting.process_story.Story.s_scen_inputs": {
-  "hash": "e838df84f634",
+  "hash": "5ecff4e428b7",
   "added": "2026-11-18",
-  "changed": "2026-11-18"
+  "changed": "2026-12-16"
  },
  "src.reporting.process_story.Story.s_scen_forecast": {
   "hash": "b68cdf446d02",
@@ -3545,9 +3545,9 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story.s_contrib": {
-  "hash": "b37cfde8c564",
+  "hash": "e4061e4bcbaf",
   "added": "2026-11-18",
-  "changed": "2026-11-18"
+  "changed": "2026-12-16"
  },
  "src.reporting.process_story.Story.s_scen_check": {
   "hash": "b99cdb5656d0",
@@ -5004,62 +5004,12 @@
   "added": "2026-12-16",
   "changed": "2026-12-16"
  },
+ "src.utils.io.drop_duplicates": {
+  "hash": "49efa19c83ae",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
  "_log": [
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story._hm",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story._label",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story.s_impact_headline",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story.s_focus",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story.s_impact_responses",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story.s_impact_reliability",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story.s_impact_attribution",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story.s_impact_whatif",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story.s_glossary",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.impact.analysis.write_summary",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.reporting.process_story.Story",
-   "what": "changed"
-  },
   {
    "date": "2026-11-24",
    "id": "src.reporting.process_story.Story.s_impact_whatif",
@@ -6503,6 +6453,61 @@
   {
    "date": "2026-12-16",
    "id": "src.utils.master.apply",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.process_story.Story",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.process_story.Story.s_rec_fit",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.process_story.Story.s_scen_inputs",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.process_story.Story.s_contrib",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.io.drop_duplicates",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.io.Context",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.io.Context.__init__",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.features.transforms.candidate_forms",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.panel.sys_meta",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.panel.build_node",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.run._augment",
    "what": "changed"
   }
  ]

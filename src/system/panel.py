@@ -120,14 +120,17 @@ def sys_cube(pn, t, done, uplevels, names, deflator, index=None, macro=None):
     return cube
 
 
-def sys_meta(t, done):
-    rows = []
+def sys_meta(t, done, geo="System"):
+    rows, seen = [], set()
     for u in t.get("uses") or []:
         up = done[u["target"]]
         nm = sysname(up["name"]) + ("_SPREAD" if u.get("spread_over") else "")
+        if nm in seen:                                # the same input twice: one row
+            continue
+        seen.add(nm)
         rows.append({"mnemonic": nm, "description": f"{up.get('label') or up['name']} of the same bank"
                      + (f" minus {u['spread_over']}" if u.get("spread_over") else "") + " (system)",
-                     "geography": "Ontario", "theme": f"System: {up['name']}", "expected_sign": int(u.get("sign", 0)),
+                     "geography": geo, "theme": f"System: {up['name']}", "expected_sign": int(u.get("sign", 0)),
                      "transform": "diff" if (u.get("spread_over") or up["form"] == "diff") else "dlog"})
     return pd.DataFrame(rows)
 
@@ -176,7 +179,8 @@ def build_node(t, base_cfg, scfg, data_file, pc, out_dir, done, nodes, log):
     uplevels = {u: nodes[u].pn.levels for u in [x["target"] for x in t.get("uses") or []]}
     defl = cfg["features"].get("deflator")
     cube = sys_cube(pn, t, done, uplevels, names, defl) if names else None
-    FS = BankFeatures(F, cube, names, sys_meta(t, done) if names else None)
+    _geo = ((base_cfg.get("features") or {}).get("allowed_geographies") or [""])[0] or "System"
+    FS = BankFeatures(F, cube, names, sys_meta(t, done, _geo) if names else None)
     start, end = cfg["sample"]["estimation_start"], cfg["sample"]["hist_end"]
     sel = select(cfg, pn, FS, start, end, log)
     core = []

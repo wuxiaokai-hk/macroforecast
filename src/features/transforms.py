@@ -217,7 +217,9 @@ def candidate_forms(cfg, hist, meta):
             continue
         geo, theme = meta.loc[code, "geography"], meta.loc[code, "theme"]
         is_factor = meta.loc[code, "transform"] == "factor"       # members already filtered by geography
-        if f["allowed_geographies"] and not is_factor and not any(str(geo).startswith(g) for g in f["allowed_geographies"]):
+        is_sys = str(code).startswith("SYS.")                     # another target of a system: not a geography
+        if f["allowed_geographies"] and not is_factor and not is_sys \
+                and not any(str(geo).startswith(g) for g in f["allowed_geographies"]):
             continue
         if theme in (f["excluded_themes"] or []):
             continue

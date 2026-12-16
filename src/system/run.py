@@ -191,19 +191,29 @@ def _augment(base_cfg, t, done, outs, inputs):
     from ..utils.config import load_config  # noqa: F401
     scen = base_cfg["data"]["macro"]["scenarios"]
     meta = read_table(t["metadata"])
-    cons, rows = [], []
+    geo = ((base_cfg.get("features") or {}).get("allowed_geographies") or [""])[0] or "System"   # passes the filter
+    cons, rows, seen = [], [], set()
     for u in t.get("uses") or []:
         up = done[u["target"]]
         nm = sysname(up["name"])
         sp = u.get("spread_over")
-        rows.append({"mnemonic": nm, "description": f"{up.get('label') or up['name']} (system: its own forecast)",
-                     "geography": "Ontario", "theme": f"System: {up['name']}",
-                     "transform": "diff" if up["form"] == "diff" else "dlog",
-                     "expected_sign": 0 if sp else int(u.get("sign", 0))})
+        if sp and f"{nm}_SPREAD" in {c["name"] for c in cons}:
+            continue                                  # the same spread twice: once is enough
+        if nm in seen:                                # used twice (e.g. as a level and as a spread): one row
+            if not sp:
+                for r in rows:
+                    if r["mnemonic"] == nm and not r["expected_sign"]:
+                        r["expected_sign"] = int(u.get("sign", 0))
+        else:
+            seen.add(nm)
+            rows.append({"mnemonic": nm, "description": f"{up.get('label') or up['name']} (system: its own forecast)",
+                         "geography": geo, "theme": f"System: {up['name']}",
+                         "transform": "diff" if up["form"] == "diff" else "dlog",
+                         "expected_sign": 0 if sp else int(u.get("sign", 0))})
         if sp:
             cons.append({"name": f"{nm}_SPREAD", "expression": f"`{nm}` - `{sp}`",
                          "description": f"{up.get('label') or up['name']} minus {sp} (system spread, pp)",
-                         "geography": "Ontario", "theme": f"System: {up['name']}", "transform": "diff",
+                         "geography": geo, "theme": f"System: {up['name']}", "transform": "diff",
                          "expected_sign": int(u.get("sign", 0))})
     if rows:
         meta = pd.concat([meta, pd.DataFrame(rows)], ignore_index=True)
