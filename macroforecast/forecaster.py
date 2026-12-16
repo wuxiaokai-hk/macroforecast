@@ -83,7 +83,7 @@ class Forecaster:
             data: file (csv/xlsx) with a date column and the target, or a pandas Series / DataFrame.
             metadata: macro metadata file (mnemonic, description, geography, theme, transform, expected_sign).
             literature: literature workbook, or None (literature, hybrid and same-growth models switched off).
-            macro: scenario files {"Baseline": f1, "S4 Severe": f2, ...} or one file. Default: the example files.
+            macro: scenario files {"Baseline": f1, "Severe": f2, ...} or one file. Default: the example files.
             base_scenario: scenario whose history is used for estimation (default: the first).
             events: inorganic events file (date, series, amount), or None.
             presets: "fast", "medium" (default), "best" (adds deep learning, pretrained models, moving-average

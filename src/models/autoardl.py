@@ -473,6 +473,6 @@ def levels_counterpart(features, mdf, deflator):
 
 
 def base_of(feature):
-    """'FHPI.ION|dlog|L1' -> 'FHPI.ION|dlog'."""
+    """'HPI.ON|dlog|L1' -> 'HPI.ON|dlog'."""
     code, tr, _ = parse_feature(feature)
     return f"{code}|{tr}"

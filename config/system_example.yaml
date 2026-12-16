@@ -33,8 +33,8 @@ system:
     lambda: 0.2
     relations:
       - {name: loan_to_deposit, numerator: [mortgage, commercial], denominator: [deposits]}   # ln(loans / deposits)
-      - {name: mortgage_rate_vs_5y, target: mortgage_rate, against: FRGOV5Y.IC}   # own rate on market rate (estimated)
-      - {name: deposit_rate_vs_policy, target: deposit_rate, against: FRBOC.IC}
+      - {name: mortgage_rate_vs_5y, target: mortgage_rate, against: RATE_GOV5Y.CA}   # own rate on market rate (estimated)
+      - {name: deposit_rate_vs_policy, target: deposit_rate, against: RATE_POLICY.CA}
   targets:
     - name: mortgage_rate
       column: mortgage_rate
@@ -66,7 +66,7 @@ system:
       label: deposit balance
       metadata: data/macro_metadata_deposits.csv
       uses:
-        - {target: deposit_rate, sign: 1, spread_over: FRBOC.IC}   # paying more than the policy rate attracts deposits
+        - {target: deposit_rate, sign: 1, spread_over: RATE_POLICY.CA}   # paying more than the policy rate attracts deposits
         - {target: mortgage, sign: 1}                     # new loans create deposits
   identities:
     - {name: total_loans, sum: [mortgage, commercial]}   # total also forecast on its own, then reconciled

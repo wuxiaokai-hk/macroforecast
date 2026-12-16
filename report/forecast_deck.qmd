@@ -460,7 +460,7 @@ chart("balance", {"type": "line", "markers": False, "categories": [str(p) for p 
 
 ```{python}
 #| output: asis
-stages = [("Vendor + constructed", macro_cols), ("Relevant geography & theme", n_rel), ("Stationary form", n_stat),
+stages = [("Scenario files + constructed", macro_cols), ("Relevant geography & theme", n_rel), ("Stationary form", n_stat),
           ("Pass the screen", int(a2["passed"].sum()) if not a2.empty else 0),
           ("Independent clusters", a3["cluster"].nunique() if not a3.empty else 0), ("Shortlist", len(a4)),
           ("Screen-first drivers", len(str(mlist.set_index("model").loc["Screen first", "drivers"]).split(", ")) if "Screen first" in set(mlist["model"]) else 0)]

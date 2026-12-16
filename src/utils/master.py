@@ -23,7 +23,7 @@ The target's rows are written as ordinary files to outputs/<run>/inputs/master/ 
 the rest of the project reads those, so every model, the pre-flight check and the cache work unchanged.
 
 Your macro names in ONE place: the master's `macro_names` sheet (code, description, ..., your_name) lists every macro
-series the master uses, under the master's own code (e.g. the Moody's mnemonic FHPI.ION). Write the name of the same
+series the master uses, under the master's own code (e.g. HPI.ON). Write the name of the same
 series in your macro files in `your_name` (blank = the same as the code). The map is applied to every target's
 metadata, to every literature concept (series_name), and to the config's deflator, constructed series and
 same-growth drivers, so data from any provider runs without editing anything else. `literature.names:` can point to
@@ -79,7 +79,7 @@ def _norm(df):
     df = df.copy()
     df.columns = [str(c).strip() for c in df.columns]
     df = df[[c for c in df.columns if not c.lower().startswith("view:")]]
-    if "moodys_name" in df.columns and "series_name" not in df.columns:   # older workbooks
+    if "moodys_name" in df.columns and "series_name" not in df.columns:   # older name of the series column
         df = df.rename(columns={"moodys_name": "series_name"})
     return df
 
@@ -161,7 +161,7 @@ def _rename_concepts(c, names):
 
 
 def _rename_settings(st, names):
-    """Series codes written in the settings sheet's values (e.g. ecm_deflator: FCPI.ION)."""
+    """Series codes written in the settings sheet's values (e.g. ecm_deflator: CPI.ON)."""
     if names and "value" in st:
         st = st.copy()
         st["value"] = st["value"].map(lambda v: rename_expr(v, names) if isinstance(v, str) else v)

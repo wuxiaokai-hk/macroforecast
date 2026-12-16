@@ -41,10 +41,10 @@ args = ap.parse_args()
 # The literature core drivers, written as "series|transform|Llag". In the real pipeline they come from the
 # literature master (the model marked core = yes, concepts mapped to series): zoo.py, core = ... (line ~241).
 # These four are the example data's core; replace them with your own target's.
-DRIVERS = ["FHPI.ION|dlog|L1",       # house prices, log change, 1 quarter earlier
-           "FYPD.ION|dlog|L1",       # disposable income, log change, 1 quarter earlier
-           "FRMORT5Y.IC|diff|L2",    # 5-year mortgage rate, change, 2 quarters earlier
-           "FLBR.ION|diff|L1"]       # unemployment rate, change, 1 quarter earlier
+DRIVERS = ["HPI.ON|dlog|L1",       # house prices, log change, 1 quarter earlier
+           "HH_DISP_INC.ON|dlog|L1",       # disposable income, log change, 1 quarter earlier
+           "RATE_MORT5Y.CA|diff|L2",    # 5-year mortgage rate, change, 2 quarters earlier
+           "UNEMP_RATE.ON|diff|L1"]       # unemployment rate, change, 1 quarter earlier
 H = 8                                # forecast horizon in quarters (the pipeline uses report_horizons)
 FIRST_ORIGIN = "2012Q4"              # first backtest origin (the pipeline: sample.backtest_start)
 
@@ -58,7 +58,7 @@ DUMMY_Q = [pd.Period(q, freq="Q") for q in (cfg["sample"].get("dummy_quarters") 
 ctx = Context(cfg)
 y = ctx.y                     # target: organic quarterly log growth of the balance (one-offs removed)
 macro_hist = ctx.hist         # macro history: one column per series, quarterly
-scenarios = ctx.macro         # {"Baseline": DataFrame, "S4 Severe": ...}: history + the scenario's future path
+scenarios = ctx.macro         # {"Baseline": DataFrame, "Severe": ...}: history + the scenario's future path
 last_q = y.index[-1]          # last quarter with an actual target value
 last_level = ctx.level.iloc[-1]
 print(f"Target: {len(y)} quarters, {y.index[0]}..{last_q}; last balance {last_level:,.0f}")
@@ -69,7 +69,7 @@ print(f"Scenarios: {list(scenarios)}; dummy quarters: {[str(q) for q in DUMMY_Q]
 # Step 2. Build the driver columns by hand.   Real pipeline: features/transforms.py, feature_series()
 # ======================================================================================================
 def make_driver(macro, feature):
-    """One driver column from a macro frame, e.g. 'FYPD.ION|dlog|L1' -> log change of FYPD.ION, lagged 1."""
+    """One driver column from a macro frame, e.g. 'HH_DISP_INC.ON|dlog|L1' -> log change of HH_DISP_INC.ON, lagged 1."""
     code, transform, lag = feature.split("|")
     x = macro[code].astype(float)
     if transform == "dlog":

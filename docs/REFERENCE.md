@@ -548,7 +548,7 @@ sign_of() for a feature name.
 
 **Calls:** `parse_feature`, `sign_of`
 
-**Called by:** `all_model_responses`, `focus_table`, `_expected_sign`, `twin`, `screen`, `run`, `prepare`, `resolve_focus`, `_prepare`, `screen`, `best_forms`, `subset_search`
+**Called by:** `all_model_responses`, `focus_table`, `_expected_sign`, `twin`, `build`, `screen`, `run`, `prepare`, `resolve_focus`, `_prepare`, `screen`, `best_forms`, `subset_search`
 
 <sub>src/features/transforms.py:82</sub>
 
@@ -563,7 +563,7 @@ Apply one stationary transform to one macro series.
 | argument | default | meaning |
 |---|---|---|
 | `mdf` |  | macro DataFrame (quarters x macro mnemonics). |
-| `code` |  | mnemonic of the series, e.g. "FHPI.ION". |
+| `code` |  | mnemonic of the series, e.g. "HPI.ON". |
 | `tr` |  | transform code: diff, diff2, diff4, lvl, rgap, dlog, yoy, dlog2, acc, gap, rdlog (real growth). |
 | `deflator` | `None` | mnemonic of the price index, used by the real transforms. |
 
@@ -589,7 +589,7 @@ Build a feature name "code|transform|Llag" (the format used everywhere in the pr
 | `tr` |  | transform code. |
 | `lag` |  | lag in quarters. |
 
-**Returns:** str, e.g. "FHPI.ION|dlog|L1".
+**Returns:** str, e.g. "HPI.ON|dlog|L1".
 
 **Called by:** `all_features`
 
@@ -609,7 +609,7 @@ Split a feature name into its parts (inverse of feature_name).
 
 **Returns:** (code, transform, lag) with lag as int.
 
-**Called by:** `describe`, `feature_series`, `feature_sign`, `_driver_rows`, `base_of`, `levels_counterpart`, `core_plus_addons`, `write_workbook`, `twin`, `_valid`, `screen`, `run`, `definition`, `terms`, `write_calculator`, `build`, `prepare`, `screen`, `drivers_of`, `bvarx_inputs`, `select_one`, `main`
+**Called by:** `describe`, `feature_series`, `feature_sign`, `_driver_rows`, `base_of`, `levels_counterpart`, `core_plus_addons`, `write_workbook`, `twin`, `_valid`, `build`, `screen`, `run`, `definition`, `terms`, `write_calculator`, `build`, `prepare`, `screen`, `drivers_of`, `bvarx_inputs`, `select_one`, `main`
 
 <sub>src/features/transforms.py:150</sub>
 
@@ -653,7 +653,7 @@ Compute several features side by side.
 
 **Calls:** `feature_series`
 
-**Called by:** `all_features`, `make_panel`, `_arrays`, `twin`, `_valid`, `_oos_origin`, `run`, `scenarios`, `Story.s_contrib`, `Story.s_rec_fit`, `Story.s_scen_inputs`, `build`, `SURChain.__init__`, `SURChain.forecast`, `vecm_scenarios`, `Node.bank_X`, `build_node`, `sys_cube`, `bvarx_inputs`, `scenario_paths`, `SURStructure.__init__`, `SURStructure.forecast`
+**Called by:** `all_features`, `make_panel`, `_arrays`, `twin`, `_valid`, `build`, `_oos_origin`, `run`, `scenarios`, `Story.s_contrib`, `Story.s_rec_fit`, `Story.s_scen_inputs`, `build`, `SURChain.__init__`, `SURChain.forecast`, `vecm_scenarios`, `Node.bank_X`, `build_node`, `sys_cube`, `bvarx_inputs`, `scenario_paths`, `SURStructure.__init__`, `SURStructure.forecast`
 
 <sub>src/features/transforms.py:178</sub>
 
@@ -1385,7 +1385,7 @@ Plain OLS with numpy (fast; used inside the exhaustive search).
 
 **Returns:** (coefficients, standard errors, residuals). Standard errors are classical (not Newey-West).
 
-**Called by:** `exhaustive_search`, `channels_data_measures`, `core_plus_addons`, `_check`, `main`
+**Called by:** `exhaustive_search`, `channels_data_measures`, `core_plus_addons`, `_check`, `build`, `main`
 
 <sub>src/modelling/ardl.py:15</sub>
 
@@ -1403,7 +1403,7 @@ Variance inflation factors of the columns of F (multicollinearity check).
 
 **Returns:** array of k VIFs (1 when k < 2, inf if the correlation matrix is singular).
 
-**Called by:** `reliability`, `diagnostics`, `exhaustive_search`, `core_plus_addons`, `_check`, `search`, `main`
+**Called by:** `reliability`, `diagnostics`, `exhaustive_search`, `core_plus_addons`, `_check`, `build`, `search`, `main`
 
 <sub>src/modelling/ardl.py:37</sub>
 
@@ -1465,6 +1465,8 @@ Create an ARDL specification (nothing is estimated yet).
 | `family` | `''` | model family for the comparison. |
 | `note` | `''` | free text shown in the model list. |
 
+**Called by:** `AutoARDL.__init__`, `ECM.__init__`, `build`
+
 <sub>src/modelling/ardl.py:71</sub>
 
 ### `ARDL.panel`
@@ -1484,6 +1486,8 @@ Part of the model interface (see src/models/zoo.py): build the model's data pane
 
 **Calls:** `make_panel`
 
+**Called by:** `Combination.panel`, `worked`, `write_calculator`
+
 <sub>src/modelling/ardl.py:82</sub>
 
 ### `ARDL.spec`
@@ -1496,6 +1500,8 @@ Part of the model interface (see src/models/zoo.py): the settings that define th
 
 **Returns:** dict.
 
+**Called by:** `Combination.spec`, `ECM.spec`, `build`
+
 <sub>src/modelling/ardl.py:93</sub>
 
 ### `ARDL.drivers`
@@ -1507,6 +1513,8 @@ drivers()
 Part of the model interface (see src/models/zoo.py): the model's drivers for tables.
 
 **Returns:** list of feature names.
+
+**Called by:** `build`
 
 <sub>src/modelling/ardl.py:104</sub>
 
@@ -1564,6 +1572,8 @@ Lagged growth is replaced by the model's own forecast after the first quarter; d
 | `H` |  | quarters ahead. |
 
 **Returns:** array of up to H forecasts of quarterly log growth.
+
+**Called by:** `Combination.forecast`, `worked`
 
 <sub>src/modelling/ardl.py:148</sub>
 
@@ -2145,6 +2155,10 @@ Create the model (nothing is estimated yet).
 | `note` | `''` | as for ARDL. |
 | `signs` | `None` | expected sign per base variable "code\|transform" (optional). |
 
+**Calls:** `ARDL.__init__`
+
+**Called by:** `build`
+
 <sub>src/models/autoardl.py:100</sub>
 
 ### `AutoARDL.panel`
@@ -2172,6 +2186,8 @@ spec()
 
 Part of the model interface (see src/models/zoo.py): settings that define the model (for the cache).
 
+**Called by:** `build`
+
 <sub>src/models/autoardl.py:120</sub>
 
 ### `AutoARDL.drivers`
@@ -2181,6 +2197,8 @@ drivers()
 ```
 
 Part of the model interface (see src/models/zoo.py): the drivers with their chosen lags.
+
+**Called by:** `build`
 
 <sub>src/models/autoardl.py:124</sub>
 
@@ -2307,6 +2325,8 @@ Create the model.
 | `note` | `''` | free text shown in the model list. |
 | `real` | `True` | True: y* = ln(L/P) (the literature error-correction form); False: y* = ln L for a dlog target, L for a diff target (the levels counterpart of the growth models). |
 
+**Called by:** `build`
+
 <sub>src/models/autoardl.py:207</sub>
 
 ### `LevelsARDL.panel`
@@ -2334,6 +2354,8 @@ spec()
 
 Part of the model interface (see src/models/zoo.py).
 
+**Called by:** `build`
+
 <sub>src/models/autoardl.py:235</sub>
 
 ### `LevelsARDL.drivers`
@@ -2343,6 +2365,8 @@ drivers()
 ```
 
 Part of the model interface (see src/models/zoo.py): the long-run variables with their chosen lags.
+
+**Called by:** `build`
 
 <sub>src/models/autoardl.py:240</sub>
 
@@ -2534,7 +2558,7 @@ The long-run (levels) items of a growth-form driver set: each driver un-differen
 base_of(feature)
 ```
 
-'FHPI.ION|dlog|L1' -> 'FHPI.ION|dlog'.
+'HPI.ON|dlog|L1' -> 'HPI.ON|dlog'.
 
 | argument | default | meaning |
 |---|---|---|
@@ -2597,6 +2621,8 @@ Create a combination.
 | `shrink` | `0.5` | share of the way back to equal weights (0 = pure inverse-MSE). |
 | `weights` | `None` |  |
 
+**Called by:** `build`
+
 <sub>src/models/combination.py:19</sub>
 
 ### `Combination.features`
@@ -2621,6 +2647,10 @@ Part of the model interface (see src/models/zoo.py): settings of the combination
 
 **Returns:** dict.
 
+**Calls:** `ARDL.spec`
+
+**Called by:** `build`
+
 <sub>src/models/combination.py:46</sub>
 
 ### `Combination.drivers`
@@ -2632,6 +2662,8 @@ drivers()
 Part of the model interface (see src/models/zoo.py): members with their current weights.
 
 **Returns:** list of str like "Screen first (40%)".
+
+**Called by:** `build`
 
 <sub>src/models/combination.py:56</sub>
 
@@ -2649,6 +2681,8 @@ Part of the model interface (see src/models/zoo.py): one panel holding the colum
 | `mdf` |  | macro DataFrame. |
 
 **Returns:** DataFrame.
+
+**Calls:** `ARDL.panel`
 
 <sub>src/models/combination.py:66</sub>
 
@@ -2707,6 +2741,8 @@ Part of the model interface (see src/models/zoo.py): weighted average of the mem
 | `H` |  | quarters ahead. |
 
 **Returns:** array of forecasts.
+
+**Calls:** `ARDL.forecast`
 
 <sub>src/models/combination.py:123</sub>
 
@@ -3006,6 +3042,8 @@ Create an ARIMAX.
 | `order` | `(1, 0, 1)` | (p, d, q) of the errors. |
 | `note` | `''` | free text. |
 
+**Called by:** `build`
+
 <sub>src/models/deep.py:332</sub>
 
 ### `ARIMAX.spec`
@@ -3018,6 +3056,8 @@ Part of the model interface (see src/models/zoo.py): features and order.
 
 **Returns:** dict.
 
+**Called by:** `build`
+
 <sub>src/models/deep.py:342</sub>
 
 ### `ARIMAX.drivers`
@@ -3029,6 +3069,8 @@ drivers()
 Part of the model interface (see src/models/zoo.py): driver features.
 
 **Returns:** list of str.
+
+**Called by:** `build`
 
 <sub>src/models/deep.py:350</sub>
 
@@ -3156,6 +3198,8 @@ Create a Theta model.
 | `name` |  | display name. |
 | `note` | `''` | free text. |
 
+**Called by:** `build`
+
 <sub>src/models/deep.py:452</sub>
 
 ### `Theta.spec`
@@ -3168,6 +3212,8 @@ Part of the model interface (see src/models/zoo.py): no settings.
 
 **Returns:** dict.
 
+**Called by:** `build`
+
 <sub>src/models/deep.py:462</sub>
 
 ### `Theta.drivers`
@@ -3179,6 +3225,8 @@ drivers()
 Part of the model interface (see src/models/zoo.py): "(own history only)".
 
 **Returns:** list of str.
+
+**Called by:** `build`
 
 <sub>src/models/deep.py:470</sub>
 
@@ -3323,6 +3371,10 @@ Create an ECM.
 | `family` | `''` | as for ARDL. |
 | `note` | `''` | as for ARDL. |
 
+**Calls:** `ARDL.__init__`
+
+**Called by:** `build`
+
 <sub>src/models/ecm.py:45</sub>
 
 ### `ECM.spec`
@@ -3335,6 +3387,10 @@ Part of the model interface (see src/models/zoo.py): ARDL settings plus the long
 
 **Returns:** dict.
 
+**Calls:** `ARDL.spec`
+
+**Called by:** `build`
+
 <sub>src/models/ecm.py:57</sub>
 
 ### `ECM.drivers`
@@ -3346,6 +3402,8 @@ drivers()
 Part of the model interface (see src/models/zoo.py): short-run drivers and the long-run variables.
 
 **Returns:** list of str.
+
+**Called by:** `build`
 
 <sub>src/models/ecm.py:65</sub>
 
@@ -3945,7 +4003,7 @@ True for yes/true/1/y (any case), as used in the include and core columns.
 
 **Returns:** bool.
 
-**Called by:** `read_workbook`
+**Called by:** `load`, `read_workbook`
 
 <sub>src/models/literature.py:24</sub>
 
@@ -4057,7 +4115,7 @@ Write the literature workbook (sheets models, concepts, settings, references, ho
 legacy_columns(t)
 ```
 
-Accept workbooks made with older versions, where the series column was called 'moodys_name'.
+Accept workbooks where the series column has its older name ('moodys_name').
 
 | argument | default | meaning |
 |---|---|---|
@@ -4081,7 +4139,7 @@ The table with two helper columns: active (included and mapped) and mnemonic.
 
 **Config:** `literature`
 
-**Calls:** `legacy_columns`
+**Calls:** `_yes`, `legacy_columns`
 
 **Called by:** `Context.__init__`, `check`, `main`
 
@@ -4110,7 +4168,7 @@ concept_id -> series name (None if switched off or not mapped); anything else is
 resolve_feature(name, table)
 ```
 
-'house_prices|dlog|L1' -> 'FHPI.ION|dlog|L1' (or None); plain feature names pass through.
+'house_prices|dlog|L1' -> 'HPI.ON|dlog|L1' (or None); plain feature names pass through.
 
 | argument | default | meaning |
 |---|---|---|
@@ -4255,6 +4313,8 @@ Create a machine-learning model.
 | `note` | `''` | free text. |
 | `refit_every` | `4` | quarters between re-estimations in the backtest. |
 
+**Called by:** `build`
+
 <sub>src/models/ml.py:64</sub>
 
 ### `MLModel.spec`
@@ -4267,6 +4327,8 @@ Part of the model interface (see src/models/zoo.py): kind, features and settings
 
 **Returns:** dict.
 
+**Called by:** `build`
+
 <sub>src/models/ml.py:78</sub>
 
 ### `MLModel.drivers`
@@ -4278,6 +4340,8 @@ drivers()
 Part of the model interface (see src/models/zoo.py): driver features.
 
 **Returns:** list of str.
+
+**Called by:** `build`
 
 <sub>src/models/ml.py:87</sub>
 
@@ -4440,6 +4504,8 @@ Part of the model interface (see src/models/zoo.py): class, drivers and threshol
 
 **Returns:** dict.
 
+**Called by:** `build`
+
 <sub>src/models/regime.py:66</sub>
 
 ### `_Regime.drivers`
@@ -4451,6 +4517,8 @@ drivers()
 Part of the model interface (see src/models/zoo.py): drivers, plus the regime variable.
 
 **Returns:** list of str.
+
+**Called by:** `build`
 
 <sub>src/models/regime.py:75</sub>
 
@@ -4529,7 +4597,7 @@ Part of the model interface (see src/models/zoo.py): iterate growth forward, one
 
 **Returns:** array of forecasts.
 
-**Calls:** `_Regime._row`, `_Regime._start_state`
+**Calls:** `MarkovSwitchingARDL._row`, `MarkovSwitchingARDL._start_state`, `MarkovSwitchingARDL._step`, `_Regime._row`, `_Regime._start_state`
 
 <sub>src/models/regime.py:128</sub>
 
@@ -4627,6 +4695,8 @@ Create a threshold model.
 | `grid` | `40` | thresholds tried. |
 
 **Calls:** `_Regime.__init__`
+
+**Called by:** `build`
 
 <sub>src/models/regime.py:188</sub>
 
@@ -4737,6 +4807,8 @@ Create a smooth-transition model.
 | `grid` | `15` | locations tried. |
 
 **Calls:** `_Regime.__init__`
+
+**Called by:** `build`
 
 <sub>src/models/regime.py:283</sub>
 
@@ -4872,6 +4944,8 @@ Create a Markov-switching model.
 
 **Calls:** `_Regime.__init__`
 
+**Called by:** `build`
+
 <sub>src/models/regime.py:382</sub>
 
 ### `MarkovSwitchingARDL._exog`
@@ -5003,6 +5077,8 @@ Probability of each regime at the origin.
 
 **Calls:** `all`, `MarkovSwitchingARDL._probs`, `BankFeatures.array`
 
+**Called by:** `_Regime.forecast`
+
 <sub>src/models/regime.py:540</sub>
 
 ### `MarkovSwitchingARDL._row`
@@ -5020,6 +5096,8 @@ Exogenous regressors for quarter pos (dummies zero ahead).
 | `yprev` |  | last (forecast) growth. |
 
 **Returns:** dict column -> value.
+
+**Called by:** `_Regime.forecast`
 
 <sub>src/models/regime.py:560</sub>
 
@@ -5040,6 +5118,8 @@ One quarter ahead: carry the regime probabilities forward and average the regime
 | `h` |  | step. |
 
 **Returns:** (forecast, new probabilities).
+
+**Called by:** `_Regime.forecast`
 
 <sub>src/models/regime.py:572</sub>
 
@@ -5106,6 +5186,8 @@ Create a time-varying-parameter model.
 | `note` | `''` | free text. |
 
 **Calls:** `_Regime.__init__`
+
+**Called by:** `build`
 
 <sub>src/models/regime.py:632</sub>
 
@@ -5238,6 +5320,8 @@ Create a break-adaptive model.
 
 **Calls:** `_Regime.__init__`
 
+**Called by:** `build`
+
 <sub>src/models/regime.py:740</sub>
 
 ### `BreakAdaptiveARDL.fit`
@@ -5325,7 +5409,7 @@ Create one regime-switching model.
 
 **Returns:** model.
 
-**Calls:** `BreakAdaptiveARDL`, `MarkovSwitchingARDL`, `SmoothTransitionARDL`, `ThresholdARDL`, `TimeVaryingARDL`
+**Calls:** `BreakAdaptiveARDL`, `BreakAdaptiveARDL.__init__`, `MarkovSwitchingARDL`, `MarkovSwitchingARDL.__init__`, `SmoothTransitionARDL`, `SmoothTransitionARDL.__init__`, `ThresholdARDL`, `ThresholdARDL.__init__`, `TimeVaryingARDL`, `TimeVaryingARDL.__init__`
 
 **Called by:** `build`
 
@@ -5347,7 +5431,7 @@ Target growth equals the growth of one variable (optionally plus a constant gap)
 | argument | default | meaning |
 |---|---|---|
 | `name` |  | display name. |
-| `feature` |  | the variable's growth as a feature name, e.g. "FYPD.ION\|dlog\|L0". |
+| `feature` |  | the variable's growth as a feature name, e.g. "HH_DISP_INC.ON\|dlog\|L0". |
 | `gap` | `False` | add the average historical gap (target growth minus the variable's growth) as a constant. |
 | `family` | `FAMILY` | model family. |
 | `note` | `''` | free text for the model list. |
@@ -5367,10 +5451,12 @@ Create the rule.
 | argument | default | meaning |
 |---|---|---|
 | `name` |  | display name. |
-| `feature` |  | the variable's growth as a feature name, e.g. "FYPD.ION\|dlog\|L0". |
+| `feature` |  | the variable's growth as a feature name, e.g. "HH_DISP_INC.ON\|dlog\|L0". |
 | `gap` | `False` | add the average historical gap (target growth minus the variable's growth) as a constant. |
 | `family` | `FAMILY` | model family. |
 | `note` | `''` | free text for the model list. |
+
+**Called by:** `same_growth_models`
 
 <sub>src/models/simple.py:22</sub>
 
@@ -5403,6 +5489,8 @@ Part of the model interface (see src/models/zoo.py): settings that define the mo
 
 **Returns:** dict.
 
+**Called by:** `build`
+
 <sub>src/models/simple.py:45</sub>
 
 ### `SameGrowth.drivers`
@@ -5414,6 +5502,8 @@ drivers()
 Part of the model interface (see src/models/zoo.py): the one variable.
 
 **Returns:** list with one feature name.
+
+**Called by:** `build`
 
 <sub>src/models/simple.py:53</sub>
 
@@ -5760,7 +5850,7 @@ Each entry is a literature concept (e.g. disposable_income), a series name, or a
 
 **Config:** `models`
 
-**Calls:** `resolve`, `SameGrowth`
+**Calls:** `resolve`, `SameGrowth`, `SameGrowth.__init__`
 
 **Called by:** `build`
 
@@ -5783,7 +5873,7 @@ sel: {approach: selection_info(...)}. Returns (models, notes table, extra tables
 
 **Config:** `bayes_first`, `criterion`, `deflator`, `device`, `enabled`, `features.deflator`, `levels`, `levels_counterpart`, `literature`, `long_run`, `max_p`, `max_q`, `models.auto_ardl`, `models.benchmarks`, `models.channel_prune_t`, `models.deep`, `models.foundation`, `models.hybrid_max_add`, `models.hybrids`, `models.literature`, `models.machine_learning`, `models.machine_learning_settings`, `models.regime`, `models.statistical`, `models.tested`, `name`, `on`, `settings`, `short_run`, `source`, `threshold`
 
-**Calls:** `all`, `ARDL`, `AutoARDL`, `LevelsARDL`, `base_of`, `levels_counterpart`, `Combination`, `ARIMAX`, `DeepModel`, `Theta`, `deep_available`, `ECM`, `FoundationModel`, `available`, `load`, `load_error`, `channels_data_measures`, `core_plus_addons`, `channels`, `long_run`, `resolve`, `resolve_feature`, `status`, `MLModel`, `build`, `twins`, `_screen_tables`, `_valid`, `literature_models`, `same_growth_models`, `wanted`, `is_log`
+**Calls:** `feature_matrix`, `feature_sign`, `parse_feature`, `all`, `ARDL`, `ARDL.__init__`, `ARDL.drivers`, `ARDL.spec`, `ols_np`, `vif`, `AutoARDL`, `AutoARDL.__init__`, `AutoARDL.drivers`, `AutoARDL.spec`, `LevelsARDL`, `LevelsARDL.__init__`, `LevelsARDL.drivers`, `LevelsARDL.spec`, `base_of`, `levels_counterpart`, `Combination`, `Combination.__init__`, `Combination.drivers`, `Combination.spec`, `ARIMAX`, `ARIMAX.__init__`, `ARIMAX.drivers`, `ARIMAX.spec`, `DeepModel`, `Theta`, `Theta.__init__`, `Theta.drivers`, `Theta.spec`, `deep_available`, `ECM`, `ECM.__init__`, `ECM.drivers`, `ECM.spec`, `FoundationModel`, `available`, `load`, `load_error`, `channels_data_measures`, `core_plus_addons`, `channels`, `long_run`, `resolve`, `resolve_feature`, `status`, `MLModel`, `MLModel.__init__`, `MLModel.drivers`, `MLModel.spec`, `_Regime.drivers`, `_Regime.spec`, `build`, `SameGrowth.drivers`, `SameGrowth.spec`, `twins`, `_screen_tables`, `_valid`, `literature_models`, `same_growth_models`, `wanted`, `is_log`
 
 **Called by:** `run`, `models_at`
 
@@ -7824,7 +7914,7 @@ With `order` (model names, best first: the scorecard, src/selection/scorecard.py
 _x(code, k)
 ```
 
-Symbol of a series k quarters back, e.g. FHPI.ION(t-2).
+Symbol of a series k quarters back, e.g. HPI.ON(t-2).
 
 | argument | default | meaning |
 |---|---|---|
@@ -7848,7 +7938,7 @@ What a feature is, as a formula in the raw series.
 | `feature` |  | "code\|transform\|Llag". |
 | `deflator` | `None` | price index used by real transforms. |
 
-**Returns:** str, e.g. "ln(FHPI.ION(t-1) / FHPI.ION(t-2))".
+**Returns:** str, e.g. "ln(HPI.ON(t-1) / HPI.ON(t-2))".
 
 **Calls:** `parse_feature`, `_window_def`, `_x`
 
@@ -7988,7 +8078,7 @@ The next Q quarters under every scenario, term by term (identical to model.forec
 
 **Returns:** DataFrame: scenario, date, each driver's value and contribution, growth (log, % q/q, % annualised), balance.
 
-**Calls:** `BankFeatures.array`, `n_ylags`, `worked_levels`, `annualised`, `level_after`, `pct`
+**Calls:** `ARDL.forecast`, `ARDL.panel`, `BankFeatures.array`, `n_ylags`, `worked_levels`, `annualised`, `level_after`, `pct`
 
 **Called by:** `write`
 
@@ -8076,7 +8166,7 @@ Blue cells are data (history and the scenario's future values); yellow cells are
 
 **Config:** `features`
 
-**Calls:** `lookback`, `parse_feature`, `_excel_feature`, `equation_text`, `n_ylags`, `is_log`
+**Calls:** `lookback`, `parse_feature`, `ARDL.panel`, `_excel_feature`, `equation_text`, `n_ylags`, `is_log`
 
 **Called by:** `write`
 
@@ -10331,7 +10421,7 @@ Themes not allowed as controls because they are other outcomes of the same econo
 
 **Config:** `impact`
 
-**Called by:** `build`, `double_selection`, `_outcome_codes`
+**Called by:** `build`, `double_selection`, `_outcome_codes`, `Context.__init__`
 
 <sub>src/selection/double_selection.py:189</sub>
 
@@ -13771,7 +13861,7 @@ Load and align everything a run needs: target, organic growth, scenarios, metada
 
 **Config:** `data.macro.base_scenario`, `form`, `literature`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.hist_end`, `transform`
 
-**Calls:** `attach`, `apply_signs`, `load`, `add_constructed`, `load_bank`, `load_macro`, `load_metadata`, `log`, `organic_growth`, `resolve`, `set_form`, `state`
+**Calls:** `attach`, `apply_signs`, `load`, `outcome_themes`, `add_constructed`, `load_bank`, `load_macro`, `load_metadata`, `log`, `organic_growth`, `resolve`, `set_form`, `state`
 
 <sub>src/utils/io.py:155</sub>
 
@@ -13918,7 +14008,7 @@ _rename_concepts(c, names)
 _rename_settings(st, names)
 ```
 
-Series codes written in the settings sheet's values (e.g. ecm_deflator: FCPI.ION).
+Series codes written in the settings sheet's values (e.g. ecm_deflator: CPI.ON).
 
 | argument | default | meaning |
 |---|---|---|
@@ -17217,7 +17307,7 @@ A plain, top-to-bottom version of what the pipeline does, for learning.
 make_driver(macro, feature)
 ```
 
-One driver column from a macro frame, e.g. 'FYPD.ION|dlog|L1' -> log change of FYPD.ION, lagged 1.
+One driver column from a macro frame, e.g. 'HH_DISP_INC.ON|dlog|L1' -> log change of HH_DISP_INC.ON, lagged 1.
 
 | argument | default | meaning |
 |---|---|---|
@@ -17347,7 +17437,7 @@ Position of a quarter in the simulated index.
 
 **Called by:** `anchors`, `episode`
 
-<sub>tools/simulate_data.py:37</sub>
+<sub>tools/simulate_data.py:38</sub>
 
 ### `anchors`
 
@@ -17364,7 +17454,7 @@ Piecewise-linear path through {quarter: value} anchors (history only).
 
 **Calls:** `qpos`
 
-<sub>tools/simulate_data.py:42</sub>
+<sub>tools/simulate_data.py:43</sub>
 
 ### `episode`
 
@@ -17383,7 +17473,7 @@ Add a value to an array between two quarters (an economic episode).
 
 **Calls:** `qpos`
 
-<sub>tools/simulate_data.py:48</sub>
+<sub>tools/simulate_data.py:49</sub>
 
 ### `scen_path`
 
@@ -17401,7 +17491,7 @@ Future paths of the core factors under one scenario.
 
 **Called by:** `build_core`
 
-<sub>tools/simulate_data.py:119</sub>
+<sub>tools/simulate_data.py:120</sub>
 
 ### `build_core`
 
@@ -17417,7 +17507,7 @@ History + scenario path of every core factor, and the derived rates.
 
 **Calls:** `scen_path`
 
-<sub>tools/simulate_data.py:161</sub>
+<sub>tools/simulate_data.py:162</sub>
 
 ### `add`
 
@@ -17425,7 +17515,7 @@ History + scenario path of every core factor, and the derived rates.
 add(code, desc, geo, theme, kind, parent, beta, noise, base, mu=0.0, sign=0)
 ```
 
-Register one simulated vendor-style series (mnemonic, description, theme, link to a core factor).
+Register one simulated series (mnemonic, description, theme, link to a core factor).
 
 | argument | default | meaning |
 |---|---|---|
@@ -17441,7 +17531,7 @@ Register one simulated vendor-style series (mnemonic, description, theme, link t
 | `mu` | `0.0` |  |
 | `sign` | `0` |  |
 
-<sub>tools/simulate_data.py:197</sub>
+<sub>tools/simulate_data.py:198</sub>
 
 ### `build_macro`
 
@@ -17456,7 +17546,7 @@ Generate every registered series from the core factors with noise.
 | `core` |  |  |
 | `noise_store` |  |  |
 
-<sub>tools/simulate_data.py:376</sub>
+<sub>tools/simulate_data.py:377</sub>
 
 
 ## tools/trace_to_html.py

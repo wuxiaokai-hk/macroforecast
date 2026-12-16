@@ -270,8 +270,8 @@ README_TOP = [
     "YOUR DATA: fill two sheets, nothing else",
     "target_names : your financial data. One row per target of the master. In your_name write the column name of that "
     "series in YOUR data file. Blank = you do not have it: it is skipped. Fill only the ones you have.",
-    "macro_names  : your macro data. One row per macro series the master uses (code = the master's code, e.g. the "
-    "Moody's mnemonic). In your_name write the name of that series in YOUR macro files. Blank = the same as the code; "
+    "macro_names  : your macro data. One row per macro series the master uses (code = the master's code, e.g. "
+    "HPI.ON). In your_name write the name of that series in YOUR macro files. Blank = the same as the code; "
     "a series your files do not have is simply not used.",
     "Adding a target the master does not have: a new row at the bottom of target_names with target (your own name), "
     "your_name, form (dlog for balances and income, diff for rates and ratios), units, label, and like = an existing "

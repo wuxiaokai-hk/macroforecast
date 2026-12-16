@@ -1315,8 +1315,8 @@ if mode == "New data set":
             imp_on = e1.checkbox("Explanatory model and impact analysis", True, key="imp_on")
             ov["impact.enabled"] = "true" if imp_on else "false"
             ftxt = e2.text_input("Focus drivers (comma-separated)", "", key="imp_focus",
-                                 placeholder="e.g. unemployment, house_prices, FRMORT5Y.IC   (empty = the literature core)",
-                                 help="Literature concept ids, series names, or exact features such as FLBR.ION|diff|L1. "
+                                 placeholder="e.g. unemployment, house_prices, RATE_MORT5Y.CA   (empty = the literature core)",
+                                 help="Literature concept ids, series names, or exact features such as UNEMP_RATE.ON|diff|L1. "
                                       "A concept or series without a form and lag gets the form and lag with the "
                                       "strongest effect of the expected sign.")
             ov["impact.focus"] = setup.yq([x.strip() for x in ftxt.split(",") if x.strip()])

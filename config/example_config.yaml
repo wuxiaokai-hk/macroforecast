@@ -42,9 +42,9 @@ data:
     sheet: null
     scenarios:
       Baseline: data/scenario_baseline.csv
-      S1 Upside: data/scenario_s1_upside.csv
-      S3 Downside: data/scenario_s3_downside.csv
-      S4 Severe: data/scenario_s4_severe.csv
+      Upside: data/scenario_upside.csv
+      Downside: data/scenario_downside.csv
+      Severe: data/scenario_severe.csv
     base_scenario: Baseline         # the scenario whose history is used for estimation
 
   metadata:                         # one row per macro variable
@@ -60,22 +60,22 @@ data:
 
   # Optional variables built from the macro files (pandas expression; wrap names with dots in backticks)
   constructed:
-    - name: XMORTSPRD.IC
-      expression: "`FRMORT5Y.IC` - `FRGOV5Y.IC`"
+    - name: SPREAD_MORT_GOV5Y.CA
+      expression: "`RATE_MORT5Y.CA` - `RATE_GOV5Y.CA`"
       description: Mortgage spread, 5Y mortgage rate minus 5Y GoC yield (pp)
       geography: Canada
       theme: Credit spreads
       transform: diff
       expected_sign: -1
-    - name: XRMORTREAL.IC
-      expression: "`FRMORT5Y.IC` - 100 * (log(`FCPI.ION`) - log(`FCPI.ION`.shift(4)))"
+    - name: RATE_MORT5Y_REAL.CA
+      expression: "`RATE_MORT5Y.CA` - 100 * (log(`CPI.ON`) - log(`CPI.ON`.shift(4)))"
       description: Real 5-year mortgage rate (mortgage rate minus Ontario CPI inflation)
       geography: Canada
       theme: Interest rates
       transform: diff
       expected_sign: -1
-    - name: XTERM.IC
-      expression: "`FRGOV10Y.IC` - `FRBOC.IC`"
+    - name: SPREAD_TERM.CA
+      expression: "`RATE_GOV10Y.CA` - `RATE_POLICY.CA`"
       description: Term spread, 10Y GoC yield minus overnight rate (pp)
       geography: Canada
       theme: Yield curve
@@ -102,7 +102,7 @@ features:                           # shared by both approaches
   transforms_level: [dlog, yoy, dlog2, acc, gap]
   transforms_rate: [diff, diff2, diff4, lvl, rgap]
   real_themes: [Income, Consumption, Money & credit]   # also tried deflated by CPI
-  deflator: FCPI.ION                # null to switch real transforms off
+  deflator: CPI.ON                # null to switch real transforms off
   allowed_geographies: [Ontario, Canada]   # [] keeps all
   excluded_themes: [Other, Output (by industry), Labour (by industry)]
   require_sign_prior: true          # variables with expected_sign 0 cannot be selected
@@ -161,7 +161,7 @@ models:                             # which model families compete (all use the 
                                     #   failing drivers re-lagged or dropped. The original model stays too.
   same_growth: [disposable_income, house_prices]   # loans grow at the same rate as each of these (a literature
                                     #   concept or a series name); two models each: exact, and plus the average gap.
-                                    #   Long form: {variable: FYPD.ION, lag: 0, gap: both}. [] to switch off
+                                    #   Long form: {variable: HH_DISP_INC.ON, lag: 0, gap: both}. [] to switch off
   auto_ardl:                        # EViews-style ARDL: lags chosen by an information criterion
     enabled: true
     criterion: bic                  # aic | bic (Schwarz) | hq
@@ -233,7 +233,7 @@ trace:                              # detailed log of every function call (outpu
   distinct_labels: 8                # calls with different text arguments (step names) shown separately
   keep_runs: 10                     # trace folders kept
   follow: auto                      # variable followed through the data story (trace.html, "Data story" view):
-                                    #   auto = the first driver chosen; or a feature such as FHPI.ION|dlog|L1
+                                    #   auto = the first driver chosen; or a feature such as HPI.ON|dlog|L1
 
 docs:                               # function reference (docs/reference.html), rebuilt at the end of each run
   enabled: true                     #   when the code has changed; also: python tools/make_docs.py --watch
@@ -335,7 +335,7 @@ panel:                              # used only when data.bank.panel_column is s
 impact:
   enabled: true
   focus: []                         # drivers whose effect you want: literature concepts, series or exact features,
-                                    #   e.g. [unemployment, house_prices, FRMORT5Y.IC]; [] = the literature core
+                                    #   e.g. [unemployment, house_prices, RATE_MORT5Y.CA]; [] = the literature core
   max_controls: 4                   # controls around them, chosen by double selection (predict target or a driver)
   control_t: 1.0                    # controls with |t| below this are dropped (little bias, only noise)
   excluded_control_themes: auto     # other outcomes are never controls; auto = themes about credit, loans, deposits

@@ -57,7 +57,7 @@ The method needs no proprietary data. These public sources cover the targets and
 **Scenarios: where the macro paths come from**
 
 - **Supervisory scenarios:** the Federal Reserve publishes its stress-test scenarios each year as CSV files, a baseline and a severely adverse scenario for domestic and international variables ([Federal Reserve, 2026 stress tests](https://www.federalreserve.gov/supervisionreg/dfa-stress-tests-2026.htm)); the 2026 scenarios run from the first quarter of 2026 to the first quarter of 2029 with 28 variables ([OMB filing](https://omb.report/icr/202603-1557-002/doc/original/166956500.pdf)). Use them directly for US targets, or as the shape of a stress for others.
-- **Commercial providers** (Moody's Analytics, Oxford Economics, S&P Global and others) sell consistent baseline and alternative scenarios for thousands of national and regional series, under licence. The example files in `data/` are laid out like such a vendor file (one column per series, Moody's-style codes).
+- **Commercial providers** sell consistent baseline and alternative scenarios for thousands of national and regional series, under licence. The example files in `data/` are laid out like such a vendor file (one column per series, Moody's-style codes).
 - **Your own:** the baseline from your economics team or the Bank of Canada's projections, and alternatives built by shifting the key paths (rates up 200 bp, unemployment +3 points, house prices −20%). Each scenario file is the same history followed by its own path.
 
 Whatever the source, the history in every scenario file must be the same actual data, and every series the metadata marks as a possible driver must have a path in every scenario.
@@ -157,7 +157,7 @@ Each target needs metadata whose expected signs fit it. A higher policy rate low
 What the defaults do:
 
 - **Sample dates** not set in `hyperparameters` are taken from the data. `hist_end` is the last quarter with data. `estimation_start` is the first quarter with both target and macro data, plus room for lags. `backtest_start` is 8 years before the end.
-- **Scenario files** default to the example (simulated) files in `data/`; pass `macro={"Baseline": f1, "S4 Severe": f2}` for your own.
+- **Scenario files** default to the example (simulated) files in `data/`; pass `macro={"Baseline": f1, "Severe": f2}` for your own.
 - **No literature workbook** (`literature=None`) switches off the literature, hybrid and same-growth models; the data-driven approaches still run.
 - **Same-growth models** keep only the concepts the workbook has, and **constructed series** of the example config are dropped when your macro files lack their inputs.
 - **Config record:** each run writes the full config it used to `<path>/run_config.yaml`. `python run_pipeline.py --config <path>/run_config.yaml` repeats it exactly.
@@ -245,7 +245,7 @@ sy.links()                 # how each target responds to the earlier ones in its
 sy.scenarios("deposits")   # joint scenario paths: chain, BVARX, reconciled
 sy.ratios(outside_only=True)   # e.g. loan-to-deposit quarters outside the historical range
 sy.target("mortgage")      # one target's complete single-target results (a Forecaster)
-sy.sur_coefficients(); sy.sur_correlation(); sy.fan("deposits", "S4 Severe")
+sy.sur_coefficients(); sy.sur_correlation(); sy.fan("deposits", "Severe")
 sy.vecm_coefficients(); sy.cointegration()
 ```
 
@@ -383,7 +383,7 @@ what they are called in your files, in two sheets (the yellow columns), and noth
 | Sheet | One row per | You fill | Blank means |
 |---|---|---|---|
 | `target_names` | target of the master (mortgage_loans, net_interest_margin, ...) | `your_name`: the column in your data file | you do not have it: it is skipped |
-| `macro_names` | macro series the master uses (its code, e.g. `FHPI.ION`) | `your_name`: the name in your macro files | the same as the code; a series your files do not have is not used |
+| `macro_names` | macro series the master uses (its code, e.g. `HPI.ON`) | `your_name`: the name in your macro files | the same as the code; a series your files do not have is not used |
 
 You may have only a few targets: fill those rows and leave the rest blank. With a filled `target_names`,
 `run_targets.py --list` (and the app) match your columns to the master's targets by `your_name`, and take the form
@@ -412,11 +412,11 @@ instructions); your entries and added rows are kept.
 
 ### Your macro names: one place (`macro_names` sheet)
 
-The master names macro series by its own codes (e.g. `FHPI.ION`, vendor-style mnemonics), in every target's metadata and in every literature concept. When your scenario files come from another provider, or use other names, there is **one place to edit**: the master's `macro_names` sheet.
+The master names macro series by its own codes (e.g. `HPI.ON`), in every target's metadata and in every literature concept. When your scenario files come from another provider, or use other names, there is **one place to edit**: the master's `macro_names` sheet.
 
 | code | your_name | in_your_data | suggestion | description | literature_uses | ... |
 |---|---|---|---|---|---|---|
-| FHPI.ION | ON_HOUSE_PRICES | yes | | House price index, Ontario | 14 | |
+| HPI.ON | ON_HOUSE_PRICES | yes | | House price index, Ontario | 14 | |
 
 - One row per macro series the master uses (400 in the uploaded master), sorted by how many literature models use it. Write your column name in `your_name`; blank means your files use the code itself.
 - The map is applied everywhere a series is named: each target's metadata (so expected signs, themes and transforms carry over), each literature concept's `series_name`, and the config's deflator, constructed series (spreads, real rates), same-growth drivers and `trace.follow`. Nothing else needs editing.
@@ -678,7 +678,7 @@ A shock to one series also moves its look-alikes (same theme and kind, 4-quarter
 ```bash
 python tools/impact.py --config config/my.yaml                                       # recompute from the saved models
 python tools/impact.py --config config/my.yaml --shock unemployment:+2:4              # +2 points over 4 quarters
-python tools/impact.py --config config/my.yaml --shock "Rates up=FRBOC.IC:+1:2,FRMORT5Y.IC:+1:2"
+python tools/impact.py --config config/my.yaml --shock "Rates up=RATE_POLICY.CA:+1:2,RATE_MORT5Y.CA:+1:2"
 python tools/impact.py --config config/my.yaml --episode 2008Q3:2009Q4
 ```
 
@@ -707,7 +707,7 @@ After the two approaches have chosen their drivers, `src/models/zoo.py` builds e
 
 **Choosing which models run.** `models.only` in the config (or "Run only some models" in the app, ③) limits the run to the listed families or models, e.g. `only: [Literature, "Screen first", "Same growth as a driver"]`. An entry matches a family, a model name or the start of one; the AR(1) benchmark is always kept, because every comparison and test is made against it. Leave it empty (`[]`) to run everything.
 
-**Same growth as another variable.** `models.same_growth: [disposable_income, house_prices]` adds, for each variable, a model where loans grow exactly as fast as the variable (a constant loans-to-variable ratio) and one where they grow as fast plus the average historical gap. Each entry is a literature concept or one of your series; the long form `{variable: FYPD.ION, lag: 1, gap: yes}` sets a lag or only one variant. Rates are skipped (their growth has no meaning). They go through the same backtest, out-of-sample test and scenarios as every other model.
+**Same growth as another variable.** `models.same_growth: [disposable_income, house_prices]` adds, for each variable, a model where loans grow exactly as fast as the variable (a constant loans-to-variable ratio) and one where they grow as fast plus the average historical gap. Each entry is a literature concept or one of your series; the long form `{variable: HH_DISP_INC.ON, lag: 1, gap: yes}` sets a lag or only one variant. Rates are skipped (their growth has no meaning). They go through the same backtest, out-of-sample test and scenarios as every other model.
 
 **Auto-ARDL, as in EViews (`src/models/autoardl.py`).** The ARDL models above use one lag per driver, fixed by the selection. The auto-ARDL instead chooses the lags the way EViews' ARDL estimator does: every combination of 1 to `max_p` lags of loan growth and 0 to `max_q` lags of each driver is estimated on the same sample, and the one with the lowest criterion wins (`criterion: bic`, or `aic`, `hq`). With 4 drivers and 4 lags that is 2,500 regressions, about a second. The choice is made again at every re-estimation, so the backtest and the out-of-sample test only use lags that could have been chosen at the time. The detail page shows the chosen lags in EViews notation, e.g. ARDL(1, 1, 1, 0, 0), every lag's coefficient, and each driver's long-run effect: the sum of its lag coefficients divided by (1 − the sum of the growth lags). The sign check uses that long-run effect.
 
@@ -786,7 +786,7 @@ model that does: ARDL regressions, the error-correction model, the same-growth r
 
 | File | What it holds |
 |---|---|
-| `formula.md` | The equation with its coefficients, e.g. `g(t) = 0.0045 + 0.20·g(t-1) + 0.14·x1(t) + …` and `L(t) = L(t-1) × exp(g(t))`, and what each symbol is as a formula in the raw series (`x1(t) = ln(FHPI.ION(t-1) / FHPI.ION(t-2))`) |
+| `formula.md` | The equation with its coefficients, e.g. `g(t) = 0.0045 + 0.20·g(t-1) + 0.14·x1(t) + …` and `L(t) = L(t-1) × exp(g(t))`, and what each symbol is as a formula in the raw series (`x1(t) = ln(HPI.ON(t-1) / HPI.ON(t-2))`) |
 | `1_terms.csv` | Every coefficient, its definition and meaning |
 | `2_next_quarters.csv` | The next 4 quarters (`save.formula_quarters`) under each scenario, term by term: each driver's value, its contribution, growth, the balance. It equals the model's own forecast exactly (checked on every run) |
 | `recommended_model_calculator.xlsx` | The same calculation with live Excel formulas: one sheet per scenario, the raw series (history and future values), each driver rebuilt from them, growth and the balance. Change a yellow cell (a future value of a driver) and the forecast updates |
@@ -861,7 +861,7 @@ One row per economic concept that the literature links to household and mortgage
 | `series_name` | **The name of the series in your macro file.** This is the only place names are matched. |
 
 How the pipeline uses it:
-- **Models refer to concepts, not series codes.** For example, `house_prices|dlog|L1` in the models sheet is resolved through `series_name`. If your vendor or vintage uses different names, edit that one column.
+- **Models refer to concepts, not series codes.** For example, `house_prices|dlog|L1` in the models sheet is resolved through `series_name`. If your data provider or vintage uses different names, edit that one column.
 - **`include: no` removes a concept everywhere:** from every literature and hybrid model, the error-correction long run, the theory channels and the Chronos-2 covariates.
 - **With `apply_signs_to_metadata = yes` in the settings sheet (the default),** the table's signs also apply to the data-driven screen. A concept set to `include: no` gets sign 0, so the data cannot select it either.
 - **A concept with no `series_name`** (affordability and credit conditions in the example) is skipped with a message.

@@ -4,8 +4,8 @@ scenario attribution and how far each effect can be trusted. run_pipeline.py run
 use this to try other shocks without re-running anything.
 
     python tools/impact.py --config config/my.yaml
-    python tools/impact.py --config config/my.yaml --shock unemployment:+2:4 --shock FRBOC.IC:+1:2
-    python tools/impact.py --config config/my.yaml --shock "Recession=unemployment:+2:4,FRMORT5Y.IC:-1:2"
+    python tools/impact.py --config config/my.yaml --shock unemployment:+2:4 --shock RATE_POLICY.CA:+1:2
+    python tools/impact.py --config config/my.yaml --shock "Recession=unemployment:+2:4,RATE_MORT5Y.CA:-1:2"
     python tools/impact.py --config config/my.yaml --episode 2008Q3:2009Q4 --episode 2022Q1:2023Q2
 
 --shock VARIABLE:SIZE[:QUARTERS[:START]]   VARIABLE = literature concept, series name or feature; SIZE in points

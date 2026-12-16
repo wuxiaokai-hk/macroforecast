@@ -28,7 +28,7 @@ def main(argv=None):
                    help="which model families compete (full = the example config as it is)")
     a.add_argument("--date-column", default=None)
     a.add_argument("--macro", action="append", default=[], metavar="NAME=FILE",
-                   help="a scenario file, repeatable: --macro Baseline=base.csv --macro 'S4 Severe'=s4.csv")
+                   help="a scenario file, repeatable: --macro Baseline=base.csv --macro 'Severe'=s4.csv")
     a.add_argument("--base-scenario", default=None)
     a.add_argument("--events", default=None, help="inorganic events file")
     a.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",

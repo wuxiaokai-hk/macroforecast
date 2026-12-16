@@ -47,7 +47,7 @@ system:
       label: deposit balance
       metadata: data/macro_metadata_deposits.csv
       uses:
-        - {target: deposit_rate, sign: 1, spread_over: FRBOC.IC}
+        - {target: deposit_rate, sign: 1, spread_over: RATE_POLICY.CA}
         - {target: mortgage, sign: 1}
   ratios:
     - {name: loan_to_deposit, numerator: [mortgage, commercial], denominator: [deposits]}

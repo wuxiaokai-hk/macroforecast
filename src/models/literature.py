@@ -4,7 +4,7 @@ One row per economic concept: what the literature says drives household/mortgage
 the effect, the evidence, and the name of the matching series in YOUR macro file (column `series_name`).
 
   - Rename only here: models in the config refer to concepts (house_prices|dlog|L1), not to series names,
-    so a different vendor name or vintage means editing one cell.
+    so a different provider's name or vintage means editing one cell.
   - Filter here: set include = no for a concept you do not believe; it is dropped from every literature and
     hybrid model, from the error-correction long run and from the Chronos-2 covariates.
   - With literature.apply_signs_to_metadata: true, the table also sets the expected sign of the mapped series
@@ -240,7 +240,7 @@ def write_workbook(path, models, concepts, settings=None, references=None):
 
 
 def legacy_columns(t):
-    """Accept workbooks made with older versions, where the series column was called 'moodys_name'."""
+    """Accept workbooks where the series column has its older name ('moodys_name')."""
     if "moodys_name" in t.columns and "series_name" not in t.columns:
         t = t.rename(columns={"moodys_name": "series_name"})
     return t
@@ -280,7 +280,7 @@ def resolve(token, table):
 
 
 def resolve_feature(name, table):
-    """'house_prices|dlog|L1' -> 'FHPI.ION|dlog|L1' (or None); plain feature names pass through.
+    """'house_prices|dlog|L1' -> 'HPI.ON|dlog|L1' (or None); plain feature names pass through.
 
     Args:
         table: the literature table.

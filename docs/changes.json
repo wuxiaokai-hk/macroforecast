@@ -1175,9 +1175,9 @@
   "changed": ""
  },
  "tools.simulate_data.scen_path": {
-  "hash": "e172ae9bcb0b",
+  "hash": "2acd7fd98b70",
   "added": "",
-  "changed": ""
+  "changed": "2026-12-15"
  },
  "tools.simulate_data.build_core": {
   "hash": "33b16a08cdc3",
@@ -1762,7 +1762,7 @@
  "src.utils.preflight.check": {
   "hash": "fa8216fb5325",
   "added": "2026-10-27",
-  "changed": "2026-11-25"
+  "changed": "2026-12-15"
  },
  "src.utils.preflight.preflight": {
   "hash": "b7ec2dcc9b15",
@@ -3187,7 +3187,7 @@
  "src.utils.master._norm": {
   "hash": "c8854a0f0454",
   "added": "2026-11-12",
-  "changed": "2026-11-19"
+  "changed": "2026-12-15"
  },
  "src.utils.master.is_master": {
   "hash": "f4bb0a349950",
@@ -3782,7 +3782,7 @@
  "src.models.literature.legacy_columns": {
   "hash": "faa7c7aa0a61",
   "added": "2026-11-18",
-  "changed": "2026-11-18"
+  "changed": "2026-12-15"
  },
  "src.utils.master.name_map": {
   "hash": "47d0fe8b23f0",
@@ -3802,7 +3802,7 @@
  "src.utils.master._rename_concepts": {
   "hash": "623f07704e06",
   "added": "2026-11-18",
-  "changed": "2026-11-18"
+  "changed": "2026-12-15"
  },
  "src.utils.master.rename_config": {
   "hash": "56967819c812",
@@ -3822,7 +3822,7 @@
  "tools.literature_master.names_sheet": {
   "hash": "91557efa8f2c",
   "added": "2026-11-18",
-  "changed": "2026-11-24"
+  "changed": "2026-12-15"
  },
  "src.system.run.apply_names": {
   "hash": "807915c205f0",
@@ -3842,7 +3842,7 @@
  "tools.literature_master.add_views": {
   "hash": "55676cfefabd",
   "added": "2026-11-19",
-  "changed": "2026-11-19"
+  "changed": "2026-12-15"
  },
  "src.utils.master._rename_settings": {
   "hash": "921d1c056f01",
@@ -4825,71 +4825,6 @@
   "changed": "2026-12-07"
  },
  "_log": [
-  {
-   "date": "2026-11-24",
-   "id": "src.models.zoo.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.pipelines.focus_first.run",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.selection.double_selection._window",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.selection.double_selection._partial",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.selection.double_selection.single_t",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.selection.double_selection.rlasso",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.selection.double_selection.resolve_focus",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.selection.double_selection.double_selection",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.utils.config.load_config",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "run_pipeline.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.selection.double_selection.double_selection",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "run_pipeline.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-24",
-   "id": "src.selection.double_selection.outcome_themes",
-   "what": "added"
-  },
   {
    "date": "2026-11-24",
    "id": "src.selection.double_selection.double_selection",
@@ -6323,6 +6258,71 @@
   {
    "date": "2026-12-08",
    "id": "src.system.structure.select_one",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "src.models.literature.legacy_columns",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "src.utils.master._norm",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "src.utils.master._rename_concepts",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "src.utils.preflight.check",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "tools.literature_master.names_sheet",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "tools.literature_master.add_views",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "tools.simulate_data.scen_path",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "src.models.literature.legacy_columns",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "src.utils.master._norm",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "src.utils.master._rename_concepts",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "src.utils.preflight.check",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "tools.literature_master.names_sheet",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-15",
+   "id": "tools.literature_master.add_views",
    "what": "changed"
   }
  ]

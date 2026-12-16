@@ -90,7 +90,7 @@ def transform(mdf, code, tr, deflator=None):
 
     Args:
         mdf: macro DataFrame (quarters x macro mnemonics).
-        code: mnemonic of the series, e.g. "FHPI.ION".
+        code: mnemonic of the series, e.g. "HPI.ON".
         tr: transform code: diff, diff2, diff4, lvl, rgap, dlog, yoy, dlog2, acc, gap, rdlog (real growth).
         deflator: mnemonic of the price index, used by the real transforms.
 
@@ -142,7 +142,7 @@ def feature_name(code, tr, lag):
         code: series mnemonic. tr: transform code. lag: lag in quarters.
 
     Returns:
-        str, e.g. "FHPI.ION|dlog|L1".
+        str, e.g. "HPI.ON|dlog|L1".
     """
     return f"{code}|{tr}|L{lag}"
 

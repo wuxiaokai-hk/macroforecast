@@ -36,9 +36,9 @@ data:
     sheet: null
     scenarios:
       Baseline: data/scenario_baseline.csv
-      S1 Upside: data/scenario_s1_upside.csv
-      S3 Downside: data/scenario_s3_downside.csv
-      S4 Severe: data/scenario_s4_severe.csv
+      Upside: data/scenario_upside.csv
+      Downside: data/scenario_downside.csv
+      Severe: data/scenario_severe.csv
     base_scenario: Baseline
   metadata:
     file: data/macro_metadata.csv
@@ -51,22 +51,22 @@ data:
       transform: transform
       expected_sign: expected_sign
   constructed:
-  - name: XMORTSPRD.IC
-    expression: '`FRMORT5Y.IC` - `FRGOV5Y.IC`'
+  - name: SPREAD_MORT_GOV5Y.CA
+    expression: '`RATE_MORT5Y.CA` - `RATE_GOV5Y.CA`'
     description: Mortgage spread, 5Y mortgage rate minus 5Y GoC yield (pp)
     geography: Canada
     theme: Credit spreads
     transform: diff
     expected_sign: -1
-  - name: XRMORTREAL.IC
-    expression: '`FRMORT5Y.IC` - 100 * (log(`FCPI.ION`) - log(`FCPI.ION`.shift(4)))'
+  - name: RATE_MORT5Y_REAL.CA
+    expression: '`RATE_MORT5Y.CA` - 100 * (log(`CPI.ON`) - log(`CPI.ON`.shift(4)))'
     description: Real 5-year mortgage rate (mortgage rate minus Ontario CPI inflation)
     geography: Canada
     theme: Interest rates
     transform: diff
     expected_sign: -1
-  - name: XTERM.IC
-    expression: '`FRGOV10Y.IC` - `FRBOC.IC`'
+  - name: SPREAD_TERM.CA
+    expression: '`RATE_GOV10Y.CA` - `RATE_POLICY.CA`'
     description: Term spread, 10Y GoC yield minus overnight rate (pp)
     geography: Canada
     theme: Yield curve
@@ -111,7 +111,7 @@ features:
   - Income
   - Consumption
   - Money & credit
-  deflator: FCPI.ION
+  deflator: CPI.ON
   allowed_geographies:
   - Ontario
   - Canada

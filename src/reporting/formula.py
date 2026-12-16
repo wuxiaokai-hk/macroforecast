@@ -65,7 +65,7 @@ def choose(ranking, models, col, order=None):
 
 # ------------------------------------------------------------------------------------------- the equation
 def _x(code, k):
-    """Symbol of a series k quarters back, e.g. FHPI.ION(t-2)."""
+    """Symbol of a series k quarters back, e.g. HPI.ON(t-2)."""
     return f"{code}(t)" if k == 0 else f"{code}(t-{k})"
 
 
@@ -76,7 +76,7 @@ def definition(feature, deflator=None):
         feature: "code|transform|Llag". deflator: price index used by real transforms.
 
     Returns:
-        str, e.g. "ln(FHPI.ION(t-1) / FHPI.ION(t-2))".
+        str, e.g. "ln(HPI.ON(t-1) / HPI.ON(t-2))".
     """
     code, tr, l = parse_feature(feature)
     X = lambda k: _x(code, l + k)                                   # noqa: E731

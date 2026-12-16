@@ -8,12 +8,13 @@ Files written to ./data :
   bank_data.csv            date, loan_balance, deposit_balance            ($ millions, quarter-end)
   bank_events.csv          date, amount, description                      (inorganic events, e.g. acquisitions)
   scenario_baseline.csv      date + ~400 macro variables (history 2000Q1-2025Q4 + forecast to 2030Q4)
-  scenario_s1_upside.csv     same columns, upside scenario
-  scenario_s3_downside.csv   same columns, moderate recession
-  scenario_s4_severe.csv     same columns, severe recession
+  scenario_upside.csv     same columns, upside scenario
+  scenario_downside.csv   same columns, moderate recession
+  scenario_severe.csv     same columns, severe recession
   macro_metadata.csv       mnemonic, description, geography, theme, transform, expected_sign
 
-The mnemonics imitate a commercial vendor naming style (e.g. FGDPR.ION = Ontario real GDP) but are illustrative only.
+Series codes are CONCEPT.GEOGRAPHY (e.g. GDP_REAL.ON = Ontario real GDP, RATE_MORT5Y.CA = Canada 5-year mortgage
+rate); all values are simulated and illustrative only.
 The "true" loan equation used to generate the data is printed at the end, so you can check
 whether the variable-selection pipeline recovers the real drivers.
 """
@@ -112,7 +113,7 @@ h["fx"] = rng.normal(0, 0.03, NH)
 h["us_shock"] = rng.normal(0, 0.003, NH)
 
 # ---------------------------------------------------------------------------
-# 2. SCENARIO PATHS for 2026Q1-2030Q4 (deterministic, smooth like vendor forecasts)
+# 2. SCENARIO PATHS for 2026Q1-2030Q4 (deterministic, smooth like published scenario forecasts)
 # ---------------------------------------------------------------------------
 
 
@@ -127,21 +128,21 @@ def scen_path(name):
         f["hpi_shock"] = np.interp(k, [0, 4, NF - 1], [-0.006, 0.0, 0.0])
         f["tsx_shock"] = np.zeros(NF)
         f["cpi_add"] = 0.0
-    elif name == "s1_upside":
+    elif name == "upside":
         f["gdp"] = np.interp(k, [0, 8, NF - 1], [0.0070, 0.0060, 0.0050])
         f["policy"] = np.interp(k, [0, 6, NF - 1], [2.5, 3.25, 3.25])
         f["bond10"] = np.interp(k, [0, NF - 1], [3.4, 3.8])
         f["hpi_shock"] = np.interp(k, [0, 6, NF - 1], [0.004, 0.003, 0.0])
         f["tsx_shock"] = np.interp(k, [0, 4, NF - 1], [0.03, 0.01, 0.0])
         f["cpi_add"] = 0.0005
-    elif name == "s3_downside":
+    elif name == "downside":
         f["gdp"] = np.array([0.0005, -0.006, -0.008, -0.003, 0.000] + [0.0065] * 6 + [0.0050] * (NF - 11))
         f["policy"] = np.interp(k, [0, 4, 10, NF - 1], [2.0, 1.0, 1.0, 2.25])
         f["bond10"] = np.interp(k, [0, 4, NF - 1], [3.0, 2.6, 3.2])
         f["hpi_shock"] = np.array([-0.010, -0.020, -0.025, -0.020, -0.010] + [0.002] * 6 + [0.0] * (NF - 11))
         f["tsx_shock"] = np.array([-0.06, -0.10, -0.04, 0.02] + [0.02] * 6 + [0.0] * (NF - 10))
         f["cpi_add"] = -0.001
-    elif name == "s4_severe":
+    elif name == "severe":
         f["gdp"] = np.array([-0.004, -0.012, -0.018, -0.010, -0.004, 0.002] + [0.0080] * 6 + [0.0055] * (NF - 12))
         f["policy"] = np.interp(k, [0, 3, 12, NF - 1], [1.75, 0.25, 0.25, 1.75])
         f["bond10"] = np.interp(k, [0, 4, NF - 1], [2.7, 2.0, 2.8])
@@ -187,7 +188,7 @@ def build_core(name):
 
 
 # ---------------------------------------------------------------------------
-# 3. ~400 DERIVED VENDOR-STYLE VARIABLES
+# 3. ~400 DERIVED REGIONAL AND SECTORAL VARIABLES
 #    growth-type ("level") series: g = mean_parent*(1-beta) + beta*parent + mu + noise -> level
 #    rate-type series:            x = base + beta*(parent - mean_parent) + AR(1) noise
 # ---------------------------------------------------------------------------
@@ -195,107 +196,107 @@ specs = []   # (code, desc, geo, theme, kind, parent, beta, noise, base, mu, tra
 
 
 def add(code, desc, geo, theme, kind, parent, beta, noise, base, mu=0.0, sign=0):
-    """Register one simulated vendor-style series (mnemonic, description, theme, link to a core factor)."""
+    """Register one simulated series (mnemonic, description, theme, link to a core factor)."""
     transform = "dlog" if kind == "level" else "diff"
     specs.append(dict(code=code, desc=desc, geo=geo, theme=theme, kind=kind, parent=parent, beta=beta,
                       noise=noise, base=base, mu=mu, transform=transform, expected_sign=sign))
 
 
-PROV = {"ION": ("Ontario", 1.0), "IQC": ("Quebec", 0.75), "IBC": ("British Columbia", 0.6),
-        "IAB": ("Alberta", 0.35), "IMB": ("Manitoba", 0.55), "ISK": ("Saskatchewan", 0.3),
-        "INS": ("Nova Scotia", 0.5), "INB": ("New Brunswick", 0.5), "INL": ("Newfoundland", 0.25),
-        "IPE": ("Prince Edward Island", 0.45)}
+PROV = {"ON": ("Ontario", 1.0), "QC": ("Quebec", 0.75), "BC": ("British Columbia", 0.6),
+        "AB": ("Alberta", 0.35), "MB": ("Manitoba", 0.55), "SK": ("Saskatchewan", 0.3),
+        "NS": ("Nova Scotia", 0.5), "NB": ("New Brunswick", 0.5), "NL": ("Newfoundland", 0.25),
+        "PE": ("Prince Edward Island", 0.45)}
 for gc, (gname, b) in PROV.items():
-    on = gc == "ION"
+    on = gc == "ON"
     nz = 0.25 if on else 1.0              # Ontario series are close to the core drivers
-    add(f"FGDPR.{gc}", f"Real GDP, {gname} (C$ 2017, SAAR)", gname, "Output", "level", "gdp", b, 0.002 * nz, 600 if on else 100, sign=1)
-    add(f"FGDP$.{gc}", f"Nominal GDP, {gname} (C$, SAAR)", gname, "Output", "level", "inc", b, 0.003 * nz, 650 if on else 110, sign=1)
-    add(f"FET.{gc}", f"Total employment, {gname} (Ths.)", gname, "Labour", "level", "emp", b, 0.002 * nz, 6500 if on else 900, sign=1)
-    add(f"FLBR.{gc}", f"Unemployment rate, {gname} (%)", gname, "Labour", "rate", "unemp", b, 0.10 * nz, 6.5 if on else 7.5, sign=-1)
-    add(f"FLF.{gc}", f"Labour force, {gname} (Ths.)", gname, "Labour", "level", "pop", b, 0.002 * nz, 7000 if on else 1000, sign=1)
-    add(f"FPOPT.{gc}", f"Total population, {gname} (Ths.)", gname, "Demographics", "level", "pop", b, 0.0006 * nz, 12000 if on else 1500, sign=1)
-    add(f"FYPD.{gc}", f"Personal disposable income, {gname} (C$)", gname, "Income", "level", "inc", b, 0.0035 * nz, 400 if on else 60, sign=1)
-    add(f"FRS.{gc}", f"Retail sales, {gname} (C$)", gname, "Consumption", "level", "inc", b * 0.9, 0.008, 150 if on else 25, sign=1)
-    add(f"FHST.{gc}", f"Housing starts, {gname} (Ths., SAAR)", gname, "Housing", "level", "gdp", b * 1.5, 0.08, 75 if on else 10, sign=1)
-    add(f"FHPI.{gc}", f"House price index, {gname} (2005=100)", gname, "Housing", "level", "hpi", b, 0.003 * nz, 100, sign=1)
-    add(f"FCPI.{gc}", f"Consumer price index, {gname} (2002=100)", gname, "Prices", "level", "cpi", b * 0.9 + 0.1, 0.0015, 100, sign=0)
-    add(f"FAWE.{gc}", f"Average weekly earnings, {gname} (C$)", gname, "Income", "level", "inc", b * 0.6, 0.004, 800, sign=1)
-    add(f"FBKCPT.{gc}", f"Consumer insolvencies, {gname} (#)", gname, "Credit quality", "level", "gdp", -2.0 * b, 0.04, 20 if on else 3, sign=-1)
+    add(f"GDP_REAL.{gc}", f"Real GDP, {gname} (C$ 2017, SAAR)", gname, "Output", "level", "gdp", b, 0.002 * nz, 600 if on else 100, sign=1)
+    add(f"GDP_NOM.{gc}", f"Nominal GDP, {gname} (C$, SAAR)", gname, "Output", "level", "inc", b, 0.003 * nz, 650 if on else 110, sign=1)
+    add(f"EMPLOY.{gc}", f"Total employment, {gname} (Ths.)", gname, "Labour", "level", "emp", b, 0.002 * nz, 6500 if on else 900, sign=1)
+    add(f"UNEMP_RATE.{gc}", f"Unemployment rate, {gname} (%)", gname, "Labour", "rate", "unemp", b, 0.10 * nz, 6.5 if on else 7.5, sign=-1)
+    add(f"LAB_FORCE.{gc}", f"Labour force, {gname} (Ths.)", gname, "Labour", "level", "pop", b, 0.002 * nz, 7000 if on else 1000, sign=1)
+    add(f"POP.{gc}", f"Total population, {gname} (Ths.)", gname, "Demographics", "level", "pop", b, 0.0006 * nz, 12000 if on else 1500, sign=1)
+    add(f"HH_DISP_INC.{gc}", f"Personal disposable income, {gname} (C$)", gname, "Income", "level", "inc", b, 0.0035 * nz, 400 if on else 60, sign=1)
+    add(f"RETAIL.{gc}", f"Retail sales, {gname} (C$)", gname, "Consumption", "level", "inc", b * 0.9, 0.008, 150 if on else 25, sign=1)
+    add(f"HOUSING_STARTS.{gc}", f"Housing starts, {gname} (Ths., SAAR)", gname, "Housing", "level", "gdp", b * 1.5, 0.08, 75 if on else 10, sign=1)
+    add(f"HPI.{gc}", f"House price index, {gname} (2005=100)", gname, "Housing", "level", "hpi", b, 0.003 * nz, 100, sign=1)
+    add(f"CPI.{gc}", f"Consumer price index, {gname} (2002=100)", gname, "Prices", "level", "cpi", b * 0.9 + 0.1, 0.0015, 100, sign=0)
+    add(f"WKLY_EARN.{gc}", f"Average weekly earnings, {gname} (C$)", gname, "Income", "level", "inc", b * 0.6, 0.004, 800, sign=1)
+    add(f"BANKRUPT.{gc}", f"Consumer insolvencies, {gname} (#)", gname, "Credit quality", "level", "gdp", -2.0 * b, 0.04, 20 if on else 3, sign=-1)
 
-CMA = {"ITOR": "Toronto", "IOTT": "Ottawa-Gatineau", "IHAM": "Hamilton", "IKIT": "Kitchener-Cambridge-Waterloo",
-       "ILON": "London", "IWIN": "Windsor", "IOSH": "Oshawa", "ISTC": "St. Catharines-Niagara", "IKIN": "Kingston",
-       "IGUE": "Guelph", "IBAR": "Barrie", "ISUD": "Greater Sudbury"}
+CMA = {"TOR": "Toronto", "OTT": "Ottawa-Gatineau", "HAM": "Hamilton", "KIT": "Kitchener-Cambridge-Waterloo",
+       "LON": "London", "WIN": "Windsor", "OSH": "Oshawa", "STC": "St. Catharines-Niagara", "KIN": "Kingston",
+       "GUE": "Guelph", "BAR": "Barrie", "SUD": "Greater Sudbury"}
 for gc, gname in CMA.items():
     b = float(rng.uniform(0.75, 1.1))
-    add(f"FET.{gc}", f"Total employment, {gname} CMA (Ths.)", "Ontario - " + gname, "Labour", "level", "emp", b, 0.004, 500, sign=1)
-    add(f"FLBR.{gc}", f"Unemployment rate, {gname} CMA (%)", "Ontario - " + gname, "Labour", "rate", "unemp", b, 0.35, 6.5, sign=-1)
-    add(f"FHPI.{gc}", f"House price index, {gname} CMA (2005=100)", "Ontario - " + gname, "Housing", "level", "hpi", b, 0.007, 100, sign=1)
-    add(f"FHST.{gc}", f"Housing starts, {gname} CMA (#, SAAR)", "Ontario - " + gname, "Housing", "level", "gdp", b * 1.6, 0.10, 5000, sign=1)
-    add(f"FPOPT.{gc}", f"Population, {gname} CMA (Ths.)", "Ontario - " + gname, "Demographics", "level", "pop", b, 0.0012, 500, sign=1)
-    add(f"FGDPR.{gc}", f"Real GDP, {gname} CMA (C$ 2017)", "Ontario - " + gname, "Output", "level", "gdp", b, 0.004, 50, sign=1)
+    add(f"EMPLOY.{gc}", f"Total employment, {gname} CMA (Ths.)", "Ontario - " + gname, "Labour", "level", "emp", b, 0.004, 500, sign=1)
+    add(f"UNEMP_RATE.{gc}", f"Unemployment rate, {gname} CMA (%)", "Ontario - " + gname, "Labour", "rate", "unemp", b, 0.35, 6.5, sign=-1)
+    add(f"HPI.{gc}", f"House price index, {gname} CMA (2005=100)", "Ontario - " + gname, "Housing", "level", "hpi", b, 0.007, 100, sign=1)
+    add(f"HOUSING_STARTS.{gc}", f"Housing starts, {gname} CMA (#, SAAR)", "Ontario - " + gname, "Housing", "level", "gdp", b * 1.6, 0.10, 5000, sign=1)
+    add(f"POP.{gc}", f"Population, {gname} CMA (Ths.)", "Ontario - " + gname, "Demographics", "level", "pop", b, 0.0012, 500, sign=1)
+    add(f"GDP_REAL.{gc}", f"Real GDP, {gname} CMA (C$ 2017)", "Ontario - " + gname, "Output", "level", "gdp", b, 0.004, 50, sign=1)
 
 # National block
 C = "Canada"
 nat = [
-    ("FGDPR.IC", "Real GDP, Canada", "Output", "level", "gdp", 0.9, 0.0015, 2000, 1),
-    ("FGDP$.IC", "Nominal GDP, Canada", "Output", "level", "inc", 0.9, 0.003, 2300, 1),
-    ("FCR.IC", "Real personal consumption, Canada", "Consumption", "level", "gdp", 0.7, 0.003, 1100, 1),
-    ("FIR.IC", "Real residential investment, Canada", "Housing", "level", "hpi", 0.8, 0.012, 150, 1),
-    ("FINR.IC", "Real business non-res. investment, Canada", "Investment", "level", "gdp", 1.8, 0.012, 200, 1),
-    ("FGR.IC", "Real government spending, Canada", "Government", "level", "gdp", -0.2, 0.004, 450, 0),
-    ("FXR.IC", "Real exports, Canada", "Trade", "level", "us", 1.5, 0.012, 600, 1),
-    ("FMR.IC", "Real imports, Canada", "Trade", "level", "gdp", 1.4, 0.012, 620, 0),
-    ("FPGDP.IC", "GDP deflator, Canada", "Prices", "level", "cpi", 1.1, 0.003, 100, 0),
-    ("FCPI.IC", "CPI all items, Canada", "Prices", "level", "cpi", 1.0, 0.0008, 100, 0),
-    ("FCPIXFE.IC", "CPI ex food & energy, Canada", "Prices", "level", "cpi", 0.6, 0.0012, 100, 0),
-    ("FCPISHL.IC", "CPI shelter, Canada", "Prices", "level", "cpi", 0.9, 0.002, 100, 0),
-    ("FCPIRENT.IC", "CPI rent, Canada", "Prices", "level", "pop", 0.8, 0.003, 100, 0),
-    ("FPPI.IC", "Industrial product price index, Canada", "Prices", "level", "oil", 0.15, 0.006, 100, 0),
-    ("FRBOC.IC", "Bank of Canada overnight target rate (%)", "Interest rates", "rate", "policy", 1.0, 0.0, 2.5, -1),
-    ("FRPRIME.IC", "Chartered bank prime rate (%)", "Interest rates", "rate", "prime", 1.0, 0.0, 4.5, -1),
-    ("FRTB3M.IC", "3-month T-bill yield (%)", "Interest rates", "rate", "policy", 0.97, 0.06, 2.4, -1),
-    ("FRGOV2Y.IC", "2-year GoC bond yield (%)", "Interest rates", "rate", "bond5", 1.05, 0.10, 2.6, -1),
-    ("FRGOV5Y.IC", "5-year GoC bond yield (%)", "Interest rates", "rate", "bond5", 1.0, 0.03, 2.9, -1),
-    ("FRGOV10Y.IC", "10-year GoC bond yield (%)", "Interest rates", "rate", "bond10", 1.0, 0.0, 3.2, -1),
-    ("FRGOV30Y.IC", "30-year GoC bond yield (%)", "Interest rates", "rate", "bond10", 0.85, 0.08, 3.4, -1),
-    ("FRMORT1Y.IC", "1-year conventional mortgage rate (%)", "Interest rates", "rate", "prime", 0.9, 0.12, 5.0, -1),
-    ("FRMORT3Y.IC", "3-year conventional mortgage rate (%)", "Interest rates", "rate", "mort5", 0.95, 0.10, 5.3, -1),
-    ("FRMORT5Y.IC", "5-year conventional mortgage rate (%)", "Interest rates", "rate", "mort5", 1.0, 0.02, 5.5, -1),
-    ("FRCORPBBB.IC", "BBB corporate bond yield (%)", "Interest rates", "rate", "bond10", 0.9, 0.25, 4.8, -1),
-    ("FRSPREAD.IC", "Corporate spread over GoC (pp)", "Financial markets", "rate", "unemp", 0.25, 0.15, 1.5, -1),
-    ("FSTSX.IC", "S&P/TSX composite index", "Financial markets", "level", "tsx", 1.0, 0.01, 10000, 1),
-    ("FVIXC.IC", "Implied volatility index (VIXC)", "Financial markets", "level", "tsx", -1.5, 0.06, 18, -1),
-    ("FOILWTI.IC", "WTI crude oil price (US$/bbl)", "Commodities", "level", "oil", 1.0, 0.02, 60, 0),
-    ("FOILWCS.IC", "Western Canada Select (US$/bbl)", "Commodities", "level", "oil", 1.1, 0.05, 45, 0),
-    ("FNATGAS.IC", "Natural gas price, AECO (C$/GJ)", "Commodities", "level", "oil", 0.6, 0.10, 3, 0),
-    ("FBCPI.IC", "BoC commodity price index", "Commodities", "level", "oil", 0.5, 0.03, 500, 0),
-    ("FXUSCAD.IC", "Exchange rate, C$ per US$", "Trade", "level", "fx", 1.0, 0.0, 1.3, 0),
-    ("FXEURCAD.IC", "Exchange rate, C$ per Euro", "Trade", "level", "fx", 0.7, 0.025, 1.45, 0),
-    ("FM1.IC", "Money supply M1+, Canada", "Money & credit", "level", "inc", 1.2, 0.008, 900, 1),
-    ("FM2.IC", "Money supply M2, Canada", "Money & credit", "level", "inc", 1.0, 0.005, 1500, 1),
-    ("FM2P.IC", "Money supply M2++, Canada", "Money & credit", "level", "inc", 0.9, 0.005, 2200, 1),
-    ("FCRHH.IC", "Household credit outstanding, Canada", "Money & credit", "level", "hpi", 0.35, 0.004, 2500, 1),
-    ("FCRMORT.IC", "Residential mortgage credit, Canada", "Money & credit", "level", "hpi", 0.4, 0.004, 1900, 1),
-    ("FCRCONS.IC", "Consumer credit, Canada", "Money & credit", "level", "inc", 0.6, 0.005, 650, 1),
-    ("FCRBUS.IC", "Business credit, Canada", "Money & credit", "level", "gdp", 1.2, 0.007, 2000, 1),
-    ("FDTI.IC", "Household debt-to-disposable income (%)", "Money & credit", "rate", "mort5", -2.0, 1.2, 170, 0),
-    ("FSAVR.IC", "Household saving rate (%)", "Income", "rate", "unemp", 0.6, 0.6, 5.0, 0),
-    ("FCAPU.IC", "Capacity utilisation, non-farm (%)", "Output", "rate", "unemp", -1.4, 0.6, 81, 1),
-    ("FBKBUS.IC", "Business insolvencies, Canada (#)", "Credit quality", "level", "gdp", -1.6, 0.05, 900, -1),
-    ("FDELMORT.IC", "Mortgage arrears rate, 90+ days (%)", "Credit quality", "rate", "unemp", 0.04, 0.02, 0.3, -1),
-    ("FDELCC.IC", "Credit card delinquency rate (%)", "Credit quality", "rate", "unemp", 0.12, 0.08, 1.0, -1),
-    ("FHSEXIST.IC", "Existing home sales, Canada (Ths., SAAR)", "Housing", "level", "hpi", 1.8, 0.05, 480, 1),
-    ("FHSLR.IC", "Sales-to-new-listings ratio (%)", "Housing", "rate", "unemp", -3.0, 3.0, 55, 1),
-    ("FBPRES.IC", "Residential building permits (C$)", "Housing", "level", "hpi", 1.4, 0.06, 3000, 1),
-    ("FBPNRES.IC", "Non-residential building permits (C$)", "Investment", "level", "gdp", 2.0, 0.08, 2000, 1),
-    ("FAUTO.IC", "New motor vehicle sales (units)", "Consumption", "level", "gdp", 2.2, 0.04, 450, 1),
-    ("FCONF.IC", "Consumer confidence index", "Sentiment", "level", "tsx", 0.3, 0.03, 100, 1),
-    ("FBOS.IC", "BoC business outlook indicator", "Sentiment", "rate", "unemp", -0.6, 0.5, 0.0, 1),
-    ("FPOPIMM.IC", "Net international migration, Canada (Ths.)", "Demographics", "level", "pop", 5.0, 0.02, 300, 1),
-    ("FWAGE.IC", "Average hourly wages, Canada", "Income", "level", "inc", 0.5, 0.003, 30, 1),
-    ("FPRODL.IC", "Labour productivity, business sector", "Output", "level", "gdp", 0.4, 0.004, 100, 0),
-    ("FULC.IC", "Unit labour costs, business sector", "Prices", "level", "cpi", 0.8, 0.004, 100, 0),
-    ("FRENTVAC.IC", "Rental vacancy rate (%)", "Housing", "rate", "pop", -1.5, 0.3, 2.5, 0),
+    ("GDP_REAL.CA", "Real GDP, Canada", "Output", "level", "gdp", 0.9, 0.0015, 2000, 1),
+    ("GDP_NOM.CA", "Nominal GDP, Canada", "Output", "level", "inc", 0.9, 0.003, 2300, 1),
+    ("CONS.CA", "Real personal consumption, Canada", "Consumption", "level", "gdp", 0.7, 0.003, 1100, 1),
+    ("INV_RES.CA", "Real residential investment, Canada", "Housing", "level", "hpi", 0.8, 0.012, 150, 1),
+    ("INV_NONRES.CA", "Real business non-res. investment, Canada", "Investment", "level", "gdp", 1.8, 0.012, 200, 1),
+    ("GOV_SPEND.CA", "Real government spending, Canada", "Government", "level", "gdp", -0.2, 0.004, 450, 0),
+    ("EXPORTS.CA", "Real exports, Canada", "Trade", "level", "us", 1.5, 0.012, 600, 1),
+    ("IMPORTS.CA", "Real imports, Canada", "Trade", "level", "gdp", 1.4, 0.012, 620, 0),
+    ("GDP_DEFL.CA", "GDP deflator, Canada", "Prices", "level", "cpi", 1.1, 0.003, 100, 0),
+    ("CPI.CA", "CPI all items, Canada", "Prices", "level", "cpi", 1.0, 0.0008, 100, 0),
+    ("CPI_CORE.CA", "CPI ex food & energy, Canada", "Prices", "level", "cpi", 0.6, 0.0012, 100, 0),
+    ("CPI_SHELTER.CA", "CPI shelter, Canada", "Prices", "level", "cpi", 0.9, 0.002, 100, 0),
+    ("CPI_RENT.CA", "CPI rent, Canada", "Prices", "level", "pop", 0.8, 0.003, 100, 0),
+    ("PPI.CA", "Industrial product price index, Canada", "Prices", "level", "oil", 0.15, 0.006, 100, 0),
+    ("RATE_POLICY.CA", "Bank of Canada overnight target rate (%)", "Interest rates", "rate", "policy", 1.0, 0.0, 2.5, -1),
+    ("RATE_PRIME.CA", "Chartered bank prime rate (%)", "Interest rates", "rate", "prime", 1.0, 0.0, 4.5, -1),
+    ("RATE_TBILL3M.CA", "3-month T-bill yield (%)", "Interest rates", "rate", "policy", 0.97, 0.06, 2.4, -1),
+    ("RATE_GOV2Y.CA", "2-year GoC bond yield (%)", "Interest rates", "rate", "bond5", 1.05, 0.10, 2.6, -1),
+    ("RATE_GOV5Y.CA", "5-year GoC bond yield (%)", "Interest rates", "rate", "bond5", 1.0, 0.03, 2.9, -1),
+    ("RATE_GOV10Y.CA", "10-year GoC bond yield (%)", "Interest rates", "rate", "bond10", 1.0, 0.0, 3.2, -1),
+    ("RATE_GOV30Y.CA", "30-year GoC bond yield (%)", "Interest rates", "rate", "bond10", 0.85, 0.08, 3.4, -1),
+    ("RATE_MORT1Y.CA", "1-year conventional mortgage rate (%)", "Interest rates", "rate", "prime", 0.9, 0.12, 5.0, -1),
+    ("RATE_MORT3Y.CA", "3-year conventional mortgage rate (%)", "Interest rates", "rate", "mort5", 0.95, 0.10, 5.3, -1),
+    ("RATE_MORT5Y.CA", "5-year conventional mortgage rate (%)", "Interest rates", "rate", "mort5", 1.0, 0.02, 5.5, -1),
+    ("RATE_CORP_BBB.CA", "BBB corporate bond yield (%)", "Interest rates", "rate", "bond10", 0.9, 0.25, 4.8, -1),
+    ("MORT_SPREAD.CA", "Corporate spread over GoC (pp)", "Financial markets", "rate", "unemp", 0.25, 0.15, 1.5, -1),
+    ("EQUITY_INDEX.CA", "S&P/TSX composite index", "Financial markets", "level", "tsx", 1.0, 0.01, 10000, 1),
+    ("VOLATILITY.CA", "Implied volatility index (VIXC)", "Financial markets", "level", "tsx", -1.5, 0.06, 18, -1),
+    ("OIL_WTI.CA", "WTI crude oil price (US$/bbl)", "Commodities", "level", "oil", 1.0, 0.02, 60, 0),
+    ("OIL_WCS.CA", "Western Canada Select (US$/bbl)", "Commodities", "level", "oil", 1.1, 0.05, 45, 0),
+    ("NAT_GAS.CA", "Natural gas price, AECO (C$/GJ)", "Commodities", "level", "oil", 0.6, 0.10, 3, 0),
+    ("COMMOD_PRICE.CA", "BoC commodity price index", "Commodities", "level", "oil", 0.5, 0.03, 500, 0),
+    ("FX_USD.CA", "Exchange rate, C$ per US$", "Trade", "level", "fx", 1.0, 0.0, 1.3, 0),
+    ("FX_EUR.CA", "Exchange rate, C$ per Euro", "Trade", "level", "fx", 0.7, 0.025, 1.45, 0),
+    ("MONEY_M1.CA", "Money supply M1+, Canada", "Money & credit", "level", "inc", 1.2, 0.008, 900, 1),
+    ("MONEY_M2.CA", "Money supply M2, Canada", "Money & credit", "level", "inc", 1.0, 0.005, 1500, 1),
+    ("MONEY_M2P.CA", "Money supply M2++, Canada", "Money & credit", "level", "inc", 0.9, 0.005, 2200, 1),
+    ("CREDIT_HH.CA", "Household credit outstanding, Canada", "Money & credit", "level", "hpi", 0.35, 0.004, 2500, 1),
+    ("CREDIT_MORT.CA", "Residential mortgage credit, Canada", "Money & credit", "level", "hpi", 0.4, 0.004, 1900, 1),
+    ("CREDIT_CONS.CA", "Consumer credit, Canada", "Money & credit", "level", "inc", 0.6, 0.005, 650, 1),
+    ("CREDIT_BUS.CA", "Business credit, Canada", "Money & credit", "level", "gdp", 1.2, 0.007, 2000, 1),
+    ("DEBT_TO_INC.CA", "Household debt-to-disposable income (%)", "Money & credit", "rate", "mort5", -2.0, 1.2, 170, 0),
+    ("SAVING_RATE.CA", "Household saving rate (%)", "Income", "rate", "unemp", 0.6, 0.6, 5.0, 0),
+    ("CAP_UTIL.CA", "Capacity utilisation, non-farm (%)", "Output", "rate", "unemp", -1.4, 0.6, 81, 1),
+    ("BANKRUPT_BUS.CA", "Business insolvencies, Canada (#)", "Credit quality", "level", "gdp", -1.6, 0.05, 900, -1),
+    ("ARREARS_MORT.CA", "Mortgage arrears rate, 90+ days (%)", "Credit quality", "rate", "unemp", 0.04, 0.02, 0.3, -1),
+    ("ARREARS_CARD.CA", "Credit card delinquency rate (%)", "Credit quality", "rate", "unemp", 0.12, 0.08, 1.0, -1),
+    ("HOME_SALES.CA", "Existing home sales, Canada (Ths., SAAR)", "Housing", "level", "hpi", 1.8, 0.05, 480, 1),
+    ("SALES_TO_LIST.CA", "Sales-to-new-listings ratio (%)", "Housing", "rate", "unemp", -3.0, 3.0, 55, 1),
+    ("PERMITS_RES.CA", "Residential building permits (C$)", "Housing", "level", "hpi", 1.4, 0.06, 3000, 1),
+    ("PERMITS_NONRES.CA", "Non-residential building permits (C$)", "Investment", "level", "gdp", 2.0, 0.08, 2000, 1),
+    ("AUTO_SALES.CA", "New motor vehicle sales (units)", "Consumption", "level", "gdp", 2.2, 0.04, 450, 1),
+    ("CONF_INDEX.CA", "Consumer confidence index", "Sentiment", "level", "tsx", 0.3, 0.03, 100, 1),
+    ("BUS_OUTLOOK.CA", "BoC business outlook indicator", "Sentiment", "rate", "unemp", -0.6, 0.5, 0.0, 1),
+    ("IMMIGRATION.CA", "Net international migration, Canada (Ths.)", "Demographics", "level", "pop", 5.0, 0.02, 300, 1),
+    ("WAGE_GROWTH.CA", "Average hourly wages, Canada", "Income", "level", "inc", 0.5, 0.003, 30, 1),
+    ("PRODUCTIVITY.CA", "Labour productivity, business sector", "Output", "level", "gdp", 0.4, 0.004, 100, 0),
+    ("UNIT_LAB_COST.CA", "Unit labour costs, business sector", "Prices", "level", "cpi", 0.8, 0.004, 100, 0),
+    ("RENT_VACANCY.CA", "Rental vacancy rate (%)", "Housing", "rate", "pop", -1.5, 0.3, 2.5, 0),
 ]
 for code, desc, theme, kind, parent, beta, noise, base, sign in nat:
     add(code, desc, C, theme, kind, parent, beta, noise, base, sign=sign)
@@ -306,57 +307,57 @@ SECT = ["Agriculture", "Mining & oil/gas", "Utilities", "Construction", "Manufac
         "Health care", "Arts & recreation", "Accommodation & food", "Other services", "Public administration"]
 SB = [0.3, 0.6, 0.2, 1.6, 1.8, 1.3, 1.1, 1.4, 0.8, 0.7, 0.9, 0.9, 0.8, 1.2, 0.2, 0.2, 2.5, 3.0, 1.0, 0.1]
 for i, (s, b) in enumerate(zip(SECT, SB)):
-    tag = f"N{i + 1:02d}"
-    for geo, gname in [("ION", "Ontario"), ("IC", "Canada")]:
-        par = "oil" if (s.startswith("Mining") and geo == "IC") else "gdp"
+    tag = f"{i + 1:02d}"
+    for geo, gname in [("ON", "Ontario"), ("CA", "Canada")]:
+        par = "oil" if (s.startswith("Mining") and geo == "CA") else "gdp"
         bb = 0.25 if par == "oil" else b
-        add(f"FGDPR{tag}.{geo}", f"Real GDP: {s}, {gname}", gname, "Output (by industry)", "level", par, bb, 0.006, 30, sign=1)
-        add(f"FE{tag}.{geo}", f"Employment: {s}, {gname} (Ths.)", gname, "Labour (by industry)", "level", "emp", b * 0.8, 0.006, 300, sign=1)
+        add(f"GDP_REAL_IND{tag}.{geo}", f"Real GDP: {s}, {gname}", gname, "Output (by industry)", "level", par, bb, 0.006, 30, sign=1)
+        add(f"EMPLOY_IND{tag}.{geo}", f"Employment: {s}, {gname} (Ths.)", gname, "Labour (by industry)", "level", "emp", b * 0.8, 0.006, 300, sign=1)
 
-usb = [("FGDPR.IUSA", "Real GDP, United States", "US economy", "level", "us", 1.0, 0.001, 20000, 1),
-       ("FLBR.IUSA", "Unemployment rate, United States (%)", "US economy", "rate", "unemp", 0.8, 0.3, 5.5, -1),
-       ("FRFED.IUSA", "Federal funds rate (%)", "US economy", "rate", "policy", 1.05, 0.25, 2.2, -1),
-       ("FRGOV10Y.IUSA", "US 10-year Treasury yield (%)", "US economy", "rate", "bond10", 0.9, 0.2, 3.3, -1),
-       ("FRMORT30.IUSA", "US 30-year mortgage rate (%)", "US economy", "rate", "bond10", 0.9, 0.25, 5.0, -1),
-       ("FCPI.IUSA", "CPI-U, United States", "US economy", "level", "cpi", 1.0, 0.002, 100, 0),
-       ("FHPI.IUSA", "Case-Shiller home price index, US", "US economy", "level", "hpi", 0.5, 0.01, 150, 1),
-       ("FIP.IUSA", "Industrial production, US", "US economy", "level", "us", 1.5, 0.006, 100, 1),
-       ("FSP500.IUSA", "S&P 500 index", "US economy", "level", "tsx", 1.0, 0.02, 2000, 1),
-       ("FCSENT.IUSA", "U. Michigan consumer sentiment", "US economy", "level", "tsx", 0.3, 0.04, 85, 1),
-       ("FHST.IUSA", "Housing starts, US (Mil., SAAR)", "US economy", "level", "us", 3.0, 0.06, 1.4, 1),
-       ("FRETAIL.IUSA", "Retail sales, US", "US economy", "level", "us", 1.1, 0.008, 400, 1),
-       ("FET.IUSA", "Nonfarm payrolls, US", "US economy", "level", "us", 0.7, 0.002, 140000, 1),
-       ("FBAA.IUSA", "Moody's Baa corporate yield (%)", "US economy", "rate", "bond10", 0.8, 0.3, 5.5, -1),
-       ("FDJIA.IUSA", "Dow Jones industrial average", "US economy", "level", "tsx", 0.95, 0.025, 15000, 1)]
+usb = [("GDP_REAL.US", "Real GDP, United States", "US economy", "level", "us", 1.0, 0.001, 20000, 1),
+       ("UNEMP_RATE.US", "Unemployment rate, United States (%)", "US economy", "rate", "unemp", 0.8, 0.3, 5.5, -1),
+       ("RATE_POLICY.US", "Federal funds rate (%)", "US economy", "rate", "policy", 1.05, 0.25, 2.2, -1),
+       ("RATE_GOV10Y.US", "US 10-year Treasury yield (%)", "US economy", "rate", "bond10", 0.9, 0.2, 3.3, -1),
+       ("RATE_MORT30Y.US", "US 30-year mortgage rate (%)", "US economy", "rate", "bond10", 0.9, 0.25, 5.0, -1),
+       ("CPI.US", "CPI-U, United States", "US economy", "level", "cpi", 1.0, 0.002, 100, 0),
+       ("HPI.US", "Case-Shiller home price index, US", "US economy", "level", "hpi", 0.5, 0.01, 150, 1),
+       ("IND_PROD.US", "Industrial production, US", "US economy", "level", "us", 1.5, 0.006, 100, 1),
+       ("EQUITY_INDEX.US", "S&P 500 index", "US economy", "level", "tsx", 1.0, 0.02, 2000, 1),
+       ("CONS_SENT.US", "U. Michigan consumer sentiment", "US economy", "level", "tsx", 0.3, 0.04, 85, 1),
+       ("HOUSING_STARTS.US", "Housing starts, US (Mil., SAAR)", "US economy", "level", "us", 3.0, 0.06, 1.4, 1),
+       ("RETAIL.US", "Retail sales, US", "US economy", "level", "us", 1.1, 0.008, 400, 1),
+       ("EMPLOY.US", "Nonfarm payrolls, US", "US economy", "level", "us", 0.7, 0.002, 140000, 1),
+       ("RATE_CORP_BAA.US", "Baa corporate bond yield (%)", "US economy", "rate", "bond10", 0.8, 0.3, 5.5, -1),
+       ("EQUITY_INDEX2.US", "Dow Jones industrial average", "US economy", "level", "tsx", 0.95, 0.025, 15000, 1)]
 for code, desc, theme, kind, parent, beta, noise, base, sign in usb:
     add(code, desc, "United States", theme, kind, parent, beta, noise, base, sign=sign)
 
 # Ontario extras (fiscal, housing detail, etc.)
-oe = [("FHSEXIST.ION", "Existing home sales, Ontario (Ths.)", "Housing", "level", "hpi", 1.8, 0.05, 200, 1),
-      ("FHPICONDO.ITOR", "Condo apartment price index, Toronto", "Housing", "level", "hpi", 1.1, 0.012, 100, 1),
-      ("FHPISFD.ITOR", "Single-detached price index, Toronto", "Housing", "level", "hpi", 1.05, 0.006, 100, 1),
-      ("FRENT.ITOR", "Average rent, 2-bedroom, Toronto (C$)", "Housing", "level", "pop", 1.2, 0.006, 1500, 0),
-      ("FBPRES.ION", "Residential building permits, Ontario (C$)", "Housing", "level", "hpi", 1.3, 0.07, 1200, 1),
-      ("FGOVBAL.ION", "Ontario budget balance (% of GDP)", "Government", "rate", "unemp", -0.6, 0.4, -1.5, 0),
-      ("FGOVDEBT.ION", "Ontario net debt (% of GDP)", "Government", "rate", "unemp", 1.5, 1.0, 38, 0),
-      ("FWAGE.ION", "Average hourly wages, Ontario", "Income", "level", "inc", 0.5, 0.003, 30, 1),
-      ("FMFGSHIP.ION", "Manufacturing shipments, Ontario (C$)", "Output", "level", "us", 1.8, 0.015, 25000, 1),
-      ("FAUTOPROD.ION", "Motor vehicle production, Ontario (units)", "Output", "level", "us", 2.5, 0.04, 600, 1),
-      ("FEXP.ION", "International exports, Ontario (C$)", "Trade", "level", "us", 1.6, 0.012, 200, 1),
-      ("FCONF.ION", "Consumer confidence, Ontario", "Sentiment", "level", "tsx", 0.3, 0.03, 100, 1),
-      ("FPOPIMM.ION", "Net international migration, Ontario (Ths.)", "Demographics", "level", "pop", 5.0, 0.03, 130, 1),
-      ("FPOP2544.ION", "Population aged 25-44, Ontario (Ths.)", "Demographics", "level", "pop", 1.3, 0.0015, 3500, 1),
-      ("FPOP65.ION", "Population aged 65+, Ontario (Ths.)", "Demographics", "level", "pop", 0.6, 0.002, 2000, 0),
-      ("FHHFORM.ION", "Household formation, Ontario (Ths.)", "Demographics", "level", "pop", 1.0, 0.002, 5000, 1),
-      ("FLBRPART.ION", "Participation rate, Ontario (%)", "Labour", "rate", "unemp", -0.3, 0.25, 65, 1),
-      ("FLBRYOUTH.ION", "Youth unemployment rate, Ontario (%)", "Labour", "rate", "unemp", 1.8, 0.6, 13, -1),
-      ("FEFT.ION", "Full-time employment, Ontario (Ths.)", "Labour", "level", "emp", 1.1, 0.003, 5200, 1),
-      ("FEPT.ION", "Part-time employment, Ontario (Ths.)", "Labour", "level", "emp", 0.6, 0.006, 1300, 0),
-      ("FHOURS.ION", "Average weekly hours, Ontario", "Labour", "level", "gdp", 0.3, 0.003, 33, 1),
-      ("FCPISHL.ION", "CPI shelter, Ontario", "Prices", "level", "cpi", 0.9, 0.002, 100, 0),
-      ("FCPIENE.ION", "CPI energy, Ontario", "Prices", "level", "oil", 0.2, 0.01, 100, 0),
-      ("FCPIFOOD.ION", "CPI food, Ontario", "Prices", "level", "cpi", 1.0, 0.003, 100, 0),
-      ("FAFFORD.ION", "Housing affordability index, Ontario", "Housing", "rate", "mort5", 4.0, 1.5, 50, 0)]
+oe = [("HOME_SALES.ON", "Existing home sales, Ontario (Ths.)", "Housing", "level", "hpi", 1.8, 0.05, 200, 1),
+      ("HPI_CONDO.TOR", "Condo apartment price index, Toronto", "Housing", "level", "hpi", 1.1, 0.012, 100, 1),
+      ("HPI_DETACHED.TOR", "Single-detached price index, Toronto", "Housing", "level", "hpi", 1.05, 0.006, 100, 1),
+      ("RENT_AVG.TOR", "Average rent, 2-bedroom, Toronto (C$)", "Housing", "level", "pop", 1.2, 0.006, 1500, 0),
+      ("PERMITS_RES.ON", "Residential building permits, Ontario (C$)", "Housing", "level", "hpi", 1.3, 0.07, 1200, 1),
+      ("GOV_BALANCE.ON", "Ontario budget balance (% of GDP)", "Government", "rate", "unemp", -0.6, 0.4, -1.5, 0),
+      ("GOV_DEBT.ON", "Ontario net debt (% of GDP)", "Government", "rate", "unemp", 1.5, 1.0, 38, 0),
+      ("WAGE_GROWTH.ON", "Average hourly wages, Ontario", "Income", "level", "inc", 0.5, 0.003, 30, 1),
+      ("MFG_SHIP.ON", "Manufacturing shipments, Ontario (C$)", "Output", "level", "us", 1.8, 0.015, 25000, 1),
+      ("AUTO_PROD.ON", "Motor vehicle production, Ontario (units)", "Output", "level", "us", 2.5, 0.04, 600, 1),
+      ("EXPORTS.ON", "International exports, Ontario (C$)", "Trade", "level", "us", 1.6, 0.012, 200, 1),
+      ("CONF_INDEX.ON", "Consumer confidence, Ontario", "Sentiment", "level", "tsx", 0.3, 0.03, 100, 1),
+      ("IMMIGRATION.ON", "Net international migration, Ontario (Ths.)", "Demographics", "level", "pop", 5.0, 0.03, 130, 1),
+      ("POP_25_44.ON", "Population aged 25-44, Ontario (Ths.)", "Demographics", "level", "pop", 1.3, 0.0015, 3500, 1),
+      ("POP_65PLUS.ON", "Population aged 65+, Ontario (Ths.)", "Demographics", "level", "pop", 0.6, 0.002, 2000, 0),
+      ("HH_FORMATION.ON", "Household formation, Ontario (Ths.)", "Demographics", "level", "pop", 1.0, 0.002, 5000, 1),
+      ("PART_RATE.ON", "Participation rate, Ontario (%)", "Labour", "rate", "unemp", -0.3, 0.25, 65, 1),
+      ("UNEMP_YOUTH.ON", "Youth unemployment rate, Ontario (%)", "Labour", "rate", "unemp", 1.8, 0.6, 13, -1),
+      ("EMPLOY_FT.ON", "Full-time employment, Ontario (Ths.)", "Labour", "level", "emp", 1.1, 0.003, 5200, 1),
+      ("EMPLOY_PT.ON", "Part-time employment, Ontario (Ths.)", "Labour", "level", "emp", 0.6, 0.006, 1300, 0),
+      ("HOURS.ON", "Average weekly hours, Ontario", "Labour", "level", "gdp", 0.3, 0.003, 33, 1),
+      ("CPI_SHELTER.ON", "CPI shelter, Ontario", "Prices", "level", "cpi", 0.9, 0.002, 100, 0),
+      ("CPI_ENERGY.ON", "CPI energy, Ontario", "Prices", "level", "oil", 0.2, 0.01, 100, 0),
+      ("CPI_FOOD.ON", "CPI food, Ontario", "Prices", "level", "cpi", 1.0, 0.003, 100, 0),
+      ("AFFORD_INDEX.ON", "Housing affordability index, Ontario", "Housing", "rate", "mort5", 4.0, 1.5, 50, 0)]
 for code, desc, theme, kind, parent, beta, noise, base, sign in oe:
     add(code, desc, "Ontario", theme, kind, parent, beta, noise, base, sign=sign)
 
@@ -365,7 +366,7 @@ i = 0
 misc_parents = ["gdp", "cpi", "oil", "fx", "us", "tsx", "pop"]
 while len(specs) < 400:
     par = misc_parents[i % len(misc_parents)]
-    add(f"FMISC{i + 1:03d}.IC", f"Miscellaneous indicator {i + 1} (survey/diffusion index)", C, "Other", "level",
+    add(f"OTHER{i + 1:03d}.CA", f"Miscellaneous indicator {i + 1} (survey/diffusion index)", C, "Other", "level",
         par, float(rng.uniform(-0.3, 0.3)), float(rng.uniform(0.01, 0.03)), 100, sign=0)
     i += 1
 
@@ -400,7 +401,7 @@ def build_macro(core, noise_store):
     return pd.DataFrame(out, index=Q.astype(str))
 
 
-# Idiosyncratic noise: same in history for all scenarios, zero in forecast period (smooth vendor paths)
+# Idiosyncratic noise: same in history for all scenarios, zero in forecast period (smooth scenario paths)
 noise_store = {}
 for sp in specs:
     if sp["kind"] == "level":
@@ -413,8 +414,8 @@ for sp in specs:
     e[NH:] = e[NH - 1] * (0.7 ** np.arange(1, NF + 1)) if sp["kind"] == "rate" else 0.0
     noise_store[sp["code"]] = e
 
-SCEN = {"baseline": "scenario_baseline.csv", "s1_upside": "scenario_s1_upside.csv",
-        "s3_downside": "scenario_s3_downside.csv", "s4_severe": "scenario_s4_severe.csv"}
+SCEN = {"baseline": "scenario_baseline.csv", "upside": "scenario_upside.csv",
+        "downside": "scenario_downside.csv", "severe": "scenario_severe.csv"}
 cores = {}
 for s, fn in SCEN.items():
     cores[s] = build_core(s)
@@ -434,11 +435,11 @@ meta.to_csv(os.path.join(OUT, "macro_metadata.csv"), index=False)
 # ---------------------------------------------------------------------------
 c = cores["baseline"]
 mac = build_macro(c, noise_store)
-hpi_on = np.r_[0, np.diff(np.log(mac["FHPI.ION"].values))]
-inc_on = np.r_[0, np.diff(np.log(mac["FYPD.ION"].values))]
-dmort = np.r_[0, np.diff(mac["FRMORT5Y.IC"].values)]
-du = np.r_[0, np.diff(mac["FLBR.ION"].values)]
-dpol = np.r_[0, np.diff(mac["FRBOC.IC"].values)]
+hpi_on = np.r_[0, np.diff(np.log(mac["HPI.ON"].values))]
+inc_on = np.r_[0, np.diff(np.log(mac["HH_DISP_INC.ON"].values))]
+dmort = np.r_[0, np.diff(mac["RATE_MORT5Y.CA"].values)]
+du = np.r_[0, np.diff(mac["UNEMP_RATE.ON"].values)]
+dpol = np.r_[0, np.diff(mac["RATE_POLICY.CA"].values)]
 
 y = np.zeros(NH)
 d = np.zeros(NH)
@@ -475,6 +476,6 @@ pd.DataFrame([{"date": "2014Q3", "series": "loan_balance", "amount": acq_amt,
 
 print(f"Macro variables: {len(specs)} | history {Q[0]}-{HIST_END} | scenarios to {Q[-1]}")
 print(f"Loan balance: {L[0]:,.0f} -> {L[-1]:,.0f}  (avg qoq dlog {y.mean():.4f})")
-print("TRUE drivers: FHPI.ION dlog lag1 (+0.15), FYPD.ION dlog lag1 (+0.20), FRMORT5Y.IC diff lag2 (-0.0025), "
-      "FLBR.ION diff lag1 (-0.0020), AR(1)=0.30")
+print("TRUE drivers: HPI.ON dlog lag1 (+0.15), HH_DISP_INC.ON dlog lag1 (+0.20), RATE_MORT5Y.CA diff lag2 (-0.0025), "
+      "UNEMP_RATE.ON diff lag1 (-0.0020), AR(1)=0.30")
 print("Files written to", OUT)

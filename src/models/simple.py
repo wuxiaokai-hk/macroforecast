@@ -23,7 +23,7 @@ class SameGrowth:
         """Create the rule.
 
         Args:
-            name: display name. feature: the variable's growth as a feature name, e.g. "FYPD.ION|dlog|L0".
+            name: display name. feature: the variable's growth as a feature name, e.g. "HH_DISP_INC.ON|dlog|L0".
             gap: add the average historical gap (target growth minus the variable's growth) as a constant.
             family: model family. note: free text for the model list.
         """

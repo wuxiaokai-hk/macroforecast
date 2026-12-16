@@ -20,13 +20,13 @@ data:
     date_column: date
     scenarios:
       Baseline: data/mini/macro_baseline.csv
-      S4 Severe: data/mini/macro_s4_severe.csv
+      Severe: data/mini/macro_severe.csv
     base_scenario: Baseline
   metadata:
     file: data/mini/macro_metadata.csv
   constructed:
-    - name: XMORTSPRD.IC
-      expression: "`FRMORT5Y.IC` - `FRGOV5Y.IC`"
+    - name: SPREAD_MORT_GOV5Y.CA
+      expression: "`RATE_MORT5Y.CA` - `RATE_GOV5Y.CA`"
       description: Mortgage spread, 5Y mortgage rate minus 5Y GoC yield (pp)
       geography: Canada
       theme: Credit spreads
@@ -46,7 +46,7 @@ features:
   transforms_level: [dlog, yoy, gap]   # full run: dlog, yoy, dlog2, acc, gap
   transforms_rate: [diff, diff4, lvl]  # full run: diff, diff2, diff4, lvl, rgap
   real_themes: [Income]
-  deflator: FCPI.ION
+  deflator: CPI.ON
   allowed_geographies: [Ontario, Canada]
   excluded_themes: []
   require_sign_prior: true

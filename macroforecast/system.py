@@ -7,7 +7,7 @@
     sy.links()                  # how each target responds to the earlier ones (its chosen model)
     sy.scenarios("deposits")    # joint scenario paths
     sy.ratios()                 # e.g. loan-to-deposit under every scenario vs its historical range
-    sy.sur_coefficients(); sy.sur_correlation(); sy.fan("deposits", "S4 Severe")
+    sy.sur_coefficients(); sy.sur_correlation(); sy.fan("deposits", "Severe")
     sy.vecm_coefficients(); sy.cointegration()
     sy.target("mortgage")       # the target's complete single-target results (a Forecaster)
     sy = System.load("outputs/system_example")
