@@ -1428,7 +1428,7 @@ class Story:
         if not self.rec_drivers:
             return
         from ..features.transforms import feature_matrix
-        X = feature_matrix(self.ctx.base, self.rec_drivers).reindex(self.ctx.idx)
+        X = feature_matrix(self.ctx.base, self.rec_drivers, self.cfg["features"].get("deflator")).reindex(self.ctx.idx)
         y = self.ctx.y
         f, axs = plt.subplots(len(self.rec_drivers) + 1, 1, figsize=(9, 1.6 * (len(self.rec_drivers) + 1) + 0.6), sharex=True)
         p = os.path.join(self.charts, "drivers_history.png")
@@ -1535,7 +1535,7 @@ class Story:
         for ax, d in zip(axs, self.rec_drivers):
             k = 100 if parse(d)[1] not in ("diff", "diff2", "diff4", "lvl", "rgap") else 1
             for (nm, df), c in zip(sc.items(), SCEN_COL):
-                X = feature_matrix(df, [d])[d].loc[hist_end - 12:hist_end + self.H]
+                X = feature_matrix(df, [d], self.cfg["features"].get("deflator"))[d].loc[hist_end - 12:hist_end + self.H]
                 ax.plot(X.index.to_timestamp(), X.values * k, color=c, lw=1.8, label=nm)
             ax.axvline(hist_end.to_timestamp(), color=C["mid"], lw=0.8)
             ax.set_title(_wrapl(self.short(d, 60), 34), loc="left", fontsize=9)
@@ -1598,7 +1598,7 @@ class Story:
         if s.empty:
             return
         drivers = [t for t in D.index if "|" in t]
-        X = feature_matrix(self.ctx.macro[base], drivers)
+        X = feature_matrix(self.ctx.macro[base], drivers, self.cfg["features"].get("deflator"))
         g = list(s["dlog_forecast"])
         prev = [float(self.ctx.y.iloc[self.ctx.end])] + g[:-1]
         q = [pd.Period(d, freq="Q") for d in s["date"]]
