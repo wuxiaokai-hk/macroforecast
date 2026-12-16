@@ -111,41 +111,69 @@ def exhaustive_search(cfg, ctx, F, info, label):
     Dr = D[rows][:, D[rows].std(axis=0) > 0] if D.shape[1] else np.zeros((len(rows), 0))
     base = np.column_stack([np.ones(len(rows)), y[rows - 1], Dr])
     n = len(rows)
-    res = []
-    stats = dict.fromkeys(["combinations", "same theme twice", "required theme missing", f"a driver with |t| < {fm['t_min']}",
-                           "a driver with the wrong sign", f"VIF above {fm['vif_max']}", "passed every rule"], 0)
-    for k in range(fm["min_vars"], fm["max_vars"] + 1):
-        for combo in itertools.combinations(range(len(feats)), k):
-            stats["combinations"] += 1
-            th = themes[list(combo)]
-            if fm["one_per_theme"] and len(set(th)) < k:
-                stats["same theme twice"] += 1
-                continue
-            if fm["required_themes"] and not set(fm["required_themes"]) <= set(th):
-                stats["required theme missing"] += 1
-                continue
-            Fk = Fv[rows][:, combo]
-            X = np.column_stack([base, Fk])
-            b, se, e = ols_np(X, y[rows])
-            bk, tk = b[-k:], b[-k:] / se[-k:]
-            if np.any(np.abs(tk) < fm["t_min"]):
-                stats[f"a driver with |t| < {fm['t_min']}"] += 1
-                continue
-            sg = signs[list(combo)]
-            if np.any((sg != 0) & (np.sign(bk) != sg)):
-                stats["a driver with the wrong sign"] += 1
-                continue
-            v = vif(Fk)
-            if np.max(v) > fm["vif_max"]:
-                stats[f"VIF above {fm['vif_max']}"] += 1
-                continue
-            stats["passed every rule"] += 1
-            ssr = e @ e
-            res.append({"combo": combo, "k": k, "bic": n * np.log(ssr / n) + X.shape[1] * np.log(n),
-                        "min_abs_t": float(np.min(np.abs(tk))), "max_vif": float(np.max(v))})
+
+    def scan(r):
+        """Every combination under the rules r; returns (passing combinations, how many each rule removed)."""
+        res = []
+        stats = dict.fromkeys(["combinations", "same theme twice", "required theme missing",
+                               f"a driver with |t| < {r['t_min']}", "a driver with the wrong sign",
+                               f"VIF above {r['vif_max']}", "passed every rule"], 0)
+        for k in range(r["min_vars"], r["max_vars"] + 1):
+            for combo in itertools.combinations(range(len(feats)), k):
+                stats["combinations"] += 1
+                th = themes[list(combo)]
+                if r["one_per_theme"] and len(set(th)) < k:
+                    stats["same theme twice"] += 1
+                    continue
+                if r["required_themes"] and not set(r["required_themes"]) <= set(th):
+                    stats["required theme missing"] += 1
+                    continue
+                Fk = Fv[rows][:, combo]
+                X = np.column_stack([base, Fk])
+                b, se, e = ols_np(X, y[rows])
+                bk, tk = b[-k:], b[-k:] / se[-k:]
+                if np.any(np.abs(tk) < r["t_min"]):
+                    stats[f"a driver with |t| < {r['t_min']}"] += 1
+                    continue
+                sg = signs[list(combo)]
+                if np.any((sg != 0) & (np.sign(bk) != sg)):
+                    stats["a driver with the wrong sign"] += 1
+                    continue
+                v = vif(Fk)
+                if np.max(v) > r["vif_max"]:
+                    stats[f"VIF above {r['vif_max']}"] += 1
+                    continue
+                stats["passed every rule"] += 1
+                ssr = e @ e
+                res.append({"combo": combo, "k": k, "bic": n * np.log(ssr / n) + X.shape[1] * np.log(n),
+                            "min_abs_t": float(np.min(np.abs(tk))), "max_vif": float(np.max(v))})
+        return res, stats
+
+    rules = {k: fm.get(k) for k in ("min_vars", "max_vars", "t_min", "vif_max", "one_per_theme")}
+    rules["required_themes"] = list(fm.get("required_themes") or [])
+    steps = [("the rules as set", {})]
+    if fm.get("relax", True):                     # nothing passes: relax one rule at a time (never the sign rule)
+        steps += [(f"|t| >= {min(rules['t_min'], 1.645)} (10% level)", {"t_min": min(rules["t_min"], 1.645)}),
+                  (f"|t| >= {min(rules['t_min'], 1.0)}, VIF <= {max(rules['vif_max'], 10)}",
+                   {"t_min": min(rules["t_min"], 1.0), "vif_max": max(rules["vif_max"], 10)}),
+                  ("and two drivers of the same theme allowed, no required theme",
+                   {"t_min": min(rules["t_min"], 1.0), "vif_max": max(rules["vif_max"], 10), "one_per_theme": False,
+                    "required_themes": []})]
+    tried = []
+    for name, change in steps:
+        r = {**rules, **change}
+        res, stats = scan(r)
+        tried.append(f"{name}: {stats['passed every rule']} of {stats['combinations']} pass")
+        if res:
+            break
+    relaxed = name if change else None
+    if relaxed:
+        print(f"[{label}] no combination passed the rules as set; relaxed to {relaxed} "
+              f"({stats['passed every rule']} pass). The drivers keep their expected signs.")
     if not res:
-        raise RuntimeError(f"[{label}] no combination passed the rules: relax t_min / vif_max / one_per_theme "
-                           f"or give the search more candidates.")
+        raise RuntimeError(f"[{label}] no combination of the {len(feats)} candidates passes the rules, even relaxed "
+                           f"({'; '.join(tried)}). Every candidate either has the wrong sign or no effect: this "
+                           f"approach has no drivers (the others and the benchmarks still run).")
     R = pd.DataFrame(res).sort_values("bic").head(fm["n_oos_candidates"]).reset_index(drop=True)
     H = cfg["sample"]["horizon"]
     origins = backtest_origins(ctx)
@@ -167,5 +195,7 @@ def exhaustive_search(cfg, ctx, F, info, label):
     R = R.drop(columns="combo")
     stats["backtested (best by BIC)"] = len(R)
     stats["within the tolerance of the best error"] = int((R["oos_mape_pct"] <= best * (1 + fm["selection_tolerance"])).sum())
+    if relaxed:
+        stats["rules relaxed to"] = relaxed
     R.attrs["rules"] = stats                      # how many combinations each rule removed (for the data story)
     return R, R.loc[0, "features"].split(", ")

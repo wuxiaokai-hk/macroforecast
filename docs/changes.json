@@ -5,9 +5,9 @@
   "changed": "2026-11-25"
  },
  "run_pipeline.run": {
-  "hash": "67a54fbf2422",
+  "hash": "597efa1bc72b",
   "added": "",
-  "changed": "2026-11-26"
+  "changed": "2026-12-16"
  },
  "run_oos.main": {
   "hash": "d9bee40277cd",
@@ -165,9 +165,9 @@
   "changed": "2026-11-03"
  },
  "src.modelling.search.exhaustive_search": {
-  "hash": "b42213303c67",
+  "hash": "ffce559a9836",
   "added": "",
-  "changed": "2026-10-27"
+  "changed": "2026-12-16"
  },
  "src.models.combination.Combination": {
   "hash": "e087f2ee0f28",
@@ -3285,7 +3285,7 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story": {
-  "hash": "8486ed55a589",
+  "hash": "7bf498d44708",
   "added": "2026-11-18",
   "changed": "2026-12-16"
  },
@@ -3440,9 +3440,9 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story.s_search_rules": {
-  "hash": "d13ec0ff91ac",
+  "hash": "83b6127efd14",
   "added": "2026-11-18",
-  "changed": "2026-11-18"
+  "changed": "2026-12-16"
  },
  "src.reporting.process_story.Story.s_search_rank": {
   "hash": "9589c0a71fe3",
@@ -5017,26 +5017,6 @@
  "_log": [
   {
    "date": "2026-11-25",
-   "id": "run_oos.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.impact.analysis.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.impact.analysis.all_model_responses",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.formula.choose",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
    "id": "src.reporting.formula.write",
    "what": "changed"
   },
@@ -6513,6 +6493,26 @@
   {
    "date": "2026-12-16",
    "id": "src.utils.io.Context.__init__",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "run_pipeline.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.modelling.search.exhaustive_search",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.process_story.Story",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.process_story.Story.s_search_rules",
    "what": "changed"
   }
  ]

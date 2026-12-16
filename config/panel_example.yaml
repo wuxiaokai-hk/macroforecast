@@ -259,6 +259,8 @@ final_model:
   t_min: 1.96
   vif_max: 5
   one_per_theme: true
+  relax: true                     # nothing passes: relax step by step (|t| 1.645, then 1.0 with VIF 10, then
+                                  #   same-theme pairs allowed); the expected signs are always kept
   required_themes: []
   n_oos_candidates: 300
   selection_tolerance: 0.05

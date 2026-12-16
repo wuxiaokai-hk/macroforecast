@@ -139,12 +139,17 @@ def run(cfg, args):
         "factors_first": ["features/factors.py", "selection/small_search.py", "pipelines/factors_first.py"],
         "stable_first": ["selection/stability.py", "selection/small_search.py", "pipelines/stable_first.py"],
     }
-    results = []
+    results, skipped = [], []
     for a in approaches:
         comp_a = {"features": h_feat, "target": h_y, "metadata": h_meta, f"config.{a}": cs[a],
                   "config.final_model": cs["final_model"], "config.sample": cs["sample"],
                   "code": hash_code(*code_files[a])}
-        r = cache.run(a, comp_a, lambda a=a: APPROACHES[a].run(cfg, ctx, F, forms), log)
+        try:
+            r = cache.run(a, comp_a, lambda a=a: APPROACHES[a].run(cfg, ctx, F, forms), log)
+        except RuntimeError as ex:                    # e.g. no combination passes the rules: skip this approach
+            log(f"  SKIPPED - {a}: {ex}")
+            skipped.append(a)
+            continue
         log(f"  {a}: drivers {r['features']}")
         report.write_tables(os.path.join(out, a), r["tables"])
         if "B2_en_stability" in r["tables"]:
@@ -153,6 +158,9 @@ def run(cfg, args):
         results.append(r)
 
     log("Building the competing models (benchmarks, data-driven, literature, hybrid, machine learning, AI) ...")
+    approaches = [a for a in approaches if a not in skipped]
+    if not approaches:
+        log("  every data-driven approach was skipped: only the benchmarks, literature and other models run")
     sel = {r_a: zoo.selection_info(r_a, r) for r_a, r in zip(approaches, results)}
     models, notes, extra = zoo.build(cfg, ctx, sel, log)
     log(f"  {len(models)} models: " + ", ".join(f"{k} {v}" for k, v in notes["family"].value_counts(sort=False).items()))

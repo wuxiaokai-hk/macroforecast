@@ -1175,6 +1175,8 @@ Tables in `outputs/<run>/bayes_first/`: `C1_bma_settings` (prior, models visited
    - every sign is as expected;
    - the VIF is below 5;
    - there is at most one driver per theme.
+
+   If no combination passes, the rules are relaxed one step at a time, and the log and the story say which step was used: |t| ≥ 1.645 (10% level), then |t| ≥ 1.0 with VIF ≤ 10, then two drivers of the same theme allowed. The expected signs are never relaxed. If nothing passes even then, that approach is skipped with a message; the other approaches, the benchmarks and the literature models still run. Set `final_model.relax: false` to keep the rules strict.
 2. Rank the survivors by out-of-sample balance error in the rolling backtest.
 3. Choose the simplest model within 5% of the best.
 

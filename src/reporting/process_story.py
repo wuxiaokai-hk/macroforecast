@@ -841,6 +841,8 @@ class Story:
         if T.empty:
             return
         rows = T.set_index("step")["combinations"]
+        relaxed = rows.get("rules relaxed to")
+        rows = rows.drop(index=["rules relaxed to"], errors="ignore")
         tot = int(rows.get("combinations", 0))
         rem = [(k, int(v)) for k, v in rows.items() if k not in ("combinations", "passed every rule",
                                                                   "backtested (best by BIC)",
@@ -873,7 +875,10 @@ class Story:
                       "significance and sign rules make each driver defensible on its own. The VIF rule avoids "
                       "unstable coefficients."],
                  result=[f"{k}: {v:,} combinations removed." for k, v in rem if v] +
-                        [f"{int(rows.get('passed every rule', 0)):,} combinations pass every rule."],
+                        [f"{int(rows.get('passed every rule', 0)):,} combinations pass every rule."] +
+                        ([f"No combination passed the rules as set, so they were relaxed to {relaxed}; the expected "
+                          "signs were kept. The counts above are under the relaxed rules."] if isinstance(relaxed, str)
+                         else []),
                  read="Red bars: combinations removed by each rule, in the order the rules are applied.",
                  chart=self.save(f, p))
 
