@@ -405,7 +405,7 @@ def guess_form(col, s):
     return "diff" if hint or (len(v) and v.min() <= 0) else "dlog"
 
 
-def write_system_config(P, name, base_path, targets, links, master=None, lit_first=None):
+def write_system_config(P, name, base_path, targets, links, master=None, lit_first=None, per_target=None):
     """config/<name>_system.yaml: the targets, with every target using your config (base_path) for its settings.
 
     Args:
@@ -413,6 +413,8 @@ def write_system_config(P, name, base_path, targets, links, master=None, lit_fir
         targets: rows of the targets table (column, name, transform, label, master target).
         links: config | auto | both. master: the literature master file, if one was uploaded.
         lit_first: the first target's reviewed literature workbook (②).
+        per_target: {column: dict(literature=<xlsx or None>, metadata=<file>, same_growth=[...])}, each target's
+            own settings from ② (then the master is not needed any more: its rows are already in these files).
 
     Returns:
         path of the system config.
@@ -428,6 +430,15 @@ def write_system_config(P, name, base_path, targets, links, master=None, lit_fir
         t = {"name": nm, "column": r["column"], "transform": r.get("transform") or "dlog",
              "label": r.get("label") or nm.replace("_", " ")}
         mt = r.get("master target")
+        if per_target and r["column"] in per_target:
+            q = per_target[r["column"]]
+            t["literature"] = rel(q["literature"]) if q.get("literature") else "none"
+            if q.get("metadata"):
+                t["metadata"] = rel(q["metadata"])
+            if i > 0:
+                t["hyperparameters"] = {"models.same_growth": list(q.get("same_growth") or [])}
+            tl.append(t)
+            continue
         if master and mt and mt != "(none)":
             t["master_target"] = mt
         elif master and i > 0:                        # in the master's system, but without rows of its own
@@ -444,7 +455,8 @@ def write_system_config(P, name, base_path, targets, links, master=None, lit_fir
         tl.append(t)
     raw = {"run_name": f"{name}_system",
            "system": {"data": rel(P["bank"]["file"]), "date_column": P["bank"]["date_column"],
-                      "base": rel(base_path), "links": links, **({"master": rel(master)} if master else {}),
+                      "base": rel(base_path), "links": links,
+                      **({"master": rel(master)} if master and not per_target else {}),
                       "targets": tl}}
     path = os.path.join(HERE, "config", f"{name}_system.yaml")
     head = ("# System set-up written by the app: the targets below are forecast together (run_system.py).\n"
@@ -453,6 +465,38 @@ def write_system_config(P, name, base_path, targets, links, master=None, lit_fir
     with open(path, "w", encoding="utf-8") as f:
         f.write(head + yaml.safe_dump(raw, sort_keys=False, allow_unicode=True))
     return path
+
+
+def propose_targets(P, rows, macro, meta_up, sheet, name, folder, master, log):
+    """A system: each target's own proposal (its literature concepts, models and settings, its metadata).
+
+    The first target's is P itself (the one ② and ③ show by default). The others: their master rows when a master
+    was uploaded and a master target is set, else no literature models (you can add model rows in ②).
+
+    Returns:
+        {column: dict(lit, lit_models, lit_settings, lit_refs, meta_file, series, source)}.
+    """
+    from src.utils import master as ms
+    out = {rows[0]["column"]: P}
+    P["source"] = P.get("source") or "first target"
+    for r in rows[1:]:
+        col, mt = r["column"], r.get("master target")
+        wb, md, src = None, meta_up, "no literature models"
+        if master and mt and mt != "(none)":
+            x = ms.extract(master, mt, os.path.join(folder, "master"))
+            wb, md = x["workbook"], meta_up or x["metadata"]
+            src = f"master target {x['target']}" + ("" if wb else " (no literature rows: no literature models)")
+        md = md or P["metadata"]["file"]
+        if wb:
+            Q = setup.propose(P["bank"]["file"], macro, md, None, sheet, col, None, name, log=lambda *_: None,
+                              literature=wb, panel="")
+            Q["meta_file"], Q["source"] = Q["metadata"]["file"], src
+        else:
+            Q = {"lit": P["lit"].iloc[0:0].copy(), "lit_models": [], "lit_settings": {}, "lit_refs": None,
+                 "meta_file": md, "source": src}
+        out[col] = Q
+        log(f"  {col}: {src}; {len(Q['lit_models'])} literature model(s), {len(Q['lit'])} concept(s)")
+    return out
 
 
 def system_raw(path):
@@ -1256,6 +1300,11 @@ if mode == "New data set":
             try:
                 S["P"] = setup.propose(bank, macro, meta, ev, sheet, target, None, name, log=log.append, literature=litwb,
                                        panel=panel_in)
+                S["PT"] = None
+                if _st:                                    # every target's own literature and metadata
+                    log.append("Each target's own settings:")
+                    S["PT"] = propose_targets(S["P"], _st, macro, save_upload(up_meta, folder) if up_meta else None,
+                                              sheet, name, folder, S.get("sys_master_file"), log.append)
                 S["setup_log"] = "\n".join(log)
                 st.success("Done: review the proposed settings in ② and ③.")
                 if kind == "panel" and not S["P"]["bank"].get("panel_column"):
@@ -1288,15 +1337,30 @@ if mode == "New data set":
         if not P:
             st.info("Upload the files in ① first.")
         else:
-            st.subheader("Dependent variable")
+            PT = S.get("PT") if kind == "system" else None
+            tsel = None
+            if PT:                                        # a system: what belongs to one target is set target by target
+                _tf = {r["column"]: r.get("transform", "dlog") for r in S.get("sys_targets") or []}
+                tsel = st.selectbox("Settings for target", list(PT), key="sys_tsel",
+                                    format_func=lambda c: f"{c} ({PT[c].get('source', '')})")
+                st.info(f"Sections marked **· {tsel}** apply to this target alone: switch target above to set each "
+                        "one's. The others (date column, scenarios, metadata columns, candidates, and ③) apply to "
+                        "every target.")
+            L = PT[tsel] if PT else P
+            _tk = f"_{tsel}" if tsel else ""
+            st.subheader("Dependent variable" + (f" · {tsel}" if tsel else ""))
             st.caption("Choose the balance to forecast. The model explains its organic quarterly log growth "
                        "(one-off events removed) and turns the growth forecasts back into the balance.")
             c1, c2, c3 = st.columns(3)
             cols = P["bank"]["columns"]
             P["bank"]["date_column"] = c1.selectbox("Date column", cols, index=cols.index(P["bank"]["date_column"]))
             num = [c for c in cols if c != P["bank"]["date_column"]]
-            P["bank"]["target_column"] = c2.selectbox("Balance to forecast (dependent variable)", num,
-                                                      index=num.index(P["bank"]["target_column"]) if P["bank"]["target_column"] in num else 0)
+            if PT:
+                c2.markdown(f"**Target**: {tsel}, modelled as **{_tf.get(tsel, 'dlog')}** (the targets and their "
+                            "transforms are set in ①)")
+            else:
+                P["bank"]["target_column"] = c2.selectbox("Balance to forecast (dependent variable)", num,
+                                                          index=num.index(P["bank"]["target_column"]) if P["bank"]["target_column"] in num else 0)
             if S.get("master_target_used") and multi_key(P["bank"]["target_column"]) != multi_key(S["master_target_used"]):
                 st.warning(f"The literature and metadata are those of '{S['master_target_used']}' from the master file. "
                            "To forecast another column with its own literature, choose it in ① and read the files again.")
@@ -1390,17 +1454,20 @@ if mode == "New data set":
                     raise StopIteration                           # the panel preview above replaces it
                 from src.utils.io import read_table, to_quarters
                 bk = read_table(P["bank"]["file"], P["bank"]["sheet"])
-                y = pd.to_numeric(bk[P["bank"]["target_column"]], errors="coerce")
+                _yc = tsel or P["bank"]["target_column"]
+                _diff = bool(PT) and _tf.get(tsel) == "diff"
+                y = pd.to_numeric(bk[_yc], errors="coerce")
                 y.index = to_quarters(bk[P["bank"]["date_column"]])
                 y = (y.groupby(level=0).last() if P["bank"]["frequency"] == "M" else y).dropna().sort_index()
-                g = (np.log(y).diff() * 100).rename("q/q growth (%)")
+                g = (y.diff() if _diff else np.log(y).diff() * 100).rename("q/q change" if _diff else "q/q growth (%)")
                 y.index, g.index = y.index.astype(str), g.index.astype(str)
                 p1, p2 = st.columns(2)
-                p1.markdown(f"**{P['bank']['target_column']}**, {y.index[0]} to {y.index[-1]} ({len(y)} quarters)")
-                p1.line_chart(y.rename("balance"))
-                p2.markdown(f"**Quarterly log growth (%)**: mean {g.mean():.2f}, s.d. {g.std():.2f} (before removing one-off events)")
+                p1.markdown(f"**{_yc}**, {y.index[0]} to {y.index[-1]} ({len(y)} quarters)")
+                p1.line_chart(y.rename("level" if _diff else "balance"))
+                p2.markdown(f"**{'Quarterly change' if _diff else 'Quarterly log growth (%)'}**: mean {g.mean():.2f}, "
+                            f"s.d. {g.std():.2f} (before removing one-off events)")
                 p2.bar_chart(g.dropna())
-                if (y <= 0).any():
+                if (y <= 0).any() and not _diff:
                     st.error("This column has zero or negative values: the model needs a positive balance (it uses log growth).")
             except StopIteration:
                 pass
@@ -1446,34 +1513,34 @@ if mode == "New data set":
             P["deflator"] = c3.selectbox("Price index (deflator)", [None] + series, index=([None] + series).index(dfl),
                                          format_func=lambda x: "none (no real transforms)" if x is None else x)
 
-            st.subheader("Literature concepts → your series")
+            st.subheader("Literature concepts → your series" + (f" · {tsel}" if tsel else ""))
             st.caption("The published models refer to concepts. Pick your series for each; leave empty or untick to leave a concept out. "
                        "The four core concepts feed most theory-based models.")
-            lit = P["lit"].copy()
+            lit = L["lit"].copy()
             lit["include"] = lit["include"].astype(str).str.lower().isin(["yes", "y", "true", "1"])
             opts = series + [c[0] for c in P["constructed"]]
             show = lit[["concept", "include", "series_name", "core", "expected_sign", "setup_note"]].rename(
                 columns={"series_name": "your series", "setup_note": "how it was matched"})
-            ed = st.data_editor(show, hide_index=True, use_container_width=True, key="lit_edit",
+            ed = st.data_editor(show, hide_index=True, use_container_width=True, key="lit_edit" + _tk,
                                 disabled=["concept", "core", "expected_sign", "how it was matched"],
                                 column_config={"your series": st.column_config.SelectboxColumn(options=opts),
                                                "include": st.column_config.CheckboxColumn()})
-            P["lit"]["series_name"] = ed["your series"].values
-            P["lit"]["include"] = ["yes" if v else "no" for v in ed["include"]]
-            st.subheader("Published models to compare (from your workbook)")
+            L["lit"]["series_name"] = ed["your series"].values
+            L["lit"]["include"] = ["yes" if v else "no" for v in ed["include"]]
+            st.subheader("Published models to compare" + (f" · {tsel}" if tsel else " (from your workbook)"))
             st.caption("One row per driver; rows with the same model name form one model. The variable is a concept above "
                        "or one of your series. Mark the rows of one model as core: the theory core used by the hybrids, "
                        "regime-switching, ARIMAX and the networks. Add or delete rows here; the workbook is saved with the config.")
             from src.features.transforms import parse_feature
-            csg = dict(zip(P["lit"]["concept_id"].astype(str), pd.to_numeric(P["lit"]["expected_sign"], errors="coerce")))
+            csg = dict(zip(L["lit"]["concept_id"].astype(str), pd.to_numeric(L["lit"]["expected_sign"], errors="coerce")))
             mrows = [{"model": m["name"], "source": m.get("source", ""), "variable": parse_feature(f)[0],
                       "transform": parse_feature(f)[1], "lag": parse_feature(f)[2],
                       "expected_sign": (m.get("signs") or {}).get(f, csg.get(parse_feature(f)[0])), "core": bool(m.get("core"))}
-                     for m in P["lit_models"] for f in m["features"]]
+                     for m in L["lit_models"] for f in m["features"]]
             TRS = ["dlog", "yoy", "dlog2", "acc", "gap", "rdlog", "ryoy", "diff", "diff2", "diff4", "lvl", "rgap"]
             med = st.data_editor(pd.DataFrame(mrows, columns=["model", "variable", "transform", "lag", "expected_sign", "core", "source"]),
-                                 hide_index=True, use_container_width=True, num_rows="dynamic", key="lit_models_edit",
-                                 column_config={"variable": st.column_config.SelectboxColumn(options=list(P["lit"]["concept_id"]) + opts),
+                                 hide_index=True, use_container_width=True, num_rows="dynamic", key="lit_models_edit" + _tk,
+                                 column_config={"variable": st.column_config.SelectboxColumn(options=list(L["lit"]["concept_id"]) + opts),
                                                 "transform": st.column_config.SelectboxColumn(options=TRS),
                                                 "lag": st.column_config.NumberColumn(min_value=0, max_value=8, step=1),
                                                 "expected_sign": st.column_config.SelectboxColumn(options=[1, -1, 0], help="+1 or -1: the sign the literature expects in this model; flagged in the diagnostics if the estimate disagrees"),
@@ -1488,22 +1555,25 @@ if mode == "New data set":
                 if g["core"].fillna(False).astype(bool).any():
                     spec["core"] = True
                 new_models.append(spec)
-            P["lit_models"] = new_models
-            if sum(1 for m in new_models if m.get("core")) != 1:
+            L["lit_models"] = new_models
+            if PT and not new_models:
+                st.caption(f"No literature models for {tsel}: its literature and hybrid models are left out. Add rows "
+                           "above (the variable is one of your series) to compare a published model.")
+            elif sum(1 for m in new_models if m.get("core")) != 1:
                 st.warning("Mark exactly one model as core.")
-            st.subheader("Literature settings (from your workbook)")
+            st.subheader("Literature settings" + (f" · {tsel}" if tsel else " (from your workbook)"))
             st.caption("The error-correction model, the channels hybrid, the regime threshold and the sign rule. "
                        "Saved in the workbook's settings sheet.")
             from src.models.literature import SETTINGS
             cur = {k: d for k, d, _ in SETTINGS}
-            cur.update(P.get("lit_settings") or {})
+            cur.update(L.get("lit_settings") or {})
             def _cell(v):                                   # Excel TRUE/FALSE and empty cells as plain text
                 if isinstance(v, bool):
                     return "yes" if v else "no"
                 return "" if v is None or (isinstance(v, float) and v != v) else str(v)
             sdf = pd.DataFrame([(k, _cell(cur.get(k, d)), mng) for k, d, mng in SETTINGS], columns=["setting", "value", "meaning"])
-            sed = st.data_editor(sdf, hide_index=True, use_container_width=True, disabled=["setting", "meaning"], key="lit_settings_edit")
-            P["lit_settings"] = {k: ("" if pd.isna(v) else str(v)) for k, v in zip(sed["setting"], sed["value"])}
+            sed = st.data_editor(sdf, hide_index=True, use_container_width=True, disabled=["setting", "meaning"], key="lit_settings_edit" + _tk)
+            L["lit_settings"] = {k: ("" if pd.isna(v) else str(v)) for k, v in zip(sed["setting"], sed["value"])}
             with st.expander(f"Constructed variables ({len(P['constructed'])})"):
                 for c in P["constructed"]:
                     st.markdown(f"**{c[0]}** = `{c[1]}` — {c[2]}")
@@ -1530,20 +1600,24 @@ if mode == "New data set":
             ov = S["ov"]
             ov["sample.reestimate_every"] = str(c3.selectbox("Re-estimate every", [1, 2, 4], index=2, format_func=lambda x: f"{x} quarter(s)"))
             t1, t2, t3 = st.columns(3)
+            if kind == "system":
+                t1, t2, t3 = st.empty(), st.empty(), st.empty()   # each target's transform and name: ① and ②
+                st.caption("Each target's transform and name are set in ①; its literature in ②. Everything else "
+                           "below applies to every target.")
             from src.utils.multi import suggest_form
             try:
                 _sug = suggest_form(P["bank"]["target_column"], P["series"])
             except Exception:
                 _sug = "auto"
-            ov["target.transform"] = t1.selectbox(
+            ov["target.transform"] = "auto" if kind == "system" else t1.selectbox(
                 "How the target is modelled", ["auto", "dlog", "diff"], index=2 if _sug == "diff" else 0,
                 format_func=lambda k: {"auto": "auto (log growth if always positive)", "dlog": "log growth (balances, volumes)",
                                        "diff": "quarterly change (interest rates, spreads)"}[k],
                 help="diff: errors are in the target's units (percentage points for a rate) instead of percent")
-            lab_ = t2.text_input("Target name (titles, deck)", value="")
+            lab_ = "" if kind == "system" else t2.text_input("Target name (titles, deck)", value="")
             if lab_:
                 ov["target.label"] = setup.yq(lab_)
-            un_ = t3.text_input("Units", value="")
+            un_ = "" if kind == "system" else t3.text_input("Units", value="")
             if un_:
                 ov["target.units"] = setup.yq(un_)
             c1, c2, c3 = st.columns(3)
@@ -1779,8 +1853,29 @@ if mode == "New data set":
                 st.success(f"Saved `{setup.rel(path)}` and `{setup.rel(lit_path)}`")
                 S["sys_saved"] = None
                 if _st:
+                    per = None
+                    if S.get("PT"):                       # every target's own literature (②) and metadata
+                        from src.models.literature import write_workbook
+                        import yaml as _y
+                        sg = _y.safe_load(str(S.get("ov", {}).get("models.same_growth", "[]"))) or []
+                        per = {}
+                        for i, r in enumerate(_st):
+                            Q = S["PT"].get(r["column"])
+                            if Q is None:
+                                continue
+                            if i == 0:
+                                per[r["column"]] = {"literature": lit_path, "metadata": P["metadata"]["file"]}
+                                continue
+                            lp = None
+                            if Q["lit_models"]:
+                                lp = os.path.join(HERE, "config", f"{name}__{sys_name(r.get('name') or r['column'])}_literature.xlsx")
+                                write_workbook(lp, Q["lit_models"], Q["lit"].drop(columns=["setup_note"], errors="ignore"),
+                                               Q.get("lit_settings"), Q.get("lit_refs"))
+                            ids = set(Q["lit"]["concept_id"].astype(str)) if len(Q["lit"]) else set()
+                            per[r["column"]] = {"literature": lp, "metadata": Q["meta_file"],
+                                                "same_growth": [v for v in sg if v in ids or v in P["base"].columns]}
                     sp = write_system_config(P, name, path, _st, links, master=S.get("sys_master_file"),
-                                             lit_first=lit_path)
+                                             lit_first=lit_path, per_target=per)
                     S["sys_saved"] = sp
                     st.success(f"Saved the system `{setup.rel(sp)}`")
             if S.get("saved") == cfg_path and os.path.exists(cfg_path):
