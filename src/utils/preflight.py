@@ -478,14 +478,15 @@ def check(cfg):
             for _, r in t[inc].iterrows():
                 nm, cid = r["series_name"], r["concept_id"]
                 is_core = bool(core.loc[_])
-                if not nm and not is_core:
-                    rep.add(OK, "literature", f"{cid}: not mapped (the models that use it go without it)")
-                elif not nm:
-                    rep.add(ERROR, "literature", f"concept '{cid}'{' (core)' if is_core else ''} has no series_name",
-                            "put your series name in the series_name column, or include = no")
-                elif nm not in names:
-                    rep.add(ERROR if is_core else WARN, "literature", f"concept '{cid}' -> '{nm}' is not in the macro data",
-                            "fix the name in series_name (it must match a macro column exactly)")
+                if not nm:                      # no series: not used, the models go without it
+                    rep.add(WARN if is_core else OK, "literature",
+                            f"{cid}{' (core)' if is_core else ''}: no series_name - not used (the models that use it go "
+                            "without it)", "map it to one of your series in series_name to use it" if is_core else "")
+                elif nm not in names:           # a series your macro data does not have: not used either
+                    rep.add(WARN, "literature", f"{cid}{' (core)' if is_core else ''} -> '{nm}' is not in the macro data - "
+                            "not used (the models that use it go without it)",
+                            "if you have it, fix the name (it must match a macro column exactly; with a literature master: "
+                            "your_name in macro_names)")
                 else:
                     rep.add(OK, "literature", f"{cid} -> {nm}" + (" (core)" if is_core else ""))
     return rep

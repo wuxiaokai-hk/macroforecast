@@ -175,6 +175,13 @@ class Context:
         self.macro, self.meta = add_constructed(cfg, self.macro, self.meta)
         from ..models import literature as lit          # the literature table: names, signs, include flags
         self.lit_table = lit.load(cfg)
+        if self.lit_table is not None:                  # a concept whose series is not in your macro data: not used
+            cols = set().union(*[set(d.columns) for d in self.macro.values()])
+            gone = self.lit_table["active"] & ~self.lit_table["mnemonic"].isin(cols)
+            if gone.any():
+                log(f"  {int(gone.sum())} literature concept(s) map to a series not in your macro data and are not used: "
+                    f"{list(self.lit_table.loc[gone, 'concept_id'])[:6]}")
+                self.lit_table.loc[gone, "active"] = False
         if self.lit_table is not None and (cfg.get("literature") or {}).get("apply_signs_to_metadata", True):
             self.meta = lit.apply_signs(self.meta, self.lit_table, log)
         self.base = self.macro[cfg["data"]["macro"]["base_scenario"]]
