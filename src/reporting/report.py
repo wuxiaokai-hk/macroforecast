@@ -20,6 +20,12 @@ plt.rcParams.update({
 })
 
 
+
+def _target_form():
+    """How the target is modelled, for the report: log change or change (from src.utils.target)."""
+    from ..utils import target as _tg
+    return "log change" if _tg.is_log() else "change (diff)"
+
 def write_tables(folder, tables):
     """Write each table as CSV and all of them as sheets of tables.xlsx (with sized columns).
 
@@ -233,7 +239,7 @@ def summary_md(path, cfg, results, comparison, diag, overlap):
     hz = cfg["sample"]["report_horizons"]
     L = [f"# Forecasting run: {cfg['run_name']}", "",
          f"Config: `{cfg['config_file']}`  ",
-         f"Target: `{cfg['data']['bank']['target_column']}` (organic quarterly log change). "
+         f"Target: `{cfg['data']['bank']['target_column']}` (organic quarterly {_target_form()}). "
          f"Estimation {cfg['sample']['estimation_start']}–{cfg['sample']['hist_end']}; backtest origins from "
          f"{cfg['sample']['backtest_start']}, 1–{H} quarters ahead; models compared at {', '.join(map(str, hz))} quarters.", ""]
     for r in results:

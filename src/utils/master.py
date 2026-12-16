@@ -35,6 +35,13 @@ Your financial data in ONE place: the `target_names` sheet lists every target of
 ...). Write the name of the column in your data in `your_name`; blank = you do not have it, and it is skipped. You
 may forecast only a few of them.
 
+The master built by Bank-Financial-Analysis (litbuild.py) works as it is: its derived sheets are Excel formulas stored
+with their values (pandas reads the values), target_names has form (dlog / diff) and units, concepts.include is
+already 'no' for a series not in your data, and metadata rows it marks 'not used: not in your data' (no your_name) are
+left out of the target's metadata here, as are its helper columns (concept_row, sign_input, sign_input_reason,
+reason_base). Its macro_names also holds one sign column per target; those columns are not read here (the signs
+are already in metadata).
+
 Adding what the master does not have (rows at the bottom, `source` left empty):
     target_names  a new target: target (a new name), your_name, form (dlog for balances, diff for rates), units,
                   label, and like = an existing target whose literature and expected signs it borrows (blank = no
@@ -50,6 +57,9 @@ import pandas as pd
 
 NAMES_SHEET = "macro_names"
 TARGET_SHEET = "target_names"
+
+# helper columns of the Bank-Financial-Analysis master's metadata (the pieces of its sign formula): not metadata
+HELPER_META = ("concept_row", "sign_input", "sign_input_reason", "reason_base")
 
 WB_SHEETS = {"models": "models", "concepts": "concepts", "settings": "settings", "how_to_fill": "how to fill"}
 
@@ -298,6 +308,9 @@ def extract(path, target, folder, names=None):
             m = m.assign(expected_sign=0).reset_index(drop=True)
         else:
             m = rows("metadata")
+        if "sign_reason" in m:                       # series the master marks as not in your data (no your_name)
+            m = m[~m["sign_reason"].astype(str).str.startswith("not used")]
+        m = m.drop(columns=[c for c in HELPER_META if c in m])
         m = m[[c for c in m.columns if c in ("mnemonic", "expected_sign") or m[c].notna().any()]]   # other targets' columns
         nm = new_macro(path)
         if len(nm):                                  # series you added in macro_names

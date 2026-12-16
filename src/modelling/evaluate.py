@@ -155,7 +155,8 @@ def diagnostics(ctx, model, P):
            "BIC": round(r.bic, 1), "max p-value of drivers": round(max([r.pvalues[f] for f in feats] or [np.nan]), 4),
            "max VIF": round(float(np.max(vif(exog[feats].values))) if len(feats) > 1 else 1.0, 2),
            "Ljung-Box p (4)": round(lb[0], 3), "Ljung-Box p (8)": round(lb[1], 3),
-           "Breusch-Pagan p": round(het_breuschpagan(e, r.model.exog)[1], 3),
+           "Breusch-Pagan p": (round(het_breuschpagan(e, r.model.exog)[1], 3)   # needs a driver besides the constant
+                               if r.model.exog.shape[1] >= 2 else np.nan),
            "Jarque-Bera p": round(jarque_bera(e)[1], 3), "Durbin-Watson": round(durbin_watson(e), 2),
            "CUSUM p": round(cus, 3), "wrong-sign drivers": ", ".join(wrong) or "none"}
     if hasattr(model, "eg_p"):
