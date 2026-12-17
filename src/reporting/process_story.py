@@ -142,7 +142,10 @@ class Story:
     # ------------------------------------------------------------------------------------------------- reading
     def read(self, *p):
         f = os.path.join(self.out, *p)
-        return pd.read_csv(f) if os.path.exists(f) else pd.DataFrame()
+        try:
+            return pd.read_csv(f) if os.path.exists(f) else pd.DataFrame()
+        except pd.errors.EmptyDataError:              # a table with no rows (e.g. nothing passed a step)
+            return pd.DataFrame()
 
     def add(self, part, title, takeaway="", what=(), why=(), result=(), read="", numbers=(), chart=None,
             table=None, table_note="", kind="content"):
@@ -212,6 +215,7 @@ class Story:
         self.yearend, self.scen, self.paths, self.mlist = (R("comparison", f) for f in (
             "5_scenario_yearend.csv", "6_scenario_forecasts.csv", "7_coefficient_paths.csv", "9_model_list.csv"))
         self.litstat, self.btf = R("comparison", "10_literature_variables.csv"), R("comparison", "12_backtest_forecasts.csv")
+        self.dneeds = R("comparison", "14_data_needs.csv")
         self.forms = R("common", "stationarity_tests.csv")
         self.a1, self.a2, self.a3, self.a4, self.a5, self.a6 = (R("screen_first", f) for f in (
             "A1_screen_all.csv", "A2_screen_best_per_variable.csv", "A3_clusters.csv", "A4_shortlist.csv",
@@ -293,7 +297,7 @@ class Story:
                   self.s_signs, self.s_literature, self.s_transforms, self.s_stationarity, self.s_lags,
                   self.s_funnel, self.s_screen, self.s_bestform, self.s_clusters, self.s_shortlist, self.s_en,
                   self.s_stability, self.s_bayes, self.s_factors, self.s_stable, self.s_focus, self.s_search_rules, self.s_search_rank, self.s_search_pick, self.s_families, self.s_twins,
-                  self.s_backtest_design, self.s_one_origin, self.s_all_origins, self.s_leaderboard,
+                  self.s_backtest_design, self.s_one_origin, self.s_all_origins, self.s_leaderboard, self.s_data_needs,
                   self.s_by_horizon, self.s_oos_design, self.s_oos_gap, self.s_oos_vintages, self.s_driver_stability, self.s_holdout,
                   self.s_scorecard, self.s_rec_model, self.s_rec_effects, self.s_rec_fit, self.s_coef_paths, self.s_diagnostics,
                   self.s_scen_inputs, self.s_scen_forecast, self.s_contrib, self.s_scen_check,
@@ -1126,6 +1130,32 @@ class Story:
                       "defend; but theory or a flexible model may still use it well. Running both lets the tests "
                       "decide which matters more for each model."],
                  result=res, table=Tt)
+
+    def s_data_needs(self):
+        D = self.dneeds
+        if D.empty:
+            return
+        short = D[~D["enough_data"].astype(bool)]
+        has = int(D.loc[D["unit"] == "quarters", "has"].iloc[0]) if (D["unit"] == "quarters").any() else 0
+        dn = self.cfg.get("data_needs") or {}
+        tab = short.rename(columns={"model": "Model", "family": "Family", "coefficients": "Coefficients",
+                                    "needs": "Needs", "has": "Has", "unit": "Unit"})[
+            ["Model", "Family", "Coefficients", "Needs", "Has", "Unit"]] if len(short) else None
+        self.add("7. Testing", f"Enough data? {len(short)} of {len(D)} models are short of it" if len(short) else
+                 f"Enough data? Every model has enough ({has} quarters in the smallest training sample)",
+                 "A model fitted on too few quarters can look accurate by chance: those short of data are flagged and "
+                 "not recommended." if len(short) else "No model is asked to learn more than the data can support.",
+                 what=[f"Each model is judged on the smallest sample it is trained on in the backtest: {has} quarters "
+                       "(estimation start to the first backtest origin).",
+                       f"Linear models need {dn.get('per_coefficient', 5):g} quarters per coefficient (plus one per "
+                       "one-off quarter), at least 20; time-series models at least 16; machine learning 60; regime "
+                       "switching 60; deep learning 80; AI foundation models 12 (pre-trained); combinations enough "
+                       "backtest origins to learn their weights."],
+                 why=["The more parameters a model estimates, the more data it needs before its accuracy means "
+                      "anything: with few quarters, flexible models fit the noise."],
+                 result=[f"{r.model}: needs {r.needs} {r.unit}, has {r.has}" for r in short.head(10).itertuples()],
+                 read=("Mode: " + str(dn.get("mode", "flag")) + " (data_needs.mode: flag = run but not recommended, "
+                       "skip = not run)."), table=tab)
 
     def s_leaderboard(self):
         base = self.comp.copy()

@@ -291,6 +291,11 @@ bayes_first:                        # approach C: Bayesian model averaging over 
   rep_tolerance: 0.75
   average: {enabled: true, mass: 0.9, max_models: 20}   # 'Bayesian model average': top models up to 90% probability
 
+data_needs:                       # is each model's smallest training sample big enough? (src/models/data_needs.py)
+  mode: flag                      # flag: run, mark and do not recommend models short of data; skip: do not run them
+  per_coefficient: 5              # linear models: quarters per estimated coefficient (+1 per one-off quarter, >= 20)
+  minimum: {}                     # override by family, e.g. {Machine learning: 40, Deep learning: 100}
+
 final_model:                        # shared final step for both approaches
   min_vars: 1
   max_vars: 3                       # audience wants fewer than 4 drivers

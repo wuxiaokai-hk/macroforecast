@@ -16,6 +16,7 @@ The searchable version with examples from the last run is `docs/reference.html`.
 - [src/modelling/search.py](#srcmodellingsearchpy)
 - [src/models/autoardl.py](#srcmodelsautoardlpy)
 - [src/models/combination.py](#srcmodelscombinationpy)
+- [src/models/data_needs.py](#srcmodelsdataneedspy)
 - [src/models/deep.py](#srcmodelsdeeppy)
 - [src/models/ecm.py](#srcmodelsecmpy)
 - [src/models/foundation.py](#srcmodelsfoundationpy)
@@ -129,7 +130,7 @@ The full pipeline: data -> features -> both selection approaches -> model zoo ->
 
 **Config:** `approaches`, `cache.dir`, `cache.enabled`, `data.bank.target_column`, `en_first.stability.threshold`, `factors`, `features.deflator`, `impact`, `literature`, `models.horizon_combination`, `out_dir`, `run_name`, `sample.horizon`, `sample.report_horizons`, `save`, `stability`
 
-**Calls:** `all_features`, `candidate_forms`, `run`, `evaluate`, `horizon_summary`, `buckets`, `by_horizon`, `combine`, `describe`, `final_choice`, `scenarios`, `build`, `selection_info`, `wanted`, `has_formula`, `write`, `best_per_family`, `chart_family_bars`, `chart_horizon`, `chart_regimes`, `chart_scenarios`, `chart_stability`, `scenario_models`, `summary_md`, `write_tables`, `build`, `score`, `why_text`, `StepCache`, `StepCache.write_manifest`, `hash_code`, `hash_frame`, `hash_obj`, `Context`, `log`, `save_all`, `snapshot`, `add_story`
+**Calls:** `all_features`, `candidate_forms`, `run`, `evaluate`, `horizon_summary`, `assess`, `skip`, `buckets`, `by_horizon`, `combine`, `describe`, `final_choice`, `scenarios`, `build`, `selection_info`, `wanted`, `has_formula`, `write`, `best_per_family`, `chart_family_bars`, `chart_horizon`, `chart_regimes`, `chart_scenarios`, `chart_stability`, `scenario_models`, `summary_md`, `write_tables`, `build`, `score`, `why_text`, `StepCache`, `StepCache.write_manifest`, `hash_code`, `hash_frame`, `hash_obj`, `Context`, `log`, `save_all`, `snapshot`, `add_story`
 
 **Called by:** `main`
 
@@ -1983,7 +1984,7 @@ Forecast origins: from sample.backtest_start to sample.backtest_end (default: th
 
 **Config:** `sample.backtest_end`, `sample.backtest_start`, `sample.backtest_step`
 
-**Called by:** `backtest`, `exhaustive_search`, `core_plus_addons`, `backtest`, `quick_error`, `_model_steps`, `sur_backtest`, `vecm_backtest`, `run`, `bvarx_backtest`, `joint_backtest`, `backtest`
+**Called by:** `backtest`, `exhaustive_search`, `sample_sizes`, `core_plus_addons`, `backtest`, `quick_error`, `_model_steps`, `sur_backtest`, `vecm_backtest`, `run`, `bvarx_backtest`, `joint_backtest`, `backtest`
 
 <sub>src/modelling/search.py:13</sub>
 
@@ -2764,6 +2765,128 @@ Part of the model interface (see src/models/zoo.py): weighted average of the mem
 **Calls:** `ARDL.forecast`
 
 <sub>src/models/combination.py:123</sub>
+
+
+## src/models/data_needs.py
+
+Does each model have enough data? A model is judged on the smallest sample it is trained on: in the rolling backtest
+the first origin's window (estimation start to the first backtest origin), which is shorter than the full history.
+
+### `settings`
+
+```python
+settings(cfg)
+```
+
+| argument | default | meaning |
+|---|---|---|
+| `cfg` |  | the run configuration (from load_config). |
+
+**Config:** `data_needs`
+
+**Called by:** `assess`, `skip`
+
+<sub>src/models/data_needs.py:28</sub>
+
+### `sample_sizes`
+
+```python
+sample_sizes(ctx)
+```
+
+(full estimation sample, smallest training sample = up to the first backtest origin, backtest origins).
+
+| argument | default | meaning |
+|---|---|---|
+| `ctx` |  | the Context: loaded data, organic growth, scenarios, metadata and the estimation window. |
+
+**Calls:** `backtest_origins`
+
+**Called by:** `assess`, `skip`
+
+<sub>src/models/data_needs.py:34</sub>
+
+### `coefficients`
+
+```python
+coefficients(m, n_dummies=0, dummy_names=())
+```
+
+Coefficients a model estimates, not counting one-off dummies (each uses up only its own quarter): counted after fitting (linear models), else estimated from its drivers.
+
+| argument | default | meaning |
+|---|---|---|
+| `m` |  |  |
+| `n_dummies` | `0` |  |
+| `dummy_names` | `()` |  |
+
+**Called by:** `assess`, `need`
+
+<sub>src/models/data_needs.py:43</sub>
+
+### `need`
+
+```python
+need(m, st, n_dummies=0, origins_needed=False, dummy_names=())
+```
+
+(quarters needed, what drives the requirement) for a model. One-off dummies add one quarter each.
+
+| argument | default | meaning |
+|---|---|---|
+| `m` |  |  |
+| `st` |  |  |
+| `n_dummies` | `0` |  |
+| `origins_needed` | `False` |  |
+| `dummy_names` | `()` |  |
+
+**Calls:** `coefficients`
+
+**Called by:** `assess`, `skip`
+
+<sub>src/models/data_needs.py:60</sub>
+
+### `assess`
+
+```python
+assess(cfg, ctx, models, log=print)
+```
+
+One row per model: coefficients, quarters needed, the smallest training sample, enough data or not.
+
+| argument | default | meaning |
+|---|---|---|
+| `cfg` |  | the run configuration (from load_config). |
+| `ctx` |  | the Context: loaded data, organic growth, scenarios, metadata and the estimation window. |
+| `models` |  |  |
+| `log` | `print` | function used to print progress messages. |
+
+**Calls:** `coefficients`, `need`, `sample_sizes`, `settings`
+
+**Called by:** `run`
+
+<sub>src/models/data_needs.py:84</sub>
+
+### `skip`
+
+```python
+skip(cfg, ctx, models, log=print)
+```
+
+data_needs.mode skip: the models short of data are left out before fitting. Returns the models kept.
+
+| argument | default | meaning |
+|---|---|---|
+| `cfg` |  | the run configuration (from load_config). |
+| `ctx` |  | the Context: loaded data, organic growth, scenarios, metadata and the estimation window. |
+| `models` |  |  |
+| `log` | `print` | function used to print progress messages. |
+
+**Calls:** `need`, `sample_sizes`, `settings`
+
+**Called by:** `run`
+
+<sub>src/models/data_needs.py:110</sub>
 
 
 ## src/models/deep.py
@@ -8343,7 +8466,7 @@ Reads a run and builds its sections.
 | `out` |  | the run's output folder. |
 | `charts` |  | folder for the PNGs. |
 
-**Config:** `bayes_first`, `data.bank.target_column`, `data.events`, `data.macro.base_scenario`, `data.macro.scenarios`, `en_first`, `features`, `final_model`, `impact`, `oos`, `recommend`, `sample.backtest_start`, `sample.backtest_step`, `sample.balance_at_origin`, `sample.balance_forecast`, `sample.bic`, `sample.covid_window`, `sample.date`, `sample.dlog_forecast`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.forecast_balance`, `sample.hist_end`, `sample.horizon`, `sample.horizon_q`, `sample.oos_mape_pct`, `sample.origin`, `sample.reestimate_every`, `sample.report_horizons`, `screen_first`, `target`
+**Config:** `bayes_first`, `data.bank.target_column`, `data.events`, `data.macro.base_scenario`, `data.macro.scenarios`, `data_needs`, `en_first`, `features`, `final_model`, `impact`, `oos`, `recommend`, `sample.backtest_start`, `sample.backtest_step`, `sample.balance_at_origin`, `sample.balance_forecast`, `sample.bic`, `sample.covid_window`, `sample.date`, `sample.dlog_forecast`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.forecast_balance`, `sample.hist_end`, `sample.horizon`, `sample.horizon_q`, `sample.oos_mape_pct`, `sample.origin`, `sample.reestimate_every`, `sample.report_horizons`, `screen_first`, `target`
 
 **Called by:** `make`
 
@@ -8400,9 +8523,9 @@ add(part, title, takeaway='', what=(), why=(), result=(), read='', numbers=(), c
 | `table_note` | `''` |  |
 | `kind` | `'content'` |  |
 
-**Called by:** `Story.s_all_origins`, `Story.s_backtest_design`, `Story.s_bayes`, `Story.s_bestform`, `Story.s_by_horizon`, `Story.s_clusters`, `Story.s_coef_paths`, `Story.s_contrib`, `Story.s_diagnostics`, `Story.s_driver_stability`, `Story.s_en`, `Story.s_events`, `Story.s_factors`, `Story.s_families`, `Story.s_focus`, `Story.s_funnel`, `Story.s_glossary`, `Story.s_holdout`, `Story.s_impact_attribution`, `Story.s_impact_headline`, `Story.s_impact_reliability`, `Story.s_impact_responses`, `Story.s_impact_whatif`, `Story.s_lags`, `Story.s_leaderboard`, `Story.s_limits`, `Story.s_literature`, `Story.s_macro`, `Story.s_one_origin`, `Story.s_oos_design`, `Story.s_oos_gap`, `Story.s_oos_vintages`, `Story.s_overview`, `Story.s_question`, `Story.s_rec_effects`, `Story.s_rec_fit`, `Story.s_rec_model`, `Story.s_recommend`, `Story.s_scen_check`, `Story.s_scen_forecast`, `Story.s_scen_inputs`, `Story.s_scorecard`, `Story.s_screen`, `Story.s_search_pick`, `Story.s_search_rank`, `Story.s_search_rules`, `Story.s_settings`, `Story.s_shortlist`, `Story.s_signs`, `Story.s_stability`, `Story.s_stable`, `Story.s_stationarity`, `Story.s_target`, `Story.s_title`, `Story.s_transforms`, `Story.s_twins`
+**Called by:** `Story.s_all_origins`, `Story.s_backtest_design`, `Story.s_bayes`, `Story.s_bestform`, `Story.s_by_horizon`, `Story.s_clusters`, `Story.s_coef_paths`, `Story.s_contrib`, `Story.s_data_needs`, `Story.s_diagnostics`, `Story.s_driver_stability`, `Story.s_en`, `Story.s_events`, `Story.s_factors`, `Story.s_families`, `Story.s_focus`, `Story.s_funnel`, `Story.s_glossary`, `Story.s_holdout`, `Story.s_impact_attribution`, `Story.s_impact_headline`, `Story.s_impact_reliability`, `Story.s_impact_responses`, `Story.s_impact_whatif`, `Story.s_lags`, `Story.s_leaderboard`, `Story.s_limits`, `Story.s_literature`, `Story.s_macro`, `Story.s_one_origin`, `Story.s_oos_design`, `Story.s_oos_gap`, `Story.s_oos_vintages`, `Story.s_overview`, `Story.s_question`, `Story.s_rec_effects`, `Story.s_rec_fit`, `Story.s_rec_model`, `Story.s_recommend`, `Story.s_scen_check`, `Story.s_scen_forecast`, `Story.s_scen_inputs`, `Story.s_scorecard`, `Story.s_screen`, `Story.s_search_pick`, `Story.s_search_rank`, `Story.s_search_rules`, `Story.s_settings`, `Story.s_shortlist`, `Story.s_signs`, `Story.s_stability`, `Story.s_stable`, `Story.s_stationarity`, `Story.s_target`, `Story.s_title`, `Story.s_transforms`, `Story.s_twins`
 
-<sub>src/reporting/process_story.py:147</sub>
+<sub>src/reporting/process_story.py:150</sub>
 
 ### `Story.fig`
 
@@ -8418,7 +8541,7 @@ fig(name, w=9, h=4.4)
 
 **Called by:** `Story.s_all_origins`, `Story.s_backtest_design`, `Story.s_bayes`, `Story.s_by_horizon`, `Story.s_coef_paths`, `Story.s_contrib`, `Story.s_driver_stability`, `Story.s_factors`, `Story.s_funnel`, `Story.s_impact_attribution`, `Story.s_impact_headline`, `Story.s_leaderboard`, `Story.s_macro`, `Story.s_one_origin`, `Story.s_oos_gap`, `Story.s_oos_vintages`, `Story.s_overview`, `Story.s_rec_effects`, `Story.s_scen_forecast`, `Story.s_scorecard`, `Story.s_screen`, `Story.s_search_rank`, `Story.s_search_rules`, `Story.s_signs`, `Story.s_stability`, `Story.s_stable`, `Story.s_stationarity`, `SystemStory.s_by_target`, `SystemStory.s_overall`, `SystemStory.s_ratios`, `SystemStory.s_sur`
 
-<sub>src/reporting/process_story.py:154</sub>
+<sub>src/reporting/process_story.py:157</sub>
 
 ### `Story.save`
 
@@ -8433,7 +8556,7 @@ save(f, path)
 
 **Called by:** `Story.s_all_origins`, `Story.s_backtest_design`, `Story.s_bayes`, `Story.s_by_horizon`, `Story.s_coef_paths`, `Story.s_contrib`, `Story.s_driver_stability`, `Story.s_factors`, `Story.s_funnel`, `Story.s_impact_attribution`, `Story.s_impact_headline`, `Story.s_impact_responses`, `Story.s_leaderboard`, `Story.s_macro`, `Story.s_one_origin`, `Story.s_oos_gap`, `Story.s_oos_vintages`, `Story.s_overview`, `Story.s_rec_effects`, `Story.s_rec_fit`, `Story.s_scen_forecast`, `Story.s_scen_inputs`, `Story.s_scorecard`, `Story.s_screen`, `Story.s_search_rank`, `Story.s_search_rules`, `Story.s_signs`, `Story.s_stability`, `Story.s_stable`, `Story.s_stationarity`, `Story.s_target`
 
-<sub>src/reporting/process_story.py:158</sub>
+<sub>src/reporting/process_story.py:161</sub>
 
 ### `Story.label`
 
@@ -8451,7 +8574,7 @@ Plain label of a feature: 'House price index, Ontario: quarterly growth, 1 quart
 
 **Called by:** `Story.s_factors`, `Story.s_rec_model`, `Story.s_recommend`, `Story.s_screen`, `Story.s_stable`
 
-<sub>src/reporting/process_story.py:164</sub>
+<sub>src/reporting/process_story.py:167</sub>
 
 ### `Story.short`
 
@@ -8468,7 +8591,7 @@ short(f, n=46)
 
 **Called by:** `Story._term`, `Story.s_bayes`, `Story.s_clusters`, `Story.s_coef_paths`, `Story.s_contrib`, `Story.s_en`, `Story.s_focus`, `Story.s_rec_effects`, `Story.s_rec_fit`, `Story.s_scen_inputs`, `Story.s_scorecard`, `Story.s_screen`, `Story.s_search_pick`, `Story.s_search_rank`, `Story.s_shortlist`, `Story.s_stability`, `Story.s_stable`, `Story.s_twins`
 
-<sub>src/reporting/process_story.py:175</sub>
+<sub>src/reporting/process_story.py:178</sub>
 
 ### `Story.load`
 
@@ -8482,7 +8605,7 @@ load()
 
 **Called by:** `Story.build`
 
-<sub>src/reporting/process_story.py:185</sub>
+<sub>src/reporting/process_story.py:188</sub>
 
 ### `Story._n_vars`
 
@@ -8496,7 +8619,7 @@ _n_vars(s)
 
 **Called by:** `Story.load`
 
-<sub>src/reporting/process_story.py:279</sub>
+<sub>src/reporting/process_story.py:283</sub>
 
 ### `Story.err`
 
@@ -8512,7 +8635,7 @@ err(v)
 
 **Called by:** `Story.s_all_origins`, `Story.s_leaderboard`, `Story.s_limits`, `Story.s_oos_gap`, `Story.s_oos_vintages`, `Story.s_rec_model`, `Story.s_recommend`, `Story.s_scorecard`, `Story.s_search_pick`, `Story.s_search_rank`, `Story.s_twins`
 
-<sub>src/reporting/process_story.py:286</sub>
+<sub>src/reporting/process_story.py:290</sub>
 
 ### `Story.build`
 
@@ -8522,7 +8645,7 @@ build()
 
 **Calls:** `Story.load`
 
-<sub>src/reporting/process_story.py:290</sub>
+<sub>src/reporting/process_story.py:294</sub>
 
 ### `Story.s_title`
 
@@ -8532,7 +8655,7 @@ s_title()
 
 **Calls:** `Story.add`
 
-<sub>src/reporting/process_story.py:310</sub>
+<sub>src/reporting/process_story.py:314</sub>
 
 ### `Story.s_question`
 
@@ -8544,7 +8667,7 @@ s_question()
 
 **Calls:** `Story.add`, `plural`
 
-<sub>src/reporting/process_story.py:319</sub>
+<sub>src/reporting/process_story.py:323</sub>
 
 ### `Story.s_overview`
 
@@ -8554,7 +8677,7 @@ s_overview()
 
 **Calls:** `Story.add`, `Story.fig`, `Story.save`, `_wrap`, `num`, `Report.text`
 
-<sub>src/reporting/process_story.py:346</sub>
+<sub>src/reporting/process_story.py:350</sub>
 
 ### `Story.s_target`
 
@@ -8566,7 +8689,7 @@ s_target()
 
 **Calls:** `Story.add`, `Story.save`, `plural`
 
-<sub>src/reporting/process_story.py:385</sub>
+<sub>src/reporting/process_story.py:389</sub>
 
 ### `Story.s_events`
 
@@ -8578,7 +8701,7 @@ s_events()
 
 **Calls:** `Story.add`, `plural`, `read_table`, `to_quarters`
 
-<sub>src/reporting/process_story.py:424</sub>
+<sub>src/reporting/process_story.py:428</sub>
 
 ### `Story.s_macro`
 
@@ -8590,7 +8713,7 @@ s_macro()
 
 **Calls:** `Story.add`, `Story.fig`, `Story.save`, `Report.text`
 
-<sub>src/reporting/process_story.py:461</sub>
+<sub>src/reporting/process_story.py:465</sub>
 
 ### `Story.s_signs`
 
@@ -8600,7 +8723,7 @@ s_signs()
 
 **Calls:** `Story.add`, `Story.fig`, `Story.save`
 
-<sub>src/reporting/process_story.py:491</sub>
+<sub>src/reporting/process_story.py:495</sub>
 
 ### `Story.s_literature`
 
@@ -8610,7 +8733,7 @@ s_literature()
 
 **Calls:** `Story.add`, `plural`
 
-<sub>src/reporting/process_story.py:522</sub>
+<sub>src/reporting/process_story.py:526</sub>
 
 ### `Story.s_transforms`
 
@@ -8620,7 +8743,7 @@ s_transforms()
 
 **Calls:** `Story.add`, `tr_words`
 
-<sub>src/reporting/process_story.py:546</sub>
+<sub>src/reporting/process_story.py:550</sub>
 
 ### `Story.s_stationarity`
 
@@ -8630,7 +8753,7 @@ s_stationarity()
 
 **Calls:** `Story.add`, `Story.fig`, `Story.save`, `tr_words`, `Report.text`
 
-<sub>src/reporting/process_story.py:564</sub>
+<sub>src/reporting/process_story.py:568</sub>
 
 ### `Story.s_lags`
 
@@ -8640,7 +8763,7 @@ s_lags()
 
 **Calls:** `Story.add`
 
-<sub>src/reporting/process_story.py:590</sub>
+<sub>src/reporting/process_story.py:594</sub>
 
 ### `Story.s_funnel`
 
@@ -8650,7 +8773,7 @@ s_funnel()
 
 **Calls:** `Story._rule`, `Story.add`, `Story.fig`, `Story.save`, `Report.text`
 
-<sub>src/reporting/process_story.py:606</sub>
+<sub>src/reporting/process_story.py:610</sub>
 
 ### `Story._rule`
 
@@ -8665,7 +8788,7 @@ _rule(T, key)
 
 **Called by:** `Story.s_funnel`, `Story.s_search_pick`
 
-<sub>src/reporting/process_story.py:645</sub>
+<sub>src/reporting/process_story.py:649</sub>
 
 ### `Story.s_screen`
 
@@ -8675,7 +8798,7 @@ s_screen()
 
 **Calls:** `Story.add`, `Story.fig`, `Story.label`, `Story.save`, `Story.short`
 
-<sub>src/reporting/process_story.py:652</sub>
+<sub>src/reporting/process_story.py:656</sub>
 
 ### `Story.s_bestform`
 
@@ -8685,7 +8808,7 @@ s_bestform()
 
 **Calls:** `Story.add`, `tr_words`
 
-<sub>src/reporting/process_story.py:686</sub>
+<sub>src/reporting/process_story.py:690</sub>
 
 ### `Story.s_clusters`
 
@@ -8697,7 +8820,7 @@ s_clusters()
 
 **Calls:** `Story.add`, `Story.short`
 
-<sub>src/reporting/process_story.py:706</sub>
+<sub>src/reporting/process_story.py:710</sub>
 
 ### `Story.s_shortlist`
 
@@ -8707,7 +8830,7 @@ s_shortlist()
 
 **Calls:** `Story.add`, `Story.short`
 
-<sub>src/reporting/process_story.py:729</sub>
+<sub>src/reporting/process_story.py:733</sub>
 
 ### `Story.s_en`
 
@@ -8719,7 +8842,7 @@ s_en()
 
 **Calls:** `Story.add`, `Story.short`
 
-<sub>src/reporting/process_story.py:744</sub>
+<sub>src/reporting/process_story.py:748</sub>
 
 ### `Story.s_stability`
 
@@ -8731,7 +8854,7 @@ s_stability()
 
 **Calls:** `Story.add`, `Story.fig`, `Story.save`, `Story.short`
 
-<sub>src/reporting/process_story.py:768</sub>
+<sub>src/reporting/process_story.py:772</sub>
 
 ### `Story.s_bayes`
 
@@ -8743,7 +8866,7 @@ s_bayes()
 
 **Calls:** `Story.add`, `Story.fig`, `Story.save`, `Story.short`
 
-<sub>src/reporting/process_story.py:797</sub>
+<sub>src/reporting/process_story.py:801</sub>
 
 ### `Story.s_search_rules`
 
@@ -8755,7 +8878,7 @@ s_search_rules()
 
 **Calls:** `Story.add`, `Story.fig`, `Story.save`, `_wrapl`, `Report.text`
 
-<sub>src/reporting/process_story.py:839</sub>
+<sub>src/reporting/process_story.py:843</sub>
 
 ### `Story.s_search_rank`
 
@@ -8767,7 +8890,7 @@ s_search_rank()
 
 **Calls:** `Story.add`, `Story.err`, `Story.fig`, `Story.save`, `Story.short`
 
-<sub>src/reporting/process_story.py:885</sub>
+<sub>src/reporting/process_story.py:889</sub>
 
 ### `Story.s_search_pick`
 
@@ -8779,7 +8902,7 @@ s_search_pick()
 
 **Calls:** `Story._rule`, `Story.add`, `Story.err`, `Story.short`, `plural`
 
-<sub>src/reporting/process_story.py:920</sub>
+<sub>src/reporting/process_story.py:924</sub>
 
 ### `Story.s_families`
 
@@ -8789,7 +8912,7 @@ s_families()
 
 **Calls:** `Story.add`
 
-<sub>src/reporting/process_story.py:954</sub>
+<sub>src/reporting/process_story.py:958</sub>
 
 ### `Story.s_backtest_design`
 
@@ -8801,7 +8924,7 @@ s_backtest_design()
 
 **Calls:** `Story.add`, `Story.fig`, `Story.save`, `Report.text`
 
-<sub>src/reporting/process_story.py:979</sub>
+<sub>src/reporting/process_story.py:983</sub>
 
 ### `Story.s_one_origin`
 
@@ -8811,7 +8934,7 @@ s_one_origin()
 
 **Calls:** `Story.add`, `Story.fig`, `Story.save`
 
-<sub>src/reporting/process_story.py:1017</sub>
+<sub>src/reporting/process_story.py:1021</sub>
 
 ### `Story.s_all_origins`
 
@@ -8821,7 +8944,7 @@ s_all_origins()
 
 **Calls:** `Story.add`, `Story.err`, `Story.fig`, `Story.save`
 
-<sub>src/reporting/process_story.py:1060</sub>
+<sub>src/reporting/process_story.py:1064</sub>
 
 ### `Story.s_twins`
 
@@ -8831,7 +8954,19 @@ s_twins()
 
 **Calls:** `Story.add`, `Story.err`, `Story.read`, `Story.short`
 
-<sub>src/reporting/process_story.py:1091</sub>
+<sub>src/reporting/process_story.py:1095</sub>
+
+### `Story.s_data_needs`
+
+```python
+s_data_needs()
+```
+
+**Config:** `data_needs`
+
+**Calls:** `Story.add`
+
+<sub>src/reporting/process_story.py:1134</sub>
 
 ### `Story.s_leaderboard`
 
@@ -8841,7 +8976,7 @@ s_leaderboard()
 
 **Calls:** `Story.add`, `Story.err`, `Story.fig`, `Story.save`
 
-<sub>src/reporting/process_story.py:1130</sub>
+<sub>src/reporting/process_story.py:1160</sub>
 
 ### `Story.s_by_horizon`
 
@@ -8851,7 +8986,7 @@ s_by_horizon()
 
 **Calls:** `Story.add`, `Story.fig`, `Story.save`
 
-<sub>src/reporting/process_story.py:1162</sub>
+<sub>src/reporting/process_story.py:1192</sub>
 
 ### `Story.s_oos_design`
 
@@ -8863,7 +8998,7 @@ s_oos_design()
 
 **Calls:** `Story.add`
 
-<sub>src/reporting/process_story.py:1200</sub>
+<sub>src/reporting/process_story.py:1230</sub>
 
 ### `Story.s_oos_vintages`
 
@@ -8873,7 +9008,7 @@ s_oos_vintages()
 
 **Calls:** `Story.add`, `Story.err`, `Story.fig`, `Story.read`, `Story.save`
 
-<sub>src/reporting/process_story.py:1222</sub>
+<sub>src/reporting/process_story.py:1252</sub>
 
 ### `Story.s_oos_gap`
 
@@ -8883,7 +9018,7 @@ s_oos_gap()
 
 **Calls:** `Story.add`, `Story.err`, `Story.fig`, `Story.save`
 
-<sub>src/reporting/process_story.py:1260</sub>
+<sub>src/reporting/process_story.py:1290</sub>
 
 ### `Story.s_driver_stability`
 
@@ -8893,7 +9028,7 @@ s_driver_stability()
 
 **Calls:** `Story.add`, `Story.fig`, `Story.save`
 
-<sub>src/reporting/process_story.py:1306</sub>
+<sub>src/reporting/process_story.py:1336</sub>
 
 ### `Story.s_holdout`
 
@@ -8905,7 +9040,7 @@ s_holdout()
 
 **Calls:** `Story.add`
 
-<sub>src/reporting/process_story.py:1339</sub>
+<sub>src/reporting/process_story.py:1369</sub>
 
 ### `Story.s_rec_model`
 
@@ -8915,7 +9050,7 @@ s_rec_model()
 
 **Calls:** `Story._term`, `Story.add`, `Story.err`, `Story.label`
 
-<sub>src/reporting/process_story.py:1358</sub>
+<sub>src/reporting/process_story.py:1388</sub>
 
 ### `Story._term`
 
@@ -8931,7 +9066,7 @@ _term(t)
 
 **Called by:** `Story.s_rec_model`
 
-<sub>src/reporting/process_story.py:1396</sub>
+<sub>src/reporting/process_story.py:1426</sub>
 
 ### `Story.s_rec_effects`
 
@@ -8941,7 +9076,7 @@ s_rec_effects()
 
 **Calls:** `Story.add`, `Story.fig`, `Story.save`, `Story.short`, `_wrapl`
 
-<sub>src/reporting/process_story.py:1405</sub>
+<sub>src/reporting/process_story.py:1435</sub>
 
 ### `Story.s_rec_fit`
 
@@ -8953,7 +9088,7 @@ s_rec_fit()
 
 **Calls:** `feature_matrix`, `Story.add`, `Story.save`, `Story.short`, `parse`
 
-<sub>src/reporting/process_story.py:1432</sub>
+<sub>src/reporting/process_story.py:1462</sub>
 
 ### `Story.s_coef_paths`
 
@@ -8963,7 +9098,7 @@ s_coef_paths()
 
 **Calls:** `Story.add`, `Story.fig`, `Story.save`, `Story.short`
 
-<sub>src/reporting/process_story.py:1463</sub>
+<sub>src/reporting/process_story.py:1493</sub>
 
 ### `Story.s_diagnostics`
 
@@ -8973,7 +9108,7 @@ s_diagnostics()
 
 **Calls:** `Story.add`
 
-<sub>src/reporting/process_story.py:1493</sub>
+<sub>src/reporting/process_story.py:1523</sub>
 
 ### `Story.s_scen_inputs`
 
@@ -8985,7 +9120,7 @@ s_scen_inputs()
 
 **Calls:** `feature_matrix`, `Story.add`, `Story.save`, `Story.short`, `_wrapl`, `parse`
 
-<sub>src/reporting/process_story.py:1531</sub>
+<sub>src/reporting/process_story.py:1561</sub>
 
 ### `Story.s_scen_forecast`
 
@@ -8995,7 +9130,7 @@ s_scen_forecast()
 
 **Calls:** `Story.add`, `Story.fig`, `Story.save`
 
-<sub>src/reporting/process_story.py:1556</sub>
+<sub>src/reporting/process_story.py:1586</sub>
 
 ### `Story.s_contrib`
 
@@ -9009,7 +9144,7 @@ Forecast growth taken apart: constant + persistence x last growth + coefficient 
 
 **Calls:** `feature_matrix`, `BankFeatures.array`, `Story.add`, `Story.fig`, `Story.save`, `Story.short`
 
-<sub>src/reporting/process_story.py:1591</sub>
+<sub>src/reporting/process_story.py:1621</sub>
 
 ### `Story.s_scen_check`
 
@@ -9019,7 +9154,7 @@ s_scen_check()
 
 **Calls:** `all`, `Story.add`
 
-<sub>src/reporting/process_story.py:1653</sub>
+<sub>src/reporting/process_story.py:1683</sub>
 
 ### `Story.s_limits`
 
@@ -9029,7 +9164,7 @@ s_limits()
 
 **Calls:** `Story.add`, `Story.err`
 
-<sub>src/reporting/process_story.py:1679</sub>
+<sub>src/reporting/process_story.py:1709</sub>
 
 ### `Story.s_scorecard`
 
@@ -9041,7 +9176,7 @@ s_scorecard()
 
 **Calls:** `Story.add`, `Story.err`, `Story.fig`, `Story.save`, `Story.short`
 
-<sub>src/reporting/process_story.py:1702</sub>
+<sub>src/reporting/process_story.py:1732</sub>
 
 ### `Story.s_recommend`
 
@@ -9051,7 +9186,7 @@ s_recommend()
 
 **Calls:** `Story.add`, `Story.err`, `Story.label`
 
-<sub>src/reporting/process_story.py:1750</sub>
+<sub>src/reporting/process_story.py:1780</sub>
 
 ### `Story._ex_name`
 
@@ -9061,7 +9196,7 @@ _ex_name()
 
 **Called by:** `Story.s_impact_attribution`, `Story.s_impact_responses`, `Story.s_impact_whatif`
 
-<sub>src/reporting/process_story.py:1773</sub>
+<sub>src/reporting/process_story.py:1803</sub>
 
 ### `Story._hm`
 
@@ -9073,7 +9208,7 @@ _hm()
 
 **Called by:** `Story.s_impact_attribution`, `Story.s_impact_headline`
 
-<sub>src/reporting/process_story.py:1779</sub>
+<sub>src/reporting/process_story.py:1809</sub>
 
 ### `Story._label`
 
@@ -9087,7 +9222,7 @@ _label(concept)
 
 **Called by:** `Story.s_impact_headline`
 
-<sub>src/reporting/process_story.py:1784</sub>
+<sub>src/reporting/process_story.py:1814</sub>
 
 ### `Story.s_impact_headline`
 
@@ -9097,7 +9232,7 @@ s_impact_headline()
 
 **Calls:** `sentence`, `Story._hm`, `Story._label`, `Story.add`, `Story.fig`, `Story.save`, `_wrapl`
 
-<sub>src/reporting/process_story.py:1788</sub>
+<sub>src/reporting/process_story.py:1818</sub>
 
 ### `Story._chosen`
 
@@ -9111,7 +9246,7 @@ _chosen(model)
 
 **Called by:** `Story.s_factors`, `Story.s_stable`
 
-<sub>src/reporting/process_story.py:1830</sub>
+<sub>src/reporting/process_story.py:1860</sub>
 
 ### `Story.s_factors`
 
@@ -9121,7 +9256,7 @@ s_factors()
 
 **Calls:** `Story._chosen`, `Story.add`, `Story.fig`, `Story.label`, `Story.save`
 
-<sub>src/reporting/process_story.py:1834</sub>
+<sub>src/reporting/process_story.py:1864</sub>
 
 ### `Story.s_stable`
 
@@ -9131,7 +9266,7 @@ s_stable()
 
 **Calls:** `Story._chosen`, `Story.add`, `Story.fig`, `Story.label`, `Story.save`, `Story.short`
 
-<sub>src/reporting/process_story.py:1862</sub>
+<sub>src/reporting/process_story.py:1892</sub>
 
 ### `Story.s_focus`
 
@@ -9141,7 +9276,7 @@ s_focus()
 
 **Calls:** `Story.add`, `Story.short`
 
-<sub>src/reporting/process_story.py:1894</sub>
+<sub>src/reporting/process_story.py:1924</sub>
 
 ### `Story.s_impact_responses`
 
@@ -9151,7 +9286,7 @@ s_impact_responses()
 
 **Calls:** `Story._ex_name`, `Story.add`, `Story.save`
 
-<sub>src/reporting/process_story.py:1920</sub>
+<sub>src/reporting/process_story.py:1950</sub>
 
 ### `Story.s_impact_reliability`
 
@@ -9161,7 +9296,7 @@ s_impact_reliability()
 
 **Calls:** `Story.add`
 
-<sub>src/reporting/process_story.py:1959</sub>
+<sub>src/reporting/process_story.py:1989</sub>
 
 ### `Story.s_impact_attribution`
 
@@ -9171,7 +9306,7 @@ s_impact_attribution()
 
 **Calls:** `Story._ex_name`, `Story._hm`, `Story.add`, `Story.fig`, `Story.save`
 
-<sub>src/reporting/process_story.py:1982</sub>
+<sub>src/reporting/process_story.py:2012</sub>
 
 ### `Story.s_impact_whatif`
 
@@ -9181,7 +9316,7 @@ s_impact_whatif()
 
 **Calls:** `Story._ex_name`, `Story.add`
 
-<sub>src/reporting/process_story.py:2023</sub>
+<sub>src/reporting/process_story.py:2053</sub>
 
 ### `Story.s_glossary`
 
@@ -9191,7 +9326,7 @@ s_glossary()
 
 **Calls:** `Story.add`
 
-<sub>src/reporting/process_story.py:2045</sub>
+<sub>src/reporting/process_story.py:2075</sub>
 
 ### `Story.s_settings`
 
@@ -9201,7 +9336,7 @@ s_settings()
 
 **Calls:** `Story.add`
 
-<sub>src/reporting/process_story.py:2072</sub>
+<sub>src/reporting/process_story.py:2102</sub>
 
 ### `_wrap`
 
@@ -9216,7 +9351,7 @@ _wrap(s, n)
 
 **Called by:** `Story.s_overview`, `_wrapl`
 
-<sub>src/reporting/process_story.py:2089</sub>
+<sub>src/reporting/process_story.py:2119</sub>
 
 ### `_wrapl`
 
@@ -9233,7 +9368,7 @@ _wrapl(s, n)
 
 **Called by:** `Story.s_impact_headline`, `Story.s_rec_effects`, `Story.s_scen_inputs`, `Story.s_search_rules`
 
-<sub>src/reporting/process_story.py:2100</sub>
+<sub>src/reporting/process_story.py:2130</sub>
 
 
 ## src/reporting/report.py
@@ -10908,7 +11043,7 @@ settings(cfg)
 
 **Called by:** `score`
 
-<sub>src/selection/scorecard.py:49</sub>
+<sub>src/selection/scorecard.py:50</sub>
 
 ### `_transparency`
 
@@ -10927,7 +11062,7 @@ _transparency(name, family, model, table)
 
 **Called by:** `score`
 
-<sub>src/selection/scorecard.py:58</sub>
+<sub>src/selection/scorecard.py:59</sub>
 
 ### `_n_drivers`
 
@@ -10942,7 +11077,7 @@ _n_drivers(model, drivers_text)
 
 **Called by:** `score`
 
-<sub>src/selection/scorecard.py:69</sub>
+<sub>src/selection/scorecard.py:70</sub>
 
 ### `_outcome_codes`
 
@@ -10960,7 +11095,7 @@ Series whose theme is another outcome of the economy (same rule as the explanato
 
 **Called by:** `score`
 
-<sub>src/selection/scorecard.py:79</sub>
+<sub>src/selection/scorecard.py:80</sub>
 
 ### `_codes`
 
@@ -10975,7 +11110,7 @@ _codes(model, drivers_text)
 
 **Called by:** `score`
 
-<sub>src/selection/scorecard.py:96</sub>
+<sub>src/selection/scorecard.py:97</sub>
 
 ### `score`
 
@@ -10996,13 +11131,13 @@ Score every model and pick the recommended one.
 
 **Returns:** DataFrame scorecard sorted best first (eligible first), or None.
 
-**Config:** `data.macro.base_scenario`, `impact`, `sample.horizon`
+**Config:** `data.macro.base_scenario`, `impact`, `recommend`, `sample.horizon`
 
 **Calls:** `all`, `check`, `_codes`, `_n_drivers`, `_outcome_codes`, `_transparency`, `settings`, `write`
 
 **Called by:** `run`, `run`
 
-<sub>src/selection/scorecard.py:106</sub>
+<sub>src/selection/scorecard.py:107</sub>
 
 ### `why_text`
 
@@ -11018,7 +11153,7 @@ why_text(row, W, col)
 
 **Called by:** `run`, `run`, `write`
 
-<sub>src/selection/scorecard.py:216</sub>
+<sub>src/selection/scorecard.py:222</sub>
 
 ### `write`
 
@@ -11041,7 +11176,7 @@ write(S, cfg, run_dir, basis, col, W, st, log)
 
 **Called by:** `score`
 
-<sub>src/selection/scorecard.py:224</sub>
+<sub>src/selection/scorecard.py:230</sub>
 
 ### `chart`
 
@@ -11057,7 +11192,7 @@ chart(S, path, W)
 
 **Called by:** `write`
 
-<sub>src/selection/scorecard.py:264</sub>
+<sub>src/selection/scorecard.py:270</sub>
 
 
 ## src/selection/screening.py

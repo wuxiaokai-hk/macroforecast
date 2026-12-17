@@ -43,7 +43,8 @@ TRANSPARENCY = {"Benchmark": 1.0, "Literature": 1.0, "Data-driven": 1.0, "Explan
                 "Regime switching": 0.6, "Horizon combination": 0.5, "Machine learning": 0.2, "Deep learning": 0.1,
                 "AI foundation model": 0.1}
 DEFAULTS = {"weights": {"accuracy": 0.5, "interpretation": 0.25, "sensitivity": 0.25}, "max_error_ratio": 1.5,
-            "min_coverage": 0.25, "max_drivers": 5, "transparency": {}, "require_stable": True}
+            "min_coverage": 0.25, "max_drivers": 5, "transparency": {}, "require_stable": True,
+                       "allow_data_hungry": False}
 
 
 def settings(cfg):
@@ -125,6 +126,8 @@ def score(cfg, models, ranking, run_dir, basis, log=print):
     if R.empty:
         return None
     full = R[R["complete_origins"].fillna(True).astype(bool)] if "complete_origins" in R else R
+    if "enough_data" in full and not (cfg.get("recommend") or {}).get("allow_data_hungry", False):
+        full = full[full["enough_data"].fillna(True).astype(bool)]       # nor models short of data
     best_err = float((full if len(full) else R)[col].min())     # the yardstick: only models scored on every origin
     rd = lambda *p: pd.read_csv(os.path.join(run_dir, *p)) if os.path.exists(os.path.join(run_dir, *p)) \
         else pd.DataFrame()  # noqa: E731
@@ -191,6 +194,9 @@ def score(cfg, models, ranking, run_dir, basis, log=print):
         if "complete_origins" in r.index and pd.notna(r["complete_origins"]) and not bool(r["complete_origins"]):
             why_not.append(f"scored at only {int(r.get('origins_scored', 0))} out-of-sample origins "
                            f"({float(r.get('share_of_benchmark_origins', 0)):.0%} of the benchmark's)")
+        if "enough_data" in r.index and pd.notna(r["enough_data"]) and not bool(r["enough_data"]) \
+                and not st.get("allow_data_hungry", False):           # src/models/data_needs.py
+            why_not.append(f"too little data: {r.get('data_note', '')}")
         if st.get("require_stable", True) and m is not None:      # explosive / unit-root / no error correction
             stb = stability.check(m)
             if stb and not stb["stable"]:

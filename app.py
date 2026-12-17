@@ -2062,7 +2062,17 @@ with tabs[4]:
         impact_section(out, cfg_path)
         formula_section(out)
         st.subheader("Rolling backtest' (drivers chosen with all the data: optimistic for data-driven models)")
-        st.dataframe(friendly(comp.sort_values(f"avg_1_{H}_pct")[cols]), hide_index=True, use_container_width=True)
+        _c = comp.sort_values(f"avg_1_{H}_pct")
+        if "enough_data" in _c:
+            _short = _c[~_c["enough_data"].fillna(True).astype(bool)]
+            _c = _c.assign(**{"enough data": _c["enough_data"].map({True: "yes", False: "⚠ no"}).fillna("yes")})
+            cols = cols + ["enough data", "data_note"]
+            if len(_short):
+                st.warning(f"{len(_short)} model(s) were fitted on too little data for their size and are not "
+                           f"recommended: {', '.join(_short['model'].head(6))}"
+                           + (" ..." if len(_short) > 6 else "") + ". Their accuracy can be luck. (data_needs in the "
+                           "config: mode flag or skip, quarters per coefficient, minimum per family.)")
+        st.dataframe(friendly(_c[[c for c in cols if c in _c.columns]]), hide_index=True, use_container_width=True)
         imgs = [p for p in [os.path.join(out, "comparison", "model_comparison.png"), os.path.join(out, "comparison", "scenarios.png"),
                             os.path.join(out, "oos", "oos_mape_by_horizon.png"), os.path.join(out, "oos", "holdout.png"),
                             os.path.join(out, "comparison", "regimes.png")] if os.path.exists(p)]

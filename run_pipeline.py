@@ -163,6 +163,9 @@ def run(cfg, args):
         log("  every data-driven approach was skipped: only the benchmarks, literature and other models run")
     sel = {r_a: zoo.selection_info(r_a, r) for r_a, r in zip(approaches, results)}
     models, notes, extra = zoo.build(cfg, ctx, sel, log)
+    from src.models import data_needs
+    models = data_needs.skip(cfg, ctx, models, log)      # data_needs.mode skip: models short of data not run
+    notes = notes[notes["model"].isin([m.name for m in models])].reset_index(drop=True)
     log(f"  {len(models)} models: " + ", ".join(f"{k} {v}" for k, v in notes["family"].value_counts(sort=False).items()))
     ev_code = hash_code("modelling/ardl.py", "modelling/evaluate.py", "modelling/search.py", "features/transforms.py",
                         "models/ecm.py", "models/ml.py", "models/combination.py", "models/foundation.py",
@@ -217,6 +220,22 @@ def run(cfg, args):
     comp = comp.merge(notes[["model", "drivers", "how it is specified", "source"]], on="model", how="left")
     comp["avg_bias_1_%d_pct" % H] = by_h.groupby("model", sort=False)["bias_exCOVID_pct"].mean().reindex(comp["model"]).values
     comp = comp.round(3)
+    _fit = {}                                            # fitted on all the data: their coefficients can be counted
+    for k, v in ev.items():
+        try:
+            _fit[k] = pickle.loads(v["fitted"]) if v.get("fitted") is not None else None
+        except Exception:
+            _fit[k] = None
+    _byname = {m.name: m for m in models}
+    _dm = {k: (_fit.get(k) or _byname.get(k)) for k in comp["model"] if (_fit.get(k) or _byname.get(k)) is not None}
+    for k in comp["model"]:
+        if k not in _dm and str(comp.loc[comp["model"] == k, "family"].iloc[0]) == horizon.FAMILY:
+            _dm[k] = type("HC", (), {"family": horizon.FAMILY, "name": k})()
+    DN = data_needs.assess(cfg, ctx, _dm, log)
+    if len(DN):
+        comp = comp.merge(DN[["model", "enough_data", "data_note"]], on="model", how="left")
+        comp["enough_data"] = comp["enough_data"].fillna(True).astype(bool)
+        comp["data_note"] = comp["data_note"].fillna("")
     diag = pd.DataFrame([v["diagnostics"] for v in ev.values()] + hc_extra.get("diag", []))
     drivers = pd.concat([v["drivers"] for v in ev.values()] + hc_extra.get("drivers", []))
     scen = pd.concat([v["scenarios"] for v in ev.values()] + ([hc_extra["scen"]] if len(hc_extra.get("scen", [])) else []))
@@ -231,7 +250,8 @@ def run(cfg, args):
     cdir = os.path.join(out, "comparison")
     tables = {"1_model_comparison": comp, "2_backtest_by_horizon": by_h.round(4), "3_drivers": drivers,
               "4_diagnostics": diag, "5_scenario_yearend": yearend, "6_scenario_forecasts": scen,
-              "7_coefficient_paths": coef_paths, "9_model_list": notes, "12_backtest_forecasts": tests.round(6)}
+              "7_coefficient_paths": coef_paths, "9_model_list": notes, "12_backtest_forecasts": tests.round(6),
+              "14_data_needs": DN}
     if hc_choices is not None:
         tables["13_horizon_choices"] = hc_choices
     for k, v in extra.items():

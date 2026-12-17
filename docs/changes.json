@@ -5,7 +5,7 @@
   "changed": "2026-11-25"
  },
  "run_pipeline.run": {
-  "hash": "597efa1bc72b",
+  "hash": "2a1faa0a64d1",
   "added": "",
   "changed": "2026-12-16"
  },
@@ -3285,7 +3285,7 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story": {
-  "hash": "7bf498d44708",
+  "hash": "65ac07017ed1",
   "added": "2026-11-18",
   "changed": "2026-12-16"
  },
@@ -3295,9 +3295,9 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story.read": {
-  "hash": "42c659872ccf",
+  "hash": "6871d4d0e037",
   "added": "2026-11-18",
-  "changed": "2026-11-18"
+  "changed": "2026-12-16"
  },
  "src.reporting.process_story.Story.add": {
   "hash": "56cd284b72ce",
@@ -3325,9 +3325,9 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story.load": {
-  "hash": "77a2cd747997",
+  "hash": "f06eaf4b3786",
   "added": "2026-11-18",
-  "changed": "2026-12-02"
+  "changed": "2026-12-16"
  },
  "src.reporting.process_story.Story._n_vars": {
   "hash": "17e5a66aab1b",
@@ -3340,9 +3340,9 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story.build": {
-  "hash": "4f4c509bd619",
+  "hash": "44304d01f649",
   "added": "2026-11-18",
-  "changed": "2026-11-25"
+  "changed": "2026-12-16"
  },
  "src.reporting.process_story.Story.s_title": {
   "hash": "13ff62fcb0d8",
@@ -4440,9 +4440,9 @@
   "changed": "2026-11-25"
  },
  "src.selection.scorecard.score": {
-  "hash": "29aac8f7d68e",
+  "hash": "2e7538ea89f1",
   "added": "2026-11-25",
-  "changed": "2026-12-02"
+  "changed": "2026-12-16"
  },
  "src.selection.scorecard.why_text": {
   "hash": "50aa2d993aa6",
@@ -5019,97 +5019,42 @@
   "added": "2026-12-16",
   "changed": "2026-12-16"
  },
+ "src.models.data_needs.settings": {
+  "hash": "18ab233d22c2",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.data_needs.sample_sizes": {
+  "hash": "a4533e54cc2b",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.data_needs.coefficients": {
+  "hash": "03eb637cc47b",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.data_needs.need": {
+  "hash": "45680cd3abe8",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.data_needs.assess": {
+  "hash": "40ae155693d0",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.data_needs.skip": {
+  "hash": "cbf0e63007a7",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.reporting.process_story.Story.s_data_needs": {
+  "hash": "13a51e6a6222",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
  "_log": [
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.process_story.Story.s_rec_model",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.process_story.Story.s_scorecard",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.scorecard.score",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "run_pipeline.main",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "run_pipeline.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "run_oos.main",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors.settings",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors.slug",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors.member_kind",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors.member_values",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors.spec_for",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors.values",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors.activate",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors._t_best_lag",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors.build",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors.attach",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.transforms.transform",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.transforms.candidate_forms",
-   "what": "changed"
-  },
   {
    "date": "2026-11-25",
    "id": "src.features.transforms.all_features",
@@ -6519,6 +6464,96 @@
    "date": "2026-12-16",
    "id": "src.system.structure.backtest",
    "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "run_pipeline.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.data_needs.settings",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.data_needs.sample_sizes",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.data_needs.coefficients",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.data_needs.need",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.data_needs.assess",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.data_needs.skip",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.selection.scorecard.score",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.data_needs.coefficients",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.data_needs.need",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.data_needs.assess",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.data_needs.skip",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.data_needs.need",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.process_story.Story",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.process_story.Story.read",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.process_story.Story.load",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.process_story.Story.build",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.process_story.Story.s_data_needs",
+   "what": "added"
   }
  ]
 }

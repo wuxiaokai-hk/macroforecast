@@ -1186,6 +1186,17 @@ Tables in `outputs/<run>/bayes_first/`: `C1_bma_settings` (prior, models visited
 2. Rank the survivors by out-of-sample balance error in the rolling backtest.
 3. Choose the simplest model within 5% of the best.
 
+**Enough data?** (`src/models/data_needs.py`)
+
+Every model is judged on the smallest sample it's trained on: in the rolling backtest, the quarters from the estimation start to the first backtest origin. A short history, or a late backtest start, makes this much smaller than the full sample. The minimums:
+- **Linear models** (ARDL, error correction, auto-ARDL, literature, hybrid, data-driven): `data_needs.per_coefficient` (5) quarters per estimated coefficient, plus one per one-off quarter, and never fewer than 20. Coefficients are counted on the fitted model, so an auto-ARDL's chosen lags count.
+- **Time-series models** (Theta, ARIMA): the same rule, never fewer than 16. **Benchmarks:** 12.
+- **Machine learning:** 60 (and 10 per input). **Regime switching:** 60. **Deep learning:** 80.
+- **AI foundation models:** 12, since they're pre-trained and only need a context window.
+- **Combinations that learn weights from past errors:** as many backtest origins as their window. **Horizon combinations:** 8 origins.
+
+With `data_needs.mode: flag` (the default), every model runs. A model short of data is marked in the model comparison (`enough_data`, `data_note`; table `comparison/14_data_needs.csv`), the app warns about it, and the process story has a section on it. It's left out of the recommendation and of the "best error" yardstick; set `recommend.allow_data_hungry: true` to allow it. With `mode: skip`, such models aren't run, judged before fitting from their drivers. Override a family's minimum with `data_needs.minimum: {Machine learning: 40}`.
+
 **Evaluation** (`src/modelling/evaluate.py`)
 - Rolling backtest 1–9 quarters ahead, with dummy quarters excluded from the error.
 - Residual diagnostics.
