@@ -133,6 +133,35 @@ def load_metadata(cfg):
     return df.set_index("mnemonic")
 
 
+def load_financial(cfg, log=print):
+    """The financial variables you chose from the bank file (financial.columns): their quarterly changes, log growth
+    (x100) for a series that is always positive, plain change otherwise. Used by src/models/financial.py.
+
+    Returns:
+        DataFrame (quarters x 'FIN.<column>'), empty when none are chosen.
+    """
+    cols = [c for c in ((cfg.get("financial") or {}).get("columns") or []) if c != cfg["data"]["bank"]["target_column"]]
+    if not cols:
+        return pd.DataFrame()
+    b = cfg["data"]["bank"]
+    df = read_table(b["file"], b["sheet"])
+    miss = [c for c in cols if c not in df.columns]
+    if miss:
+        log(f"  financial variables not in the bank file, left out: {miss}")
+    out = {}
+    q = to_quarters(df[b["date_column"]])
+    for c in [c for c in cols if c in df.columns]:
+        v = pd.Series(pd.to_numeric(df[c], errors="coerce").values, index=q)
+        v = v.groupby(level=0).last() if b["frequency"].upper() == "M" else v[~v.index.duplicated(keep="last")]
+        v = v.sort_index().loc[:pd.Period(cfg["sample"]["hist_end"], freq="Q")]
+        pos = v.dropna()
+        out[f"FIN.{c}"] = (np.log(v).diff() * 100) if len(pos) and (pos > 0).all() else v.diff()
+    F = pd.DataFrame(out)
+    if len(F.columns):
+        log(f"  financial variables (their values at each forecast origin, direct forecasts): {list(F.columns)}")
+    return F
+
+
 def drop_duplicates(macro, meta, log=print):
     """A variable listed twice (two metadata rows, or two columns of a scenario file) would be ambiguous: keep the
     first and say which. Two rows typically come from a literature master whose macro_names gives two of its codes
@@ -190,6 +219,7 @@ class Context:
         self.level = level
         from . import zeros
         self.zero_info = zeros.info(level, cfg, level.attrs.get("leading_zeros", 0))
+        self.financial = load_financial(cfg, log)
         _zl = zeros.describe(self.zero_info, level.index[0] if len(level) else None)
         if _zl:
             log(_zl)

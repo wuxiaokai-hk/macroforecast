@@ -29,8 +29,8 @@
 "source_hash": "22d72b49e3d6"
 },
 "src.utils.cache.StepCache.__init__": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -76,8 +76,8 @@
 "source_hash": "5bd406ca48c7"
 },
 "src.utils.io.Context.__init__": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -89,7 +89,7 @@
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 }
 ],
@@ -100,19 +100,19 @@
 },
 "tables": [],
 "calls": 1,
-"time": 0.1255,
+"time": 0.1008,
 "label": "",
-"source_hash": "07937d4b21d9"
+"source_hash": "ebec7436d80a"
 },
 "src.utils.io.load_bank": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 }
 ],
@@ -212,17 +212,17 @@
 ],
 "n": 104,
 "n_cols": 1,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0004_load_bank_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0004_load_bank_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.0093,
+"time": 0.0073,
 "label": "",
 "source_hash": "4daf36d03296"
 },
 "src.utils.io.read_table": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -355,17 +355,17 @@
 ],
 "n": 104,
 "n_cols": 3,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0005_read_table_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0005_read_table_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.0043,
+"time": 0.0034,
 "label": "/home/claude/forecasting-test/data/bank_data.csv",
 "source_hash": "ab03db02ca2c"
 },
 "src.utils.io._need": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -399,8 +399,8 @@
 "source_hash": "ceb0615908c9"
 },
 "src.utils.io.to_quarters": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -417,19 +417,19 @@
 },
 "tables": [],
 "calls": 1,
-"time": 0.0015,
+"time": 0.0012,
 "label": "",
 "source_hash": "743c37c93fab"
 },
 "src.utils.io.organic_growth": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -535,23 +535,23 @@ null
 ],
 "n": 104,
 "n_cols": 1,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0011_organic_growth_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0012_organic_growth_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.0092,
+"time": 0.0068,
 "label": "",
 "source_hash": "4bd6560debba"
 },
 "src.utils.io.load_macro": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 }
 ],
@@ -882,7 +882,7 @@ null
 ],
 "n": 124,
 "n_cols": 12,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0022_load_macro___Baseline.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0023_load_macro___Baseline.csv"
 },
 {
 "label": "['Severe']",
@@ -1205,23 +1205,23 @@ null
 ],
 "n": 124,
 "n_cols": 12,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0022_load_macro___Severe.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0023_load_macro___Severe.csv"
 }
 ],
 "calls": 1,
-"time": 0.0209,
+"time": 0.0169,
 "label": "",
 "source_hash": "46ff92471752"
 },
 "src.utils.io.load_metadata": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 }
 ],
@@ -1341,23 +1341,23 @@ null
 ],
 "n": 12,
 "n_cols": 5,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0030_load_metadata_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0031_load_metadata_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.006,
+"time": 0.0048,
 "label": "",
 "source_hash": "0c78952991bd"
 },
 "src.utils.io.add_constructed": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -1721,7 +1721,7 @@ null
 ],
 "n": 124,
 "n_cols": 13,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0034_add_constructed_result_0___Baseline.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0035_add_constructed_result_0___Baseline.csv"
 },
 {
 "label": "result[0]['Severe']",
@@ -2065,23 +2065,23 @@ null
 ],
 "n": 124,
 "n_cols": 13,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0034_add_constructed_result_0___Severe.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0035_add_constructed_result_0___Severe.csv"
 }
 ],
 "calls": 1,
-"time": 0.0038,
+"time": 0.0031,
 "label": "",
 "source_hash": "e28c385cbc47"
 },
 "src.models.literature.load": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 }
 ],
@@ -2724,8 +2724,8 @@ null
 "source_hash": "2a9e80e1153e"
 },
 "src.utils.cache.hash_frame": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -2742,13 +2742,13 @@ null
 },
 "tables": [],
 "calls": 6,
-"time": 0.0038,
+"time": 0.0031,
 "label": "",
 "source_hash": "7e3695c6646b"
 },
 "src.utils.cache._h": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -2765,13 +2765,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.0001,
+"time": 0.0,
 "label": "",
 "source_hash": "102e166793f6"
 },
 "src.utils.cache.hash_obj": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -2788,13 +2788,13 @@ null
 },
 "tables": [],
 "calls": 13,
-"time": 0.0009,
+"time": 0.0007,
 "label": "",
 "source_hash": "c8d743828042"
 },
 "src.utils.cache._norm": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -2811,13 +2811,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.0005,
+"time": 0.0004,
 "label": "",
 "source_hash": "72e105326e0a"
 },
 "src.utils.cache.hash_code": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -2830,17 +2830,17 @@ null
 "result": {
 "type": "str",
 "size": "",
-"detail": "'7edeefc2801fb969a7838e094f548655131abc56e1e3416b03a34e4d84cfb6cc'"
+"detail": "'3db7f09554d2ab064e64011c2af2448113f308e65152a6e15dc6698ee47cd30f'"
 },
 "tables": [],
 "calls": 1,
-"time": 0.0114,
+"time": 0.0106,
 "label": "features/transforms.py",
 "source_hash": "96e684236968"
 },
 "src.utils.cache._code_only": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -2857,13 +2857,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.0057,
+"time": 0.0049,
 "label": "\"\"\"Variable transformations, stationarity tests and the cand",
 "source_hash": "0d67799be457"
 },
 "src.utils.cache.StepCache.run": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -2904,19 +2904,19 @@ null
 },
 "tables": [],
 "calls": 26,
-"time": 45.4975,
+"time": 40.3718,
 "label": "data",
 "source_hash": "065292ce0be0"
 },
 "src.features.transforms.candidate_forms": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -3136,13 +3136,13 @@ true,
 }
 ],
 "calls": 1,
-"time": 0.1690639550000128,
+"time": 0.13051321500000768,
 "label": "",
 "source_hash": "cb072915f682"
 },
 "src.features.transforms.transform": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -3266,23 +3266,23 @@ null
 ],
 "n": 104,
 "n_cols": 1,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0684_transform_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0685_transform_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.002,
+"time": 0.0018,
 "label": "FAC.HOUSING",
 "source_hash": "f54d071d7390"
 },
 "src.features.transforms.all_features": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -4216,13 +4216,13 @@ null,
 }
 ],
 "calls": 1,
-"time": 0.1108193070000425,
+"time": 0.0811984759999973,
 "label": "",
 "source_hash": "a91ca9a2fd6f"
 },
 "src.features.transforms.feature_name": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -4251,13 +4251,13 @@ null,
 },
 "tables": [],
 "calls": 1,
-"time": 0.0003333919999022328,
+"time": 0.00028161900013401464,
 "label": "HPI.ON",
 "source_hash": "9fb2cd8d9c56"
 },
 "src.features.transforms.feature_matrix": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -4417,17 +4417,17 @@ null
 ],
 "n": 104,
 "n_cols": 3,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0681_feature_matrix_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0682_feature_matrix_result.csv"
 }
 ],
 "calls": 7,
-"time": 0.0645,
+"time": 0.0562,
 "label": "CPI.ON",
 "source_hash": "20538aa62fbf"
 },
 "src.features.transforms.feature_series": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -4545,17 +4545,17 @@ null
 ],
 "n": 104,
 "n_cols": 1,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0682_feature_series_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0683_feature_series_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.0056,
+"time": 0.0052,
 "label": "FAC.HOUSING|lvl|L0",
 "source_hash": "5fa748b2d692"
 },
 "src.features.transforms.parse_feature": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -4577,14 +4577,14 @@ null
 "source_hash": "314f8a3d7173"
 },
 "src.pipelines.screen_first.run": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -5206,19 +5206,19 @@ false
 }
 ],
 "calls": 1,
-"time": 0.2212256439999578,
+"time": 0.16976521999998795,
 "label": "",
 "source_hash": "f556899203fb"
 },
 "src.selection.screening.screen": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -5834,13 +5834,13 @@ false
 }
 ],
 "calls": 1,
-"time": 0.13360585499998479,
+"time": 0.0950394620000452,
 "label": "",
 "source_hash": "db761063dec3"
 },
 "src.selection.screening.controls": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -6096,13 +6096,13 @@ null,
 }
 ],
 "calls": 1,
-"time": 0.0010126090000426302,
+"time": 0.0008605950000060147,
 "label": "",
 "source_hash": "455af1e96d30"
 },
 "src.selection.clustering.cluster": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -6173,13 +6173,13 @@ null,
 }
 ],
 "calls": 1,
-"time": 0.0011276980000047843,
+"time": 0.0008970850000196151,
 "label": "",
 "source_hash": "f35c163c16a8"
 },
 "src.selection.clustering.representatives": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -6422,19 +6422,19 @@ true,
 }
 ],
 "calls": 1,
-"time": 0.006185383000001821,
+"time": 0.005101572999990367,
 "label": "abs_t",
 "source_hash": "d56f7d360a2a"
 },
 "src.modelling.search.exhaustive_search": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -6549,13 +6549,13 @@ false
 }
 ],
 "calls": 1,
-"time": 0.04769337799996265,
+"time": 0.04283505600000126,
 "label": "screen_first",
 "source_hash": "ffce559a9836"
 },
 "src.modelling.ardl.ols_np": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -6583,8 +6583,8 @@ false
 "source_hash": "03f34119ffc9"
 },
 "src.modelling.ardl.vif": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -6601,13 +6601,13 @@ false
 },
 "tables": [],
 "calls": 42,
-"time": 0.0047,
+"time": 0.0045,
 "label": "",
 "source_hash": "bd7e20e5b80b"
 },
 "src.modelling.search.backtest_origins": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -6629,8 +6629,8 @@ false
 "source_hash": "dc00d054bffe"
 },
 "src.modelling.search.refit_flags": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -6653,13 +6653,13 @@ false
 },
 "tables": [],
 "calls": 1,
-"time": 0.00020722599998634905,
+"time": 0.0001679249999710919,
 "label": "",
 "source_hash": "867d4e583a78"
 },
 "src.modelling.search.covid_mask": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -6688,13 +6688,13 @@ false
 },
 "tables": [],
 "calls": 1,
-"time": 0.014747919000001275,
+"time": 0.011902419000023201,
 "label": "",
 "source_hash": "2f4528e9c1af"
 },
 "src.modelling.search.fast_backtest": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -6747,13 +6747,13 @@ false
 },
 "tables": [],
 "calls": 1,
-"time": 0.018193838999991385,
+"time": 0.0195403370000804,
 "label": "",
 "source_hash": "308df7bd739e"
 },
 "src.models.zoo.selection_info": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -6811,7 +6811,7 @@ false
 ],
 "n": 5,
 "n_cols": 3,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0630_selection_info___shortlist.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0631_selection_info___shortlist.csv"
 },
 {
 "label": "['best']",
@@ -6910,23 +6910,23 @@ false
 ],
 "n": 12,
 "n_cols": 5,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0630_selection_info___best.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0631_selection_info___best.csv"
 }
 ],
 "calls": 1,
-"time": 0.0015,
+"time": 0.0013,
 "label": "screen_first",
 "source_hash": "f3e3c6858503"
 },
 "src.pipelines.en_first.run": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -7052,19 +7052,19 @@ false
 }
 ],
 "calls": 1,
-"time": 0.6597711709999885,
+"time": 0.5660547549999819,
 "label": "",
 "source_hash": "681327439870"
 },
 "src.selection.elastic_net.elastic_net_select": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -7125,19 +7125,19 @@ false
 }
 ],
 "calls": 1,
-"time": 0.040557110000008834,
+"time": 0.0320235159999811,
 "label": "",
 "source_hash": "8b013012c00e"
 },
 "src.selection.elastic_net._prepare": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -7166,19 +7166,19 @@ false
 },
 "tables": [],
 "calls": 1,
-"time": 0.016158764000010706,
+"time": 0.012948706999964088,
 "label": "",
 "source_hash": "bf241fc4d293"
 },
 "src.selection.elastic_net._select_at_target": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -7245,19 +7245,19 @@ false
 }
 ],
 "calls": 1,
-"time": 0.0200567230000388,
+"time": 0.015843948999986424,
 "label": "",
 "source_hash": "1bbbf6a59884"
 },
 "src.selection.elastic_net.stability_selection": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -7340,7 +7340,7 @@ false
 }
 ],
 "calls": 1,
-"time": 0.5427331709999521,
+"time": 0.45725386899999876,
 "label": "",
 "source_hash": "a9655198f7ac"
 },
@@ -7951,14 +7951,14 @@ false,
 "source_hash": "597dc582fe1c"
 },
 "src.models.zoo.build": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -8132,7 +8132,7 @@ false,
 ],
 "n": 19,
 "n_cols": 5,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0635_build_result_1.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0636_build_result_1.csv"
 },
 {
 "label": "result[2]['models_not_run']",
@@ -8170,17 +8170,17 @@ false,
 ],
 "n": 5,
 "n_cols": 3,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0635_build_result_2___models_not_run.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0636_build_result_2___models_not_run.csv"
 }
 ],
 "calls": 1,
-"time": 0.147,
+"time": 0.1347,
 "label": "",
-"source_hash": "02eef00d89bd"
+"source_hash": "a015428e5ad3"
 },
 "src.modelling.ardl.ARDL.__init__": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -8215,13 +8215,13 @@ false,
 },
 "tables": [],
 "calls": 1,
-"time": 0.0001,
+"time": 0.0,
 "label": "AR(1) benchmark",
 "source_hash": "5f6b47d66be6"
 },
 "src.modelling.ardl.ARDL.drivers": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -8243,14 +8243,14 @@ false,
 "source_hash": "b2763120114b"
 },
 "src.models.zoo.literature_models": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -8279,7 +8279,7 @@ false,
 },
 "tables": [],
 "calls": 1,
-"time": 0.0,
+"time": 0.0001,
 "label": "",
 "source_hash": "301b94432797"
 },
@@ -9105,8 +9105,8 @@ true
 "source_hash": "42ac3d48ddd1"
 },
 "src.models.ml.MLModel.__init__": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -9152,8 +9152,8 @@ true
 "source_hash": "46686235982a"
 },
 "src.models.ml.MLModel.drivers": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -9170,13 +9170,13 @@ true
 },
 "tables": [],
 "calls": 12,
-"time": 0.0001,
+"time": 0.0,
 "label": "",
 "source_hash": "b2763120114b"
 },
 "src.models.foundation.available": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [],
 "result": {
@@ -9243,8 +9243,8 @@ true
 "source_hash": "136b099b6d52"
 },
 "src.models.deep.ARIMAX.__init__": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -9278,8 +9278,8 @@ true
 "source_hash": "71d2bb97a70b"
 },
 "src.models.deep.ARIMAX.drivers": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -9301,8 +9301,8 @@ true
 "source_hash": "b2763120114b"
 },
 "src.models.deep.Theta.__init__": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -9330,8 +9330,8 @@ true
 "source_hash": "24f2064cf11b"
 },
 "src.models.deep.Theta.drivers": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -9645,8 +9645,8 @@ true
 "source_hash": "71e2dfc0f821"
 },
 "src.models.deep.deep_available": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -9978,8 +9978,8 @@ false,
 "source_hash": "641a03e30aef"
 },
 "src.modelling.ardl.ARDL.panel": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -10265,17 +10265,17 @@ null
 ],
 "n": 124,
 "n_cols": 9,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0908_panel_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0910_panel_result.csv"
 }
 ],
 "calls": 67,
-"time": 0.3485,
+"time": 0.2597,
 "label": "",
 "source_hash": "f71b219b142b"
 },
 "src.modelling.ardl.make_panel": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -10561,17 +10561,17 @@ null
 ],
 "n": 124,
 "n_cols": 9,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0909_make_panel_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0911_make_panel_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.0225,
+"time": 0.0176,
 "label": "",
 "source_hash": "12bcf75f999f"
 },
 "src.modelling.ardl.ARDL.fit": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -10606,13 +10606,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.07559695700001612,
+"time": 0.07070906799992827,
 "label": "",
 "source_hash": "ec374c07124a"
 },
 "src.modelling.ardl.ARDL._X": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -10874,13 +10874,13 @@ null,
 }
 ],
 "calls": 1,
-"time": 0.0018932579999955124,
+"time": 0.0018476800000257754,
 "label": "",
 "source_hash": "d9818b114f6a"
 },
 "src.modelling.ardl.ARDL.forecast": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -10915,7 +10915,7 @@ null,
 },
 "tables": [],
 "calls": 1860,
-"time": 0.5306,
+"time": 0.4269,
 "label": "",
 "source_hash": "42275bf11e43"
 },
@@ -12283,8 +12283,8 @@ null
 "source_hash": "8538a7aefb6c"
 },
 "src.models.ecm.long_run_column": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -12402,11 +12402,11 @@ null
 ],
 "n": 124,
 "n_cols": 1,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/1006_long_run_column_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/1008_long_run_column_result.csv"
 }
 ],
 "calls": 2,
-"time": 0.0004,
+"time": 0.0002,
 "label": "CPI.ON",
 "source_hash": "bbfb7a1284a9"
 },
@@ -13525,8 +13525,8 @@ null,
 "source_hash": "40d1f607353f"
 },
 "src.models.ml.MLModel.panel": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -13875,17 +13875,17 @@ null
 ],
 "n": 124,
 "n_cols": 12,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0959_panel_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0961_panel_result.csv"
 }
 ],
 "calls": 72,
-"time": 0.4862,
+"time": 0.3643,
 "label": "",
 "source_hash": "f71b219b142b"
 },
 "src.models.ml.MLModel.fit": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -13920,13 +13920,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.0109,
+"time": 0.01,
 "label": "",
 "source_hash": "4b61da7cbc84"
 },
 "src.models.ml.MLModel._X": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -14269,17 +14269,17 @@ null,
 ],
 "n": 124,
 "n_cols": 12,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0983__X_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0985__X_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.0026,
+"time": 0.0023,
 "label": "",
 "source_hash": "e85e67415e23"
 },
 "src.models.ml.make_estimator": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -14307,8 +14307,8 @@ null,
 "source_hash": "2d02e3851c22"
 },
 "src.models.ml.MLModel.forecast": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -14343,13 +14343,13 @@ null,
 },
 "tables": [],
 "calls": 72,
-"time": 2.3451,
+"time": 1.8358,
 "label": "",
 "source_hash": "cb3b25ab2f06"
 },
 "src.models.deep.ARIMAX.panel": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -14596,13 +14596,13 @@ null,
 }
 ],
 "calls": 1,
-"time": 0.0042,
+"time": 0.0034,
 "label": "",
 "source_hash": "f71b219b142b"
 },
 "src.models.deep.ARIMAX.fit": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -14637,13 +14637,13 @@ null,
 },
 "tables": [],
 "calls": 1,
-"time": 0.0213,
+"time": 0.0176,
 "label": "",
 "source_hash": "b90011b877e9"
 },
 "src.models.deep.ARIMAX._exog": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -14863,13 +14863,13 @@ null,
 }
 ],
 "calls": 1,
-"time": 0.0008,
+"time": 0.0006,
 "label": "",
 "source_hash": "677653bcc07f"
 },
 "src.models.deep._dummies": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -14891,8 +14891,8 @@ null,
 "source_hash": "692742a06079"
 },
 "src.models.deep.ARIMAX.forecast": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -14927,13 +14927,13 @@ null,
 },
 "tables": [],
 "calls": 1,
-"time": 0.0057,
+"time": 0.0045,
 "label": "",
 "source_hash": "49b9775d1a2b"
 },
 "src.models.deep.Theta.panel": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -15177,17 +15177,17 @@ null,
 ],
 "n": 124,
 "n_cols": 7,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/1008_panel_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/1010_panel_result.csv"
 }
 ],
 "calls": 4,
-"time": 0.0256,
+"time": 0.0169,
 "label": "",
 "source_hash": "d89f88a49805"
 },
 "src.models.deep.Theta.fit": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -15227,8 +15227,8 @@ null,
 "source_hash": "f064896136a8"
 },
 "src.models.deep.Theta.forecast": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -15263,7 +15263,7 @@ null,
 },
 "tables": [],
 "calls": 4,
-"time": 0.037,
+"time": 0.0282,
 "label": "",
 "source_hash": "8f1e9231ee08"
 },
@@ -17315,8 +17315,8 @@ null,
 "source_hash": "698b1fcf489e"
 },
 "src.reporting.report.write_tables": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -17339,7 +17339,7 @@ null,
 },
 "tables": [],
 "calls": 1,
-"time": 0.0746,
+"time": 0.0601,
 "label": "/home/claude/forecasting-test/outputs/mini_walkthrough/commo",
 "source_hash": "120a99286e04"
 },
@@ -17385,8 +17385,8 @@ null,
 "source_hash": "93e9622e05c7"
 },
 "src.reporting.report.best_per_family": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -17409,13 +17409,13 @@ null,
 },
 "tables": [],
 "calls": 1,
-"time": 0.0051,
+"time": 0.0064,
 "label": "",
 "source_hash": "a0c280e34369"
 },
 "src.reporting.report.chart_family_bars": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -17444,7 +17444,7 @@ null,
 },
 "tables": [],
 "calls": 1,
-"time": 0.4,
+"time": 0.3643,
 "label": "/home/claude/forecasting-test/outputs/mini_walkthrough/compa",
 "source_hash": "ef3cc5ef85e9"
 },
@@ -17877,8 +17877,8 @@ null,
 "source_hash": "f7f75fed83d6"
 },
 "src.reporting.report.chart_stability": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -17907,13 +17907,13 @@ null,
 },
 "tables": [],
 "calls": 1,
-"time": 0.1333,
+"time": 0.1306,
 "label": "/home/claude/forecasting-test/outputs/mini_walkthrough/en_fi",
 "source_hash": "0f336991368c"
 },
 "src.modelling.ardl.ARDL.spec": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -17981,8 +17981,8 @@ null,
 "source_hash": "3c6c8706595e"
 },
 "src.models.ml.MLModel.spec": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -18004,8 +18004,8 @@ null,
 "source_hash": "972fcc5da041"
 },
 "src.models.deep.ARIMAX.spec": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -18027,8 +18027,8 @@ null,
 "source_hash": "9d7b71f2aaaf"
 },
 "src.models.deep.Theta.spec": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -18096,8 +18096,8 @@ null,
 "source_hash": "48b71c6fae38"
 },
 "src.modelling.evaluate.horizon_summary": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -18419,11 +18419,11 @@ null,
 ],
 "n": 21,
 "n_cols": 12,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0875_horizon_summary_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0876_horizon_summary_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.0186,
+"time": 0.0141,
 "label": "",
 "source_hash": "c89c0f428f9d"
 },
@@ -18463,8 +18463,8 @@ null,
 "source_hash": "d628f049cd83"
 },
 "src.reporting.report.chart_horizon": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -18493,13 +18493,13 @@ null,
 },
 "tables": [],
 "calls": 1,
-"time": 0.1024,
+"time": 0.1118,
 "label": "/home/claude/forecasting-test/outputs/mini_walkthrough/compa",
 "source_hash": "b473e4c708bb"
 },
 "src.reporting.report.scenario_models": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -18522,13 +18522,13 @@ null,
 },
 "tables": [],
 "calls": 1,
-"time": 0.0019,
+"time": 0.0024,
 "label": "",
 "source_hash": "524ee793ca50"
 },
 "src.reporting.report.chart_scenarios": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -18563,13 +18563,13 @@ null,
 },
 "tables": [],
 "calls": 1,
-"time": 0.3441,
+"time": 0.3064,
 "label": "/home/claude/forecasting-test/outputs/mini_walkthrough/compa",
 "source_hash": "ee351affbba0"
 },
 "src.reporting.report.summary_md": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -18581,7 +18581,7 @@ null,
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -18616,13 +18616,13 @@ null,
 },
 "tables": [],
 "calls": 1,
-"time": 0.0327,
+"time": 0.0273,
 "label": "/home/claude/forecasting-test/outputs/mini_walkthrough/summa",
 "source_hash": "0ea9e6766fcf"
 },
 "src.utils.cache.StepCache.write_manifest": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -18662,7 +18662,7 @@ null,
 ],
 "rows": [
 [
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "data",
 "computed (cache off)",
 "5536a4bca10e4c6a",
@@ -18670,171 +18670,171 @@ null,
 "unchanged"
 ],
 [
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "features",
 "computed (cache off)",
-"b2b6063bbfe8f22a",
-0.31,
+"30459ac8ef26b0b1",
+0.24,
 "changed: code"
 ],
 [
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "screen_first",
 "computed (cache off)",
-"4138606912781e3a",
-0.26,
+"0addfbf50777393d",
+0.2,
 "changed: features"
 ],
 [
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "en_first",
 "computed (cache off)",
-"7894dd128dc66147",
-0.68,
+"2d3e9961cfcfcf57",
+0.59,
 "changed: features"
 ],
 [
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "factors_first",
 "computed (cache off)",
-"5b8234021baba5d5",
-0.06,
+"ee1e231829504511",
+0.07,
 "changed: features"
 ],
 [
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "stable_first",
 "computed (cache off)",
-"6d28a0b0531ba11c",
-0.41,
+"c41835366618d734",
+0.47,
 "changed: features"
 ],
 [
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "focus_first",
 "computed (cache off)",
-"78352bb4108fe8c7",
-0.14,
+"8bd147d95350ea07",
+0.13,
 "changed: features"
 ],
 [
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "evaluate:AR(1) benchmark",
 "computed (cache off)",
 "6c24455813a61066",
-0.4,
+0.39,
 "unchanged"
 ],
 [
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "evaluate:Mean growth benchmark",
 "computed (cache off)",
 "f8cef749ab09a2f9",
+0.2,
+"unchanged"
+],
+[
+"2026-12-17T09:19:09",
+"evaluate:Screen first",
+"computed (cache off)",
+"971630b18d03bad6",
+0.24,
+"unchanged"
+],
+[
+"2026-12-17T09:19:09",
+"evaluate:Elastic Net first",
+"computed (cache off)",
+"ffd557dcf5f63a11",
+0.38,
+"unchanged"
+],
+[
+"2026-12-17T09:19:09",
+"evaluate:Factors first",
+"computed (cache off)",
+"5d25e430a74a55b7",
 0.22,
 "unchanged"
 ],
 [
-"2026-12-16T23:00:36",
-"evaluate:Screen first",
-"computed (cache off)",
-"971630b18d03bad6",
-0.36,
-"unchanged"
-],
-[
-"2026-12-16T23:00:36",
-"evaluate:Elastic Net first",
-"computed (cache off)",
-"ffd557dcf5f63a11",
-0.24,
-"unchanged"
-],
-[
-"2026-12-16T23:00:36",
-"evaluate:Factors first",
-"computed (cache off)",
-"5d25e430a74a55b7",
-0.23,
-"unchanged"
-],
-[
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "evaluate:Stable first",
 "computed (cache off)",
 "ffd557dcf5f63a11",
+0.22,
+"unchanged"
+],
+[
+"2026-12-17T09:19:09",
+"evaluate:Explanatory: focus drivers",
+"computed (cache off)",
+"12de9086702502d9",
 0.24,
 "unchanged"
 ],
 [
-"2026-12-16T23:00:36",
-"evaluate:Explanatory: focus drivers",
-"computed (cache off)",
-"12de9086702502d9",
-0.25,
-"unchanged"
-],
-[
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "evaluate:Auto-ARDL: screen first drivers",
 "computed (cache off)",
 "0ee7db2655e89de4",
-0.81,
+0.73,
 "unchanged"
 ],
 [
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "evaluate:Auto-ARDL in levels: screen first drivers",
 "computed (cache off)",
 "879900d6f07b7b1a",
-0.97,
+0.88,
 "unchanged"
 ],
 [
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "evaluate:Ridge regression",
 "computed (cache off)",
 "90b072aff5a2505d",
-1.22,
+1.24,
 "unchanged"
 ],
 [
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "evaluate:Random forest",
 "computed (cache off)",
 "4e564322727a34be",
-11.36,
+10.67,
 "unchanged"
 ],
 [
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "evaluate:Gradient boosting",
 "computed (cache off)",
 "d03e5577a2bc462f",
-2.47,
+2.34,
 "unchanged"
 ],
 [
-"2026-12-16T23:00:36",
+"2026-12-17T09:19:09",
 "evaluate:Neural network (MLP)",
 "computed (cache off)",
 "31afb8a4ce958915",
-3.69,
+3.23,
 "unchanged"
 ]
 ],
 "n": 26,
 "n_cols": 6,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/1092_write_manifest_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/1094_write_manifest_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.0907,
+"time": 0.0026,
 "label": "/home/claude/forecasting-test/outputs/mini_walkthrough",
 "source_hash": "0d3fe7106d03"
 },
 "src.models.ml.MLModel.importance": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -19826,8 +19826,8 @@ null
 "source_hash": "3ddf27570389"
 },
 "src.modelling.evaluate.evaluate": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -20196,13 +20196,13 @@ null
 }
 ],
 "calls": 1,
-"time": 0.3588814999999954,
+"time": 0.34420511100000795,
 "label": "",
 "source_hash": "acff1e48a47c"
 },
 "src.modelling.evaluate.backtest": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -20589,13 +20589,13 @@ null
 }
 ],
 "calls": 1,
-"time": 0.21863424499997564,
+"time": 0.2038227319999919,
 "label": "",
 "source_hash": "50a54e0f6615"
 },
 "src.modelling.evaluate.diagnostics": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -20624,13 +20624,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.024788050000040585,
+"time": 0.02347800300003655,
 "label": "",
 "source_hash": "9ca96d771179"
 },
 "src.modelling.evaluate.driver_table": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -20687,13 +20687,13 @@ null
 }
 ],
 "calls": 1,
-"time": 0.00595402499999409,
+"time": 0.005884723000008307,
 "label": "",
 "source_hash": "6d6f26bc7139"
 },
 "src.modelling.evaluate.scenario_forecasts": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -20892,13 +20892,13 @@ null
 }
 ],
 "calls": 1,
-"time": 0.04082356699996126,
+"time": 0.042092115999992075,
 "label": "",
 "source_hash": "4ed2c3932cf2"
 },
 "src.features.transforms.describe": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -20926,8 +20926,8 @@ null
 "source_hash": "41064b04e62a"
 },
 "src.models.deep.ARIMAX.detail_rows": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -20956,13 +20956,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.0004,
+"time": 0.0003,
 "label": "",
 "source_hash": "7bf080730637"
 },
 "src.models.deep.Theta.detail_rows": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -20991,13 +20991,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.0071,
+"time": 0.0055,
 "label": "",
 "source_hash": "c4b7da8fa90c"
 },
 "src.modelling.evaluate._driver_rows": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -21026,13 +21026,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.0009903819999976804,
+"time": 0.0009876209999788443,
 "label": "",
 "source_hash": "8d5464c93e79"
 },
 "src.modelling.evaluate.driver_sensitivity": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -21061,13 +21061,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.0020936699999651864,
+"time": 0.002149784999971871,
 "label": "",
 "source_hash": "32a737d6dfe0"
 },
 "src.modelling.evaluate._describe_term": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -21130,8 +21130,8 @@ null
 "source_hash": "d2dec667399d"
 },
 "src.modelling.evaluate._expected_sign": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -21165,14 +21165,14 @@ null
 "source_hash": "35b0a7093f63"
 },
 "src.models.zoo.wanted": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -21195,19 +21195,19 @@ null
 },
 "tables": [],
 "calls": 21,
-"time": 0.0004,
+"time": 0.0003,
 "label": "AR(1) benchmark",
 "source_hash": "dfe8d3327ae9"
 },
 "src.models.zoo.same_growth_models": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -21322,8 +21322,8 @@ null
 "source_hash": "946cbcf1d613"
 },
 "src.utils.saved.save_fitted": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -21352,13 +21352,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.0202,
+"time": 0.0174,
 "label": "/home/claude/forecasting-test/outputs/mini_walkthrough",
 "source_hash": "914c8b6eb6ae"
 },
 "src.reporting.formula.has_formula": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -21380,14 +21380,14 @@ null
 "source_hash": "731161ac2c13"
 },
 "src.reporting.formula.write": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -21440,13 +21440,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.1571,
+"time": 0.1164,
 "label": "backtest",
 "source_hash": "d0ffbdefe2cc"
 },
 "src.reporting.formula.choose": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -21562,7 +21562,7 @@ true
 ],
 "n": 18,
 "n_cols": 1,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/1026_choose_result_0.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/1028_choose_result_0.csv"
 },
 {
 "label": "result[1]",
@@ -21646,17 +21646,17 @@ true
 ],
 "n": 18,
 "n_cols": 1,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/1026_choose_result_1.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/1028_choose_result_1.csv"
 }
 ],
 "calls": 1,
-"time": 0.006,
+"time": 0.0043,
 "label": "avg_1_9_pct",
 "source_hash": "659d17a32bbb"
 },
 "src.reporting.formula.terms": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -21719,17 +21719,17 @@ true
 ],
 "n": 4,
 "n_cols": 5,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/1028_terms_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/1030_terms_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.003,
+"time": 0.0024,
 "label": "",
 "source_hash": "7f61e720fd2c"
 },
 "src.reporting.formula.definition": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -21752,13 +21752,13 @@ true
 },
 "tables": [],
 "calls": 1,
-"time": 0.0008,
+"time": 0.0006,
 "label": "HPI_DETACHED.TOR|dlog|L1",
 "source_hash": "ed7474a2ec1b"
 },
 "src.reporting.formula._x": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -21781,13 +21781,13 @@ true
 },
 "tables": [],
 "calls": 15,
-"time": 0.0001,
+"time": 0.0,
 "label": "HPI_DETACHED.TOR",
 "source_hash": "41a73c845d17"
 },
 "src.reporting.formula.worked": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -21956,17 +21956,17 @@ true
 ],
 "n": 8,
 "n_cols": 13,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/1046_worked_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/1048_worked_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.0444,
+"time": 0.0328,
 "label": "",
 "source_hash": "ef67bf8def0e"
 },
 "src.reporting.formula.equation_text": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -21989,13 +21989,13 @@ true
 },
 "tables": [],
 "calls": 1,
-"time": 0.0011,
+"time": 0.0009,
 "label": "",
 "source_hash": "539cc4412d66"
 },
 "src.reporting.formula.write_calculator": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -22048,13 +22048,13 @@ true
 },
 "tables": [],
 "calls": 1,
-"time": 0.0712,
+"time": 0.0527,
 "label": "/home/claude/forecasting-test/outputs/mini_walkthrough/formu",
 "source_hash": "33dbf3736ddb"
 },
 "src.reporting.formula._excel_feature": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -22095,19 +22095,19 @@ true
 },
 "tables": [],
 "calls": 16,
-"time": 0.0005,
+"time": 0.0004,
 "label": "dlog",
 "source_hash": "7a12942a2e99"
 },
 "src.utils.saved.snapshot": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -22126,24 +22126,24 @@ true
 "result": {
 "type": "str",
 "size": "",
-"detail": "'/home/claude/forecasting-test/outputs/mini_walkthrough/saved_runs/20261216_230036_pipeline'"
+"detail": "'/home/claude/forecasting-test/outputs/mini_walkthrough/saved_runs/20261217_091909_pipeline'"
 },
 "tables": [],
 "calls": 1,
-"time": 1.1426,
+"time": 1.2071,
 "label": "pipeline",
 "source_hash": "616a43cc0f66"
 },
 "src.utils.saved._best": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "folder",
 "type": "str",
 "size": "",
-"detail": "'/home/claude/forecasting-test/outputs/mini_walkthrough/saved_runs/20261216_230036_pipeline'"
+"detail": "'/home/claude/forecasting-test/outputs/mini_walkthrough/saved_runs/20261217_091909_pipeline'"
 }
 ],
 "result": {
@@ -22153,13 +22153,13 @@ true
 },
 "tables": [],
 "calls": 1,
-"time": 0.0059,
+"time": 0.006,
 "label": "/home/claude/forecasting-test/outputs/mini_walkthrough/saved",
 "source_hash": "8c3cb7142dd3"
 },
 "src.utils.saved.list_snapshots": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -22171,18 +22171,18 @@ true
 ],
 "result": {
 "type": "list",
-"size": "8 items",
+"size": "9 items",
 "detail": "dict, dict, dict, dict, dict, dict \u2026"
 },
 "tables": [],
 "calls": 1,
-"time": 0.2611,
+"time": 0.3995,
 "label": "/home/claude/forecasting-test/outputs/mini_walkthrough",
 "source_hash": "36a7f519730b"
 },
 "src.modelling.evaluate.test_rows": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -22403,13 +22403,13 @@ true
 }
 ],
 "calls": 1,
-"time": 0.046497189999968214,
+"time": 0.04829289899981859,
 "label": "",
 "source_hash": "51c63b370086"
 },
 "src.modelling.evaluate.freeze": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -22432,7 +22432,7 @@ true
 },
 "tables": [],
 "calls": 1,
-"time": 0.007247415000108504,
+"time": 0.0067965519999688695,
 "label": "",
 "source_hash": "2a423df3ec4b"
 },
@@ -22881,8 +22881,8 @@ null
 "source_hash": "a281cbe0d7b7"
 },
 "src.utils.saved.portable": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -22927,8 +22927,8 @@ null
 "source_hash": "bc22e6752089"
 },
 "src.models.autoardl.AutoARDL.__init__": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -22986,8 +22986,8 @@ null
 "source_hash": "955d7cef22aa"
 },
 "src.models.autoardl.AutoARDL.drivers": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -23009,8 +23009,8 @@ null
 "source_hash": "b2763120114b"
 },
 "src.models.autoardl.LevelsARDL.__init__": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -23074,8 +23074,8 @@ null
 "source_hash": "75ecd02d4ac2"
 },
 "src.models.autoardl.LevelsARDL.drivers": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -23097,8 +23097,8 @@ null
 "source_hash": "fa4b3bf1899e"
 },
 "src.models.autoardl.AutoARDL.spec": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -23115,13 +23115,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.0001,
+"time": 0.0,
 "label": "",
 "source_hash": "d82286efde53"
 },
 "src.models.autoardl.LevelsARDL.spec": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -23143,8 +23143,8 @@ null
 "source_hash": "fb29c173e88b"
 },
 "src.models.horizon.combine": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -23156,7 +23156,7 @@ null
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -23541,7 +23541,7 @@ false,
 ],
 "n": 1008,
 "n_cols": 15,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0833_combine_result_0.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0834_combine_result_0.csv"
 },
 {
 "label": "result[1]",
@@ -23696,23 +23696,23 @@ true
 ],
 "n": 180,
 "n_cols": 5,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0833_combine_result_1.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0834_combine_result_1.csv"
 }
 ],
 "calls": 1,
-"time": 2.5588,
+"time": 2.8456,
 "label": "",
 "source_hash": "8554bbea5b8c"
 },
 "src.models.horizon.buckets": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -23729,13 +23729,13 @@ true
 },
 "tables": [],
 "calls": 1,
-"time": 0.0001,
+"time": 0.0,
 "label": "",
 "source_hash": "c38c11ad81ba"
 },
 "src.models.horizon._choose": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -23748,7 +23748,7 @@ true
 "name": "models",
 "type": "set",
 "size": "19 items",
-"detail": "'Gradient boosting (tested)', 'ARIMAX: literature drivers', 'Gradient boosting', 'Elastic Net first', 'Explanatory: focus drivers', 'Stable first' \u2026"
+"detail": "'ARIMAX: literature drivers', 'Random forest (tested)', 'Gradient boosting (tested)', 'Neural network (MLP) (tested)', 'Theta (own history)', 'Factors first' \u2026"
 },
 {
 "name": "B",
@@ -23776,13 +23776,13 @@ true
 },
 "tables": [],
 "calls": 60,
-"time": 1.076,
+"time": 1.1895,
 "label": "",
 "source_hash": "430d0fcb763f"
 },
 "src.models.horizon._splice": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -23962,17 +23962,17 @@ false,
 ],
 "n": 9,
 "n_cols": 12,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0841__splice_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0842__splice_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.0092,
+"time": 0.009,
 "label": "best",
 "source_hash": "bb470f94ed0e"
 },
 "src.models.horizon._bucket": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -23995,13 +23995,13 @@ false,
 },
 "tables": [],
 "calls": 9,
-"time": 0.0001,
+"time": 0.0,
 "label": "",
 "source_hash": "a470ca3f7525"
 },
 "src.models.horizon.by_horizon": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -24213,17 +24213,17 @@ null
 ],
 "n": 18,
 "n_cols": 8,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0858_by_horizon_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0859_by_horizon_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.0124,
+"time": 0.0135,
 "label": "",
 "source_hash": "28ee1f417abb"
 },
 "src.models.horizon.final_choice": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -24235,7 +24235,7 @@ null
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -24252,13 +24252,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.0528,
+"time": 0.0575,
 "label": "",
 "source_hash": "93a4e2fd6927"
 },
 "src.models.horizon.scenarios": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -24466,17 +24466,17 @@ null
 ],
 "n": 80,
 "n_cols": 6,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0863_scenarios_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0864_scenarios_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.0245,
+"time": 0.0249,
 "label": "",
 "source_hash": "22a07d16d897"
 },
 "src.models.horizon.describe": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -24510,8 +24510,8 @@ null
 "source_hash": "fc44e1f77f14"
 },
 "src.reporting.formula.n_ylags": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -24533,8 +24533,8 @@ null
 "source_hash": "d2b1869ccf52"
 },
 "src.models.autoardl.AutoARDL.panel": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -24988,17 +24988,17 @@ null
 ],
 "n": 124,
 "n_cols": 17,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0923_panel_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0925_panel_result.csv"
 }
 ],
 "calls": 12,
-"time": 0.1576,
+"time": 0.1158,
 "label": "",
 "source_hash": "585c844cc1ed"
 },
 "src.models.autoardl._ic": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -25038,8 +25038,8 @@ null
 "source_hash": "0816cd443366"
 },
 "src.models.autoardl.select_orders": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -25086,13 +25086,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.0243,
+"time": 0.021,
 "label": "",
 "source_hash": "478d49116058"
 },
 "src.models.autoardl.AutoARDL._X": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -25417,13 +25417,13 @@ null,
 }
 ],
 "calls": 1,
-"time": 0.0026,
+"time": 0.0023,
 "label": "",
 "source_hash": "be343bd4ff11"
 },
 "src.models.autoardl.AutoARDL.fit": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -25458,13 +25458,13 @@ null,
 },
 "tables": [],
 "calls": 1,
-"time": 0.0333,
+"time": 0.0296,
 "label": "",
 "source_hash": "634386b56be4"
 },
 "src.models.autoardl.AutoARDL.forecast": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -25499,13 +25499,13 @@ null,
 },
 "tables": [],
 "calls": 12,
-"time": 0.0071,
+"time": 0.0054,
 "label": "",
 "source_hash": "7e73caa26b80"
 },
 "src.models.autoardl.AutoARDL.long_run": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -25527,8 +25527,8 @@ null,
 "source_hash": "85398ba7ea34"
 },
 "src.models.autoardl.AutoARDL.lag_summary": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -25550,8 +25550,8 @@ null,
 "source_hash": "d83b3aa484c3"
 },
 "src.models.autoardl.LevelsARDL.panel": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -25900,17 +25900,17 @@ null,
 ],
 "n": 124,
 "n_cols": 12,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/1003_panel_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/1005_panel_result.csv"
 }
 ],
 "calls": 4,
-"time": 0.034,
+"time": 0.0253,
 "label": "",
 "source_hash": "ce47176ac8cb"
 },
 "src.models.autoardl.LevelsARDL._design": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -26382,13 +26382,13 @@ null,
 }
 ],
 "calls": 1,
-"time": 0.0044,
+"time": 0.0037,
 "label": "",
 "source_hash": "901ec653ef39"
 },
 "src.models.autoardl.uecm_design": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -26837,13 +26837,13 @@ null,
 }
 ],
 "calls": 1,
-"time": 0.0055,
+"time": 0.0051,
 "label": "",
 "source_hash": "89fda8d0c1f4"
 },
 "src.models.autoardl.bounds_test": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -26878,13 +26878,13 @@ null,
 },
 "tables": [],
 "calls": 1,
-"time": 0.0114,
+"time": 0.0106,
 "label": "",
 "source_hash": "ae217847327c"
 },
 "src.models.autoardl.LevelsARDL.fit": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -26919,13 +26919,13 @@ null,
 },
 "tables": [],
 "calls": 1,
-"time": 0.048,
+"time": 0.0407,
 "label": "",
 "source_hash": "83de20591cd3"
 },
 "src.models.autoardl.LevelsARDL.forecast": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -26960,13 +26960,13 @@ null,
 },
 "tables": [],
 "calls": 4,
-"time": 0.007,
+"time": 0.0053,
 "label": "",
 "source_hash": "2d3db5c7b62b"
 },
 "src.models.autoardl.LevelsARDL.lag_summary": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -26988,8 +26988,8 @@ null,
 "source_hash": "8de4cee5690c"
 },
 "src.models.autoardl.LevelsARDL.long_run_coefs": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27011,8 +27011,8 @@ null,
 "source_hash": "989bffea3e5d"
 },
 "src.models.autoardl.LevelsARDL.detail_rows": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27041,13 +27041,13 @@ null,
 },
 "tables": [],
 "calls": 1,
-"time": 0.0039,
+"time": 0.0036,
 "label": "",
 "source_hash": "75c56a9b5c4f"
 },
 "src.models.horizon._sq_err": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27059,7 +27059,7 @@ null,
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 }
 ],
@@ -27138,17 +27138,17 @@ null,
 ],
 "n": 9576,
 "n_cols": 1,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0839__sq_err_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0840__sq_err_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.0004,
+"time": 0.0007,
 "label": "",
 "source_hash": "002554d7a564"
 },
 "src.utils.target.change": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27211,8 +27211,8 @@ null,
 "source_hash": "80248292b5c4"
 },
 "src.utils.target.resolve": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27240,8 +27240,8 @@ null,
 "source_hash": "57dc435c8f27"
 },
 "src.utils.target.set_form": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27263,8 +27263,8 @@ null,
 "source_hash": "5ddd457cd0fc"
 },
 "src.utils.target.growth": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27370,17 +27370,17 @@ null
 ],
 "n": 104,
 "n_cols": 1,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0012_growth_result.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0013_growth_result.csv"
 }
 ],
 "calls": 1,
-"time": 0.0004,
+"time": 0.0003,
 "label": "",
 "source_hash": "f0b7819af109"
 },
 "src.utils.target.is_log": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [],
 "result": {
@@ -27395,8 +27395,8 @@ null
 "source_hash": "9c502fc9a99e"
 },
 "src.utils.target.state": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27418,8 +27418,8 @@ null
 "source_hash": "36bd8557fba7"
 },
 "src.features.transforms.window": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27441,8 +27441,8 @@ null
 "source_hash": "15182e35acad"
 },
 "src.utils.target.error": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27470,8 +27470,8 @@ null
 "source_hash": "9f2254bc4b5c"
 },
 "src.utils.target.growth_display": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27488,13 +27488,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.0001389060000178688,
+"time": 0.00012024199997995311,
 "label": "",
 "source_hash": "a0d6373a2551"
 },
 "src.utils.target.level_after": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27522,8 +27522,8 @@ null
 "source_hash": "c188ab4a66be"
 },
 "src.utils.target.from_display": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27540,13 +27540,13 @@ null
 },
 "tables": [],
 "calls": 2,
-"time": 0.0002,
+"time": 0.0001,
 "label": "",
 "source_hash": "2776f841639c"
 },
 "src.utils.target.path": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27702,8 +27702,8 @@ null
 "source_hash": "b6d7eb572702"
 },
 "src.reporting.report.rank_column": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27731,8 +27731,8 @@ null
 "source_hash": "d19e6f090385"
 },
 "src.reporting.formula._window_def": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27772,8 +27772,8 @@ null
 "source_hash": "4a9d08c7a775"
 },
 "src.features.transforms.tr_desc": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27795,8 +27795,8 @@ null
 "source_hash": "9109a425385c"
 },
 "src.utils.target.pct": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27813,13 +27813,13 @@ null
 },
 "tables": [],
 "calls": 8,
-"time": 0.0002,
+"time": 0.0001,
 "label": "",
 "source_hash": "88b4d4ba4381"
 },
 "src.utils.target.annualised": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27841,8 +27841,8 @@ null
 "source_hash": "63c374d70d81"
 },
 "src.features.transforms.lookback": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27864,8 +27864,8 @@ null
 "source_hash": "7eec2fe65d51"
 },
 "src.utils.target.per_year": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27887,8 +27887,8 @@ null
 "source_hash": "4c2344619dff"
 },
 "src.utils.saved.save_all": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27923,13 +27923,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.1075,
+"time": 0.0912,
 "label": "/home/claude/forecasting-test/outputs/mini_walkthrough",
 "source_hash": "f01bb0ee29cf"
 },
 "src.utils.target.form": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [],
 "result": {
@@ -27939,13 +27939,13 @@ null
 },
 "tables": [],
 "calls": 1,
-"time": 0.0001,
+"time": 0.0,
 "label": "",
 "source_hash": "504638ea2326"
 },
 "src.utils.target.units": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [],
 "result": {
@@ -27960,8 +27960,8 @@ null
 "source_hash": "f85c684b317d"
 },
 "src.utils.saved._slug": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -27978,13 +27978,13 @@ null
 },
 "tables": [],
 "calls": 38,
-"time": 0.0009,
+"time": 0.0007,
 "label": "AR(1) benchmark",
 "source_hash": "a5805df6b4d9"
 },
 "src.modelling.evaluate.fitted_values": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -28252,13 +28252,13 @@ false,
 }
 ],
 "calls": 1,
-"time": 0.013140534999990905,
+"time": 0.012378006000005826,
 "label": "",
 "source_hash": "176e0c15eec3"
 },
 "src.modelling.evaluate.coefficient_table": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -28364,13 +28364,13 @@ false,
 }
 ],
 "calls": 1,
-"time": 0.01037914300002285,
+"time": 0.00982834600000615,
 "label": "",
 "source_hash": "575c5fcafd73"
 },
 "src.modelling.evaluate._coefficient_table": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -28476,13 +28476,13 @@ false,
 }
 ],
 "calls": 1,
-"time": 0.001687477000018589,
+"time": 0.0015537330000370275,
 "label": "",
 "source_hash": "a3c568b8c659"
 },
 "src.features.transforms.feature_sign": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -28505,13 +28505,13 @@ false,
 },
 "tables": [],
 "calls": 75,
-"time": 0.008,
+"time": 0.007,
 "label": "FAC.HOUSING|lvl|L0",
 "source_hash": "aa3cc823f1c7"
 },
 "src.features.transforms.sign_of": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -28545,8 +28545,8 @@ false,
 "source_hash": "1f88fbc4eb3d"
 },
 "src.features.transforms.is_volatility": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -28568,8 +28568,8 @@ false,
 "source_hash": "8f87450a96a3"
 },
 "src.features.transforms.is_rate_tr": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -28591,14 +28591,14 @@ false,
 "source_hash": "7302f224530c"
 },
 "src.selection.double_selection.outcome_themes": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -28620,8 +28620,8 @@ false,
 "source_hash": "194d39daf16d"
 },
 "src.models.autoardl.levels_counterpart": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -28650,13 +28650,13 @@ false,
 },
 "tables": [],
 "calls": 1,
-"time": 0.0009,
+"time": 0.0008,
 "label": "CPI.ON",
 "source_hash": "2ada2280aaa1"
 },
 "src.models.autoardl.LevelsARDL.target_label": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -28678,14 +28678,14 @@ false,
 "source_hash": "5f5173a96e32"
 },
 "src.features.transforms.configure": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 }
 ],
@@ -28696,19 +28696,19 @@ false,
 },
 "tables": [],
 "calls": 1,
-"time": 3.224300002102609e-05,
+"time": 2.8696000015315803e-05,
 "label": "",
 "source_hash": "090f5495c0d5"
 },
 "src.pipelines.factors_first.run": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -28833,13 +28833,13 @@ false,
 }
 ],
 "calls": 1,
-"time": 0.04857152700003553,
+"time": 0.05615426499997511,
 "label": "",
 "source_hash": "c39cd23b9295"
 },
 "src.selection.small_search.best_forms": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -28874,13 +28874,13 @@ false,
 },
 "tables": [],
 "calls": 1,
-"time": 0.024452322000001914,
+"time": 0.027584878000027402,
 "label": "",
 "source_hash": "8aff9f3fa90f"
 },
 "src.selection.double_selection.single_t": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -28933,13 +28933,13 @@ false,
 }
 ],
 "calls": 1,
-"time": 0.016243353999982446,
+"time": 0.018045880999977726,
 "label": "",
 "source_hash": "6a442a00308b"
 },
 "src.selection.double_selection._window": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -29292,13 +29292,13 @@ false,
 }
 ],
 "calls": 1,
-"time": 0.0031823560000248108,
+"time": 0.0033677229999966585,
 "label": "",
 "source_hash": "8b96ead6789a"
 },
 "src.selection.double_selection._partial": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -29321,13 +29321,13 @@ false,
 },
 "tables": [],
 "calls": 1,
-"time": 0.0007893699999499404,
+"time": 0.0007781729999578602,
 "label": "",
 "source_hash": "8885483a333c"
 },
 "src.selection.small_search.subset_search": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -29382,19 +29382,19 @@ true
 }
 ],
 "calls": 1,
-"time": 0.015574498000034964,
+"time": 0.018481670000028316,
 "label": "",
 "source_hash": "8845aff6dedb"
 },
 "src.pipelines.stable_first.run": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -29539,19 +29539,19 @@ false
 }
 ],
 "calls": 1,
-"time": 0.3914560690000144,
+"time": 0.45718061299999135,
 "label": "",
 "source_hash": "f3862c7a3285"
 },
 "src.selection.stability.settings": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 }
 ],
@@ -29562,19 +29562,19 @@ false
 },
 "tables": [],
 "calls": 1,
-"time": 3.2194000027629954e-05,
+"time": 3.389500000139378e-05,
 "label": "",
 "source_hash": "9a9d69a7af53"
 },
 "src.selection.stability.select": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -29692,13 +29692,13 @@ false
 }
 ],
 "calls": 1,
-"time": 0.2856392959999994,
+"time": 0.3460041630000319,
 "label": "",
 "source_hash": "c11796c4adcc"
 },
 "src.selection.stability._groups": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -29733,19 +29733,19 @@ false
 },
 "tables": [],
 "calls": 1,
-"time": 0.06730549999997493,
+"time": 0.09352129199999126,
 "label": "",
 "source_hash": "d7f8b374d0dd"
 },
 "src.pipelines.focus_first.run": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -29852,19 +29852,19 @@ true
 }
 ],
 "calls": 1,
-"time": 0.1297036720000051,
+"time": 0.11621832100001939,
 "label": "",
 "source_hash": "01cccfa94231"
 },
 "src.selection.double_selection.resolve_focus": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -29943,19 +29943,19 @@ true
 }
 ],
 "calls": 1,
-"time": 0.06804410500001268,
+"time": 0.058809558999996625,
 "label": "",
 "source_hash": "e65d853d705b"
 },
 "src.selection.double_selection.double_selection": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
 "name": "cfg",
 "type": "dict",
-"size": "24 keys",
+"size": "25 keys",
 "detail": "the run configuration"
 },
 {
@@ -30025,13 +30025,13 @@ true
 }
 ],
 "calls": 1,
-"time": 0.04323202100005119,
+"time": 0.03976420999998709,
 "label": "",
 "source_hash": "9a46a7f23b65"
 },
 "src.selection.double_selection.rlasso": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -30054,13 +30054,13 @@ true
 },
 "tables": [],
 "calls": 1,
-"time": 0.004513908999967953,
+"time": 0.004257015999939995,
 "label": "",
 "source_hash": "14ac92946265"
 },
 "src.models.stability.check": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -30077,13 +30077,13 @@ true
 },
 "tables": [],
 "calls": 19,
-"time": 0.0025,
+"time": 0.0035,
 "label": "",
 "source_hash": "ccaf55503323"
 },
 "src.models.stability._coefs": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -31680,8 +31680,8 @@ true,
 "source_hash": "c0cf3a03e274"
 },
 "src.reporting.report._target_form": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [],
 "result": {
@@ -31696,8 +31696,8 @@ true,
 "source_hash": "e7d53c730bab"
 },
 "src.utils.io.drop_duplicates": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -32067,7 +32067,7 @@ true,
 ],
 "n": 124,
 "n_cols": 13,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0035_drop_duplicates_result_0___Baseline.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0036_drop_duplicates_result_0___Baseline.csv"
 },
 {
 "label": "result[0]['Severe']",
@@ -32411,17 +32411,17 @@ true,
 ],
 "n": 124,
 "n_cols": 13,
-"file": "outputs/mini_walkthrough/trace/20261216_225939/tables/0035_drop_duplicates_result_0___Severe.csv"
+"file": "outputs/mini_walkthrough/trace/20261217_091818/tables/0036_drop_duplicates_result_0___Severe.csv"
 }
 ],
 "calls": 2,
-"time": 0.0006,
+"time": 0.0005,
 "label": "",
 "source_hash": "49efa19c83ae"
 },
 "src.features.transforms.as_list": {
-"run": "outputs/mini_walkthrough/trace/20261216_225939",
-"started": "2026-12-16T22:59:39",
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
 "command": "run_pipeline.py --config config/mini_config.yaml",
 "args": [
 {
@@ -32438,8 +32438,37 @@ true,
 },
 "tables": [],
 "calls": 1,
-"time": 4.0708999961225345e-05,
+"time": 3.4166999967055744e-05,
 "label": "",
 "source_hash": "c8486f6788e2"
+},
+"src.utils.io.load_financial": {
+"run": "outputs/mini_walkthrough/trace/20261217_091818",
+"started": "2026-12-17T09:18:18",
+"command": "run_pipeline.py --config config/mini_config.yaml",
+"args": [
+{
+"name": "cfg",
+"type": "dict",
+"size": "25 keys",
+"detail": "the run configuration"
+},
+{
+"name": "log",
+"type": "function",
+"size": "",
+"detail": "Tracer.install.<locals>.traced_log"
+}
+],
+"result": {
+"type": "DataFrame",
+"size": "0 \u00d7 0",
+"detail": "columns: "
+},
+"tables": [],
+"calls": 1,
+"time": 0.0002,
+"label": "",
+"source_hash": "d170cd984a76"
 }
 }

@@ -291,6 +291,11 @@ bayes_first:                        # approach C: Bayesian model averaging over 
   rep_tolerance: 0.75
   average: {enabled: true, mass: 0.9, max_models: 20}   # 'Bayesian model average': top models up to 90% probability
 
+financial:                        # your other series in the bank file: what do they add? (src/models/financial.py)
+  columns: []                     # e.g. [mortgage_rate, deposit_balance]: used only at the forecast origin (direct
+                                  #   forecasts, one regression per horizon) in three benchmark models
+  recommend: false                # true: they may be recommended (they have no scenario paths)
+
 data_needs:                       # is each model's smallest training sample big enough? (src/models/data_needs.py)
   mode: flag                      # flag: run, mark and do not recommend models short of data; skip: do not run them
   per_coefficient: 5              # linear models: quarters per estimated coefficient (+1 per one-off quarter, >= 20)

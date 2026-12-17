@@ -268,6 +268,22 @@ def build(cfg, ctx, sel, log=print):
                                                                   for i in long_run_items()) + "; short run: literature core",
                 ecm_cfg.get("source", ""))
 
+    fin = getattr(ctx, "financial", None)
+    if fin is not None and len(fin.columns):            # your other series: what they add (direct forecasts)
+        from .financial import DirectFinancial
+        Hf = int(cfg["sample"]["horizon"])
+        fcols = list(fin.columns)
+        tag = "screen first" if sel.get("screen_first") else ("elastic net first" if sel.get("en_first") else "")
+        how = ("one regression per horizon h: target change h quarters ahead on its change and the financial "
+               "variables at the origin (known when forecasting) and the macro drivers in that quarter")
+        if champion:
+            add(DirectFinancial(f"Direct: {tag} drivers", champion, [], Hf),
+                "Direct forecasts with the macro drivers only: the baseline for the financial versions", how)
+            add(DirectFinancial(f"Direct: {tag} drivers + financial", champion, fcols, Hf),
+                f"Direct forecasts with the macro drivers and the financial variables {fcols}", how)
+        add(DirectFinancial("Direct: own history + financial", [], fcols, Hf),
+            f"Direct forecasts with the target's own change and the financial variables {fcols}", how)
+
     zi = getattr(ctx, "zero_info", None) or {}
     ccfg = mc.get("censored", "auto")                 # auto: when the target is zero-heavy; true / false
     if (ccfg is True or str(ccfg).lower() == "true" or (str(ccfg).lower() == "auto" and zi.get("zero_heavy"))) \

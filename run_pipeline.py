@@ -53,6 +53,38 @@ APPROACHES = {"screen_first": screen_first, "en_first": en_first, "bayes_first":
               "focus_first": focus_first, "factors_first": factors_first, "stable_first": stable_first}
 
 
+def financial_value(comp, cfg, log=print):
+    """What the financial variables of the bank file add: the direct model with and without them, the financial
+    variables alone, the best macro model and the best benchmark (backtest errors). Empty without financial variables."""
+    fam = comp["family"].astype(str) if "family" in comp else pd.Series(dtype=str)
+    D = comp[fam == "Financial (direct)"]
+    if D.empty:
+        return pd.DataFrame()
+    col = f"avg_1_{cfg['sample']['horizon']}_pct" if f"avg_1_{cfg['sample']['horizon']}_pct" in comp else \
+        [c for c in comp.columns if c.startswith("avg_1_") and c.endswith("_pct")][-1]
+    base = D[~D["model"].str.contains("financial") & D["model"].str.startswith("Direct:")]
+    withf = D[D["model"].str.contains(r"drivers \+ financial")]
+    alone = D[D["model"].str.contains(r"own history \+ financial")]
+    rest = comp[~fam.isin(["Financial (direct)", "Look-ahead check"])]
+    bench = rest[rest["family"].astype(str) == "Benchmark"].sort_values(col).head(1)
+    best = rest.sort_values(col).head(1)
+    rows = []
+    for lab, t in (("Macro drivers, direct (baseline)", base), ("Macro drivers + financial, direct", withf),
+                   ("Financial only (own history + financial), direct", alone), ("Best model overall (no financial)", best),
+                   ("Best benchmark", bench)):
+        if len(t):
+            rows.append({"comparison": lab, "model": t["model"].iloc[0], "error": float(t[col].iloc[0])})
+    T = pd.DataFrame(rows)
+    T["metric"] = col
+    if len(base) and len(withf):
+        b0, b1 = float(base[col].iloc[0]), float(withf[col].iloc[0])
+        T.attrs["gain_pct"] = (b0 - b1) / b0 * 100 if b0 else float("nan")
+        log(f"  financial variables: direct error {b0:.3f} with the macro drivers, {b1:.3f} adding the financial "
+            f"variables ({(b0 - b1) / b0 * 100:+.1f}%); financial only {float(alone[col].iloc[0]) if len(alone) else float('nan'):.3f}; "
+            f"best model without them {float(best[col].iloc[0]):.3f} ({best['model'].iloc[0]})")
+    return T
+
+
 def main():
     """Command line entry: parse arguments, load the config, start the trace and run the pipeline."""
     ap = argparse.ArgumentParser(description="Macro-driver forecasting pipeline")
@@ -236,6 +268,7 @@ def run(cfg, args):
         comp = comp.merge(DN[["model", "enough_data", "data_note"]], on="model", how="left")
         comp["enough_data"] = comp["enough_data"].fillna(True).astype(bool)
         comp["data_note"] = comp["data_note"].fillna("")
+    FV = financial_value(comp, cfg, log)
     diag = pd.DataFrame([v["diagnostics"] for v in ev.values()] + hc_extra.get("diag", []))
     drivers = pd.concat([v["drivers"] for v in ev.values()] + hc_extra.get("drivers", []))
     scen = pd.concat([v["scenarios"] for v in ev.values()] + ([hc_extra["scen"]] if len(hc_extra.get("scen", [])) else []))
@@ -260,7 +293,7 @@ def run(cfg, args):
     tables = {"1_model_comparison": comp, "2_backtest_by_horizon": by_h.round(4), "3_drivers": drivers,
               "4_diagnostics": diag, "5_scenario_yearend": yearend, "6_scenario_forecasts": scen,
               "7_coefficient_paths": coef_paths, "9_model_list": notes, "12_backtest_forecasts": tests.round(6),
-              "14_data_needs": DN}
+              "14_data_needs": DN, "15_financial_value": FV}
     if hc_choices is not None:
         tables["13_horizon_choices"] = hc_choices
     for k, v in extra.items():

@@ -194,6 +194,9 @@ def score(cfg, models, ranking, run_dir, basis, log=print):
         if "complete_origins" in r.index and pd.notna(r["complete_origins"]) and not bool(r["complete_origins"]):
             why_not.append(f"scored at only {int(r.get('origins_scored', 0))} out-of-sample origins "
                            f"({float(r.get('share_of_benchmark_origins', 0)):.0%} of the benchmark's)")
+        if str(r.get("family", "")) == "Financial (direct)" and not (cfg.get("financial") or {}).get("recommend", False):
+            why_not.append("part of the financial-variable comparison, a benchmark (the financial variables have no "
+                           "scenario paths); financial.recommend: true to allow it")
         if "enough_data" in r.index and pd.notna(r["enough_data"]) and not bool(r["enough_data"]) \
                 and not st.get("allow_data_hungry", False):           # src/models/data_needs.py
             why_not.append(f"too little data: {r.get('data_note', '')}")

@@ -1220,6 +1220,7 @@ if mode == "New data set":
                     _num = [c for c in _bd.columns if pd.to_numeric(_bd[c], errors="coerce").notna().mean() > 0.5
                             and not str(c).lower().startswith(("date", "quarter", "period"))]
                     S["sys_cols"] = []
+                    S["fin_cols"] = []
                     S["bank_num"] = _num
                     if kind == "system":
                         _picks = st.multiselect(f"Targets to forecast together ({len(_num)} series in the file)", _num,
@@ -1239,6 +1240,15 @@ if mode == "New data set":
                         _pick = st.selectbox(f"{'Balance' if kind == 'panel' else 'Target'} to forecast "
                                              f"({len(_num)} series in the file)", ["(detect)"] + _num, key="target_pick")
                         target = None if _pick == "(detect)" else _pick
+                        if kind == "single" and target:
+                            S["fin_cols"] = st.multiselect(
+                                "Financial variables from this file (optional)", [c for c in _num if c != target],
+                                key=f"fin_cols_{target}",
+                                help="Your other series (other balances, rates, flows). They have no scenario paths, so "
+                                     "they are used only at the forecast origin (one regression per horizon) in three "
+                                     "benchmark models: the macro drivers alone, with them, and them alone. The "
+                                     "comparison shows what they add; the recommended model stays macro-only. Pick a "
+                                     "few you expect to matter, not all.")
                 except Exception:
                     pass
             master_t = None
@@ -1909,7 +1919,10 @@ if mode == "New data set":
                     help="Either way the 'selected structure' model also lets every target choose from the other "
                          "targets' past values.")
             if st.button("Save the configuration and check it", type="primary"):
-                path, lit_path = setup.write_config(P, name, overrides=S.get("ov", {}), log=lambda *_: None)
+                import json as _json
+                _ovf = {**S.get("ov", {}), **({"financial.columns": _json.dumps(S.get("fin_cols") or [])}
+                                             if kind == "single" else {})}
+                path, lit_path = setup.write_config(P, name, overrides=_ovf, log=lambda *_: None)
                 S["saved"] = path
                 st.success(f"Saved `{setup.rel(path)}` and `{setup.rel(lit_path)}`")
                 S["sys_saved"] = None

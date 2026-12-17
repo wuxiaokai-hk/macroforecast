@@ -216,6 +216,7 @@ class Story:
             "5_scenario_yearend.csv", "6_scenario_forecasts.csv", "7_coefficient_paths.csv", "9_model_list.csv"))
         self.litstat, self.btf = R("comparison", "10_literature_variables.csv"), R("comparison", "12_backtest_forecasts.csv")
         self.dneeds = R("comparison", "14_data_needs.csv")
+        self.finval = R("comparison", "15_financial_value.csv")
         self.forms = R("common", "stationarity_tests.csv")
         self.a1, self.a2, self.a3, self.a4, self.a5, self.a6 = (R("screen_first", f) for f in (
             "A1_screen_all.csv", "A2_screen_best_per_variable.csv", "A3_clusters.csv", "A4_shortlist.csv",
@@ -297,7 +298,7 @@ class Story:
                   self.s_signs, self.s_literature, self.s_transforms, self.s_stationarity, self.s_lags,
                   self.s_funnel, self.s_screen, self.s_bestform, self.s_clusters, self.s_shortlist, self.s_en,
                   self.s_stability, self.s_bayes, self.s_factors, self.s_stable, self.s_focus, self.s_search_rules, self.s_search_rank, self.s_search_pick, self.s_families, self.s_twins,
-                  self.s_backtest_design, self.s_one_origin, self.s_all_origins, self.s_leaderboard, self.s_data_needs,
+                  self.s_backtest_design, self.s_one_origin, self.s_all_origins, self.s_leaderboard, self.s_data_needs, self.s_financial,
                   self.s_by_horizon, self.s_oos_design, self.s_oos_gap, self.s_oos_vintages, self.s_driver_stability, self.s_holdout,
                   self.s_scorecard, self.s_rec_model, self.s_rec_effects, self.s_rec_fit, self.s_coef_paths, self.s_diagnostics,
                   self.s_scen_inputs, self.s_scen_forecast, self.s_contrib, self.s_scen_check,
@@ -1158,6 +1159,41 @@ class Story:
                        "and a two-part model (a logit for 'positive or zero' times a regression for the positive level)."],
                  why=["A linear model of the changes can forecast a level below zero, and treats a run of zeros as "
                       "ordinary changes; the censored models know the floor."], result=res)
+
+    def s_financial(self):
+        T = self.finval
+        if T.empty:
+            return
+        g = {r.comparison: r for r in T.itertuples()}
+        b0 = g.get("Macro drivers, direct (baseline)")
+        b1 = g.get("Macro drivers + financial, direct")
+        al = g.get("Financial only (own history + financial), direct")
+        best = g.get("Best model overall (no financial)")
+        cols = (self.cfg.get("financial") or {}).get("columns") or []
+        gain = (b0.error - b1.error) / b0.error * 100 if b0 and b1 and b0.error else None
+        if gain is None:
+            head = "What your financial variables add"
+        elif gain > 2:
+            head = f"Your financial variables add information: {gain:.0f}% smaller errors"
+        elif gain > -2:
+            head = "Your financial variables add little"
+        else:
+            head = f"Your financial variables make the forecast worse ({-gain:.0f}%)"
+        tab = T.rename(columns={"comparison": "Comparison", "model": "Model", "error": "Error"})[["Comparison", "Model", "Error"]]
+        tab["Error"] = tab["Error"].map(lambda v: f"{v:.3f}%")
+        self.add("7. Testing", head,
+                 "The same direct model with and without the other series of your bank file: the difference is what "
+                 "they add beyond the macro data.",
+                 what=[f"Financial variables: {', '.join(map(str, cols))}. Their values are used only at the forecast "
+                       "origin (one regression per horizon), so no future values are needed and the test is honest.",
+                       "Macro drivers enter as in every model, from the scenario."],
+                 why=["They have no scenario paths, so they are a benchmark: the recommended model, which drives the "
+                      "scenarios, uses the macro data only (financial.recommend: true to allow them)."],
+                 result=[f"Direct, macro drivers: {b0.error:.3f}%; adding the financial variables: {b1.error:.3f}%."
+                         if b0 and b1 else "",
+                         f"Financial variables without macro drivers: {al.error:.3f}%." if al else "",
+                         f"Best model without them: {best.model} ({best.error:.3f}%)." if best else ""],
+                 table=tab)
 
     def s_data_needs(self):
         D = self.dneeds
