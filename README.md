@@ -1186,6 +1186,17 @@ Tables in `outputs/<run>/bayes_first/`: `C1_bma_settings` (prior, models visited
 2. Rank the survivors by out-of-sample balance error in the rolling backtest.
 3. Choose the simplest model within 5% of the best.
 
+**Zeros in the target** (`src/utils/zeros.py`, `src/models/censored.py`)
+
+Zeros can mean different things, so they're handled differently:
+- **Leading zeros** (the series is zero until it starts, e.g. a product launched later) aren't observations. They're dropped, so the sample starts at the first non-zero quarter (`target.leading_zeros: keep` to keep them). If the configured estimation start comes before the series has a change and a lag, it's moved forward (logged).
+- **Trailing zeros** are reported ("has the series stopped?").
+- **Zeros inside the history** are real outcomes. A target that's never negative, with at least `target.zero_share` (10%) zero quarters, is zero-heavy. It's modelled in changes (diff), and two censored models are added, in levels and never forecasting below zero (`models.censored: auto`; `true` / `false` to force):
+  - **Tobit** (Tobin 1958): L = max(0, c + ρ L₋₁ + drivers + e), estimated by maximum likelihood. One process decides whether the level is zero and how large it is. The forecast is the expected level, Φ(m/σ)m + σφ(m/σ).
+  - **Two-part** (Cragg 1971): P(L > 0) by logit × the level when positive by least squares. Whether it's zero and how large it is can have different drivers.
+
+  Each is built with the screen-first drivers and with own history only. Any model whose forecast goes below zero for a target that can't be negative is named in the log. Heckman's selection model isn't used: it's for outcomes that are unobserved, not zero.
+
 **Enough data?** (`src/models/data_needs.py`)
 
 Every model is judged on the smallest sample it's trained on: in the rolling backtest, the quarters from the estimation start to the first backtest origin. A short history, or a late backtest start, makes this much smaller than the full sample. The minimums:

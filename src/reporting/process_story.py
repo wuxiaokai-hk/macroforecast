@@ -293,7 +293,7 @@ class Story:
     # ================================================================================================ sections
     def build(self):
         self.load()
-        for f in (self.s_title, self.s_question, self.s_impact_headline, self.s_overview, self.s_target, self.s_events, self.s_macro,
+        for f in (self.s_title, self.s_question, self.s_impact_headline, self.s_overview, self.s_target, self.s_zeros, self.s_events, self.s_macro,
                   self.s_signs, self.s_literature, self.s_transforms, self.s_stationarity, self.s_lags,
                   self.s_funnel, self.s_screen, self.s_bestform, self.s_clusters, self.s_shortlist, self.s_en,
                   self.s_stability, self.s_bayes, self.s_factors, self.s_stable, self.s_focus, self.s_search_rules, self.s_search_rank, self.s_search_pick, self.s_families, self.s_twins,
@@ -1130,6 +1130,34 @@ class Story:
                       "defend; but theory or a flexible model may still use it well. Running both lets the tests "
                       "decide which matters more for each model."],
                  result=res, table=Tt)
+
+    def s_zeros(self):
+        zi = getattr(getattr(self, "ctx", None), "zero_info", None) or {}
+        if not (zi.get("leading") or zi.get("inside") or zi.get("trailing")):
+            return
+        res = []
+        if zi.get("leading"):
+            res.append(f"{zi['leading']} quarters of zeros before the series starts were dropped: they are not observations.")
+        if zi.get("inside"):
+            res.append(f"{zi['inside']} quarters inside the history are zero ({zi['share'] * 100:.0f}%).")
+        if zi.get("trailing"):
+            res.append(f"The last {zi['trailing']} quarters are zero: has the series stopped?")
+        c = self.comp
+        cz = c[c["family"] == "Censored (zeros)"] if len(c) else c
+        if len(cz):
+            col = f"avg_1_{self.HM}_pct"
+            best = cz.sort_values(col).iloc[0]
+            rank = int((c[col] < best[col]).sum()) + 1
+            res.append(f"Best censored model: {best['model']}, ranked {rank} of {len(c)} in the backtest.")
+        self.add("2. The data", "Zeros in the target",
+                 "A zero is an outcome here, not a missing value, and the level cannot go below zero." if zi.get("zero_heavy")
+                 else "A few zeros in the history.",
+                 what=["Leading zeros (before the series starts) are dropped; zeros inside the history are kept.",
+                       "With many zeros (target.zero_share, 10%) two censored models are added, both in levels and never "
+                       "below zero: a Tobit model (one process decides whether the level is zero and how large it is) "
+                       "and a two-part model (a logit for 'positive or zero' times a regression for the positive level)."],
+                 why=["A linear model of the changes can forecast a level below zero, and treats a run of zeros as "
+                      "ordinary changes; the censored models know the floor."], result=res)
 
     def s_data_needs(self):
         D = self.dneeds

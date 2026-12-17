@@ -239,6 +239,15 @@ def run(cfg, args):
     diag = pd.DataFrame([v["diagnostics"] for v in ev.values()] + hc_extra.get("diag", []))
     drivers = pd.concat([v["drivers"] for v in ev.values()] + hc_extra.get("drivers", []))
     scen = pd.concat([v["scenarios"] for v in ev.values()] + ([hc_extra["scen"]] if len(hc_extra.get("scen", [])) else []))
+    _zi = getattr(ctx, "zero_info", {}) or {}
+    if _zi.get("nonnegative") and (_zi.get("zero_heavy") or _zi.get("inside")) and "balance_forecast" in scen:
+        _neg = scen.groupby("model")["balance_forecast"].min()
+        _neg = _neg[_neg < 0]
+        if len(_neg):                                # a target that cannot be negative, forecast below zero
+            log(f"  {len(_neg)} model(s) forecast the target below zero, which it cannot be: "
+                + ", ".join(f"{k} (min {v:.2f})" for k, v in _neg.head(6).items())
+                + (" - the censored models (Tobit, two-part) never do" if _zi.get("zero_heavy") else ""))
+            comp = comp.assign(below_zero=comp["model"].isin(_neg.index)) if "model" in comp else comp
     yearend = scen[scen["date"].str.endswith("Q4")].pivot_table(index=["model", "date"], columns="scenario",
                                                                  values="balance_forecast", sort=False).round(1).reset_index()
     coef_paths = pd.concat([v["coef_path"].assign(model=k).reset_index().rename(columns={"index": "origin"})

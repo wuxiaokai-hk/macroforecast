@@ -21,8 +21,9 @@ import pandas as pd
 
 FAMILY_MIN = {"Benchmark": 12, "Statistical time series": 16, "AI foundation model": 12, "Machine learning": 60,
               "Deep learning": 80, "Regime switching": 60, "Literature": 20, "Data-driven": 20, "Hybrid": 20,
-              "Explanatory": 20, "Horizon combination": 0}
-LINEAR = {"Benchmark", "Literature", "Data-driven", "Hybrid", "Explanatory", "Statistical time series", "Auto ARDL", ""}
+              "Explanatory": 20, "Horizon combination": 0, "Censored (zeros)": 24}
+LINEAR = {"Benchmark", "Literature", "Data-driven", "Hybrid", "Explanatory", "Statistical time series", "Auto ARDL",
+          "Censored (zeros)", ""}
 
 
 def settings(cfg):

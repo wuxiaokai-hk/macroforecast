@@ -268,6 +268,22 @@ def build(cfg, ctx, sel, log=print):
                                                                   for i in long_run_items()) + "; short run: literature core",
                 ecm_cfg.get("source", ""))
 
+    zi = getattr(ctx, "zero_info", None) or {}
+    ccfg = mc.get("censored", "auto")                 # auto: when the target is zero-heavy; true / false
+    if (ccfg is True or str(ccfg).lower() == "true" or (str(ccfg).lower() == "auto" and zi.get("zero_heavy"))) \
+            and ctx.target_form == "diff" and zi.get("nonnegative", True):
+        from .censored import TobitARDL, TwoPart
+        share = f"{zi.get('share', 0) * 100:.0f}% of the quarters are zero"
+        for drv, tag in ((champion, "screen first drivers"), ([], "own history")):
+            if tag != "own history" and not drv:
+                continue
+            add(TobitARDL(f"Tobit: {tag}", drv),
+                f"Level censored at zero ({share}): L = max(0, c + rho L(-1) + drivers + e), maximum likelihood; "
+                "forecast = expected level, never below zero", "Tobin (1958)")
+            add(TwoPart(f"Two-part: {tag}", drv),
+                f"P(level > 0) by logit x level when positive by least squares ({share}); forecast never below zero",
+                "Cragg (1971)")
+
     acfg = mc.get("auto_ardl") or {}
     if acfg.get("enabled", True):
         mp, mq, ic = int(acfg.get("max_p", 4)), int(acfg.get("max_q", 4)), str(acfg.get("criterion", "bic")).lower()

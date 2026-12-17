@@ -5,7 +5,7 @@
   "changed": "2026-11-25"
  },
  "run_pipeline.run": {
-  "hash": "2a1faa0a64d1",
+  "hash": "3c8c246be5c7",
   "added": "",
   "changed": "2026-12-16"
  },
@@ -585,9 +585,9 @@
   "changed": ""
  },
  "src.models.zoo.build": {
-  "hash": "6511202e7678",
+  "hash": "02eef00d89bd",
   "added": "",
-  "changed": "2026-12-02"
+  "changed": "2026-12-16"
  },
  "src.pipelines.en_first.run": {
   "hash": "681327439870",
@@ -945,9 +945,9 @@
   "changed": ""
  },
  "src.utils.io.load_bank": {
-  "hash": "9e75eefc36be",
+  "hash": "4daf36d03296",
   "added": "",
-  "changed": ""
+  "changed": "2026-12-16"
  },
  "src.utils.io.organic_growth": {
   "hash": "4bd6560debba",
@@ -970,12 +970,12 @@
   "changed": ""
  },
  "src.utils.io.Context": {
-  "hash": "2a0af96d847f",
+  "hash": "78f67884da43",
   "added": "",
   "changed": "2026-12-16"
  },
  "src.utils.io.Context.__init__": {
-  "hash": "66135f7b22b5",
+  "hash": "07937d4b21d9",
   "added": "",
   "changed": "2026-12-16"
  },
@@ -3285,7 +3285,7 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story": {
-  "hash": "65ac07017ed1",
+  "hash": "5c0e974f7de6",
   "added": "2026-11-18",
   "changed": "2026-12-16"
  },
@@ -3340,7 +3340,7 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story.build": {
-  "hash": "44304d01f649",
+  "hash": "b57a5de5f013",
   "added": "2026-11-18",
   "changed": "2026-12-16"
  },
@@ -5054,132 +5054,87 @@
   "added": "2026-12-16",
   "changed": "2026-12-16"
  },
+ "src.models.censored._Levels": {
+  "hash": "c945a20cd6ab",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.censored._Levels.__init__": {
+  "hash": "b931ffc4309b",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.censored._Levels.panel": {
+  "hash": "321bbc16f50c",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.censored._Levels.drivers": {
+  "hash": "b2763120114b",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.censored._Levels.spec": {
+  "hash": "04112de43426",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.censored._Levels._X": {
+  "hash": "7a244970c89d",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.censored.TobitARDL": {
+  "hash": "0d55d9464e4a",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.censored.TobitARDL.fit": {
+  "hash": "f64d9dcdab46",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.censored.TobitARDL.forecast": {
+  "hash": "4bd549f928e1",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.censored.TwoPart": {
+  "hash": "2decaa4ceebc",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.censored.TwoPart.fit": {
+  "hash": "e48d0711e46d",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.models.censored.TwoPart.forecast": {
+  "hash": "da8059ed2888",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.utils.zeros.trim_leading": {
+  "hash": "354690bf7ef7",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.utils.zeros.info": {
+  "hash": "97da145a61bc",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.utils.zeros.describe": {
+  "hash": "56113d131e08",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
+ "src.reporting.process_story.Story.s_zeros": {
+  "hash": "d13b4930bf76",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
  "_log": [
-  {
-   "date": "2026-11-25",
-   "id": "src.features.transforms.all_features",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.impact.analysis.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.models.zoo.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.pipelines.factors_first.run",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.pipelines.stable_first.run",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.small_search.best_forms",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.small_search.subset_search",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.stability.settings",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.stability._groups",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.stability.select",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.system.run.joint_oos",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.utils.config.load_config",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.utils.io.Context",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.utils.io.Context.__init__",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.validation.oos.truncated",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.validation.oos.select_at",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.transforms.candidate_forms",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.report.write_tables",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.stability.settings",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.impact.analysis.unit_label",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.impact.analysis.apply_shocks",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.process_story.Story",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.process_story.Story.load",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.process_story.Story.build",
-   "what": "changed"
-  },
   {
    "date": "2026-11-25",
    "id": "src.reporting.process_story.Story._chosen",
@@ -6553,6 +6508,131 @@
   {
    "date": "2026-12-16",
    "id": "src.reporting.process_story.Story.s_data_needs",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.censored._Levels",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.censored._Levels.__init__",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.censored._Levels.panel",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.censored._Levels.drivers",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.censored._Levels.spec",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.censored._Levels._X",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.censored.TobitARDL",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.censored.TobitARDL.fit",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.censored.TobitARDL.forecast",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.censored.TwoPart",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.censored.TwoPart.fit",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.censored.TwoPart.forecast",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.models.zoo.build",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.io.load_bank",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.io.Context",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.io.Context.__init__",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.zeros.trim_leading",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.zeros.info",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.zeros.describe",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.io.Context",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.utils.io.Context.__init__",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "run_pipeline.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.process_story.Story",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.process_story.Story.build",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.reporting.process_story.Story.s_zeros",
    "what": "added"
   }
  ]

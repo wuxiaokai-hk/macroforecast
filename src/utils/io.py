@@ -67,7 +67,11 @@ def load_bank(cfg):
     s = pd.to_numeric(df[b["target_column"]], errors="coerce")
     s.index = to_quarters(df[b["date_column"]])
     s = s.groupby(level=0).last() if b["frequency"].upper() == "M" else s[~s.index.duplicated(keep="last")]
-    return s.sort_index().loc[:pd.Period(cfg["sample"]["hist_end"], freq="Q")].dropna()
+    s = s.sort_index().loc[:pd.Period(cfg["sample"]["hist_end"], freq="Q")].dropna()
+    from . import zeros
+    s, n = zeros.trim_leading(s, cfg)                 # zeros before the series starts are not observations
+    s.attrs["leading_zeros"] = n
+    return s
 
 
 def organic_growth(cfg, level):
@@ -184,6 +188,11 @@ class Context:
         self.cfg = cfg
         level = load_bank(cfg)
         self.level = level
+        from . import zeros
+        self.zero_info = zeros.info(level, cfg, level.attrs.get("leading_zeros", 0))
+        _zl = zeros.describe(self.zero_info, level.index[0] if len(level) else None)
+        if _zl:
+            log(_zl)
         from . import target as tg
         tcfg = cfg.setdefault("target", {})
         tcfg["form"] = tg.resolve(tcfg.get("transform", "auto"), level)
@@ -218,7 +227,15 @@ class Context:
         hist_end = pd.Period(cfg["sample"]["hist_end"], freq="Q")
         self.idx = self.y.index                      # history quarters
         self.hist = self.base.reindex(self.idx)
-        self.est0 = int(np.where(self.idx == pd.Period(cfg["sample"]["estimation_start"], freq="Q"))[0][0])
+        es = pd.Period(cfg["sample"]["estimation_start"], freq="Q")
+        ok = np.flatnonzero(self.y.notna().values)
+        first = int(ok[0]) + 1 if len(ok) else 0      # a change and its lag are both available
+        want = int(np.searchsorted(self.idx, es)) if len(self.idx) else 0
+        self.est0 = max(want, min(first, len(self.idx) - 1))
+        if self.est0 != want or es not in self.idx:
+            log(f"  estimation start {es} moved to {self.idx[self.est0]}: the first quarter with the target's change "
+                "and its lag (the series starts later)")
+            cfg["sample"]["estimation_start"] = str(self.idx[self.est0])
         self.end = int(np.where(self.idx == hist_end)[0][0]) if hist_end in self.idx else len(self.idx) - 1
         self.dummies = pd.DataFrame({f"D_{q}": (self.idx == pd.Period(q, freq="Q")).astype(float)
                                      for q in cfg["sample"]["dummy_quarters"]}, index=self.idx)
