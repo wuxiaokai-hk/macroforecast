@@ -72,6 +72,44 @@ def load_long(cfg):
 DROPPED = {}        # banks left out by panel.drop_exited in the last load: {bank: last quarter}
 
 
+def load_financial_long(cfg, banks, log=print):
+    """Each bank's financial variables (financial.columns: other columns of the panel file, one row per bank and
+    quarter): their quarterly changes, log growth (x100) for a series always positive, plain change otherwise.
+
+    Returns:
+        dict bank -> DataFrame (quarters x 'FIN.<column>'); empty dict when none are chosen.
+    """
+    b = cfg["data"]["bank"]
+    cols = [c for c in ((cfg.get("financial") or {}).get("columns") or []) if c != b["target_column"]]
+    if not cols:
+        return {}
+    pc = b.get("panel_column")
+    df = read_table(b["file"], b.get("sheet"))
+    miss = [c for c in cols if c not in df.columns]
+    if miss:
+        log(f"  financial variables not in the panel file, left out: {miss}")
+    cols = [c for c in cols if c in df.columns]
+    if not cols:
+        return {}
+    df = df[[b["date_column"], pc] + cols].copy()
+    df["q"] = to_quarters(df[b["date_column"]])
+    df[pc] = df[pc].astype(str).str.strip()
+    end = pd.Period(cfg["sample"]["hist_end"], freq="Q")
+    out = {}
+    for name, g in df.groupby(pc, sort=True):
+        if name not in banks:
+            continue
+        g = g.sort_values(b["date_column"]).groupby("q").last().sort_index().loc[:end]
+        F = {}
+        for c in cols:
+            v = pd.to_numeric(g[c], errors="coerce")
+            pos = v.dropna()
+            F[f"FIN.{c}"] = (np.log(v).diff() * 100) if len(pos) and (pos > 0).all() else v.diff()
+        out[name] = pd.DataFrame(F)
+    log(f"  panel financial variables (each bank's own, at each forecast origin): {[f'FIN.{c}' for c in cols]}")
+    return out
+
+
 def exited(levels, missing=2):
     """Banks that stopped reporting: their last quarter is at least `missing` quarters before the panel's last.
 
@@ -175,6 +213,7 @@ class Panel:
         c2["data"]["bank"].update(file=f, target_column="total", date_column="date", sheet=None, frequency="Q")
         c2["data"]["bank"].pop("panel_column", None)
         c2["data"]["events"]["file"] = None
+        c2["financial"] = {**(c2.get("financial") or {}), "columns": []}   # each bank's are read below
         c2.setdefault("target", {})["transform"] = tcfg["form"]
         base = Context(c2)
         base.y = gagg.reindex(base.idx)
@@ -205,6 +244,7 @@ class Panel:
         self.Y, self.YL = np.array(Y, float), np.array(YL, float)
         dq = [d for d in base.dummies.columns if base.dummies[d].std() > 0]
         self.dummy_names = dq
+        self.fin = load_financial_long(cfg, self.banks, log)
         self.Dm = base.dummies[dq].values if dq else np.zeros((len(self.dates), 0))
         log(f"  panel: {len(self.banks)} banks, {len(self.Y)} bank-quarters "
             f"({', '.join(f'{b} {self.levels[b].index[0]}-{self.levels[b].index[-1]}' for b in self.banks[:6])}"

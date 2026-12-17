@@ -35,6 +35,7 @@ The searchable version with examples from the last run is `docs/reference.html`.
 - [src/panel/compare.py](#srcpanelcomparepy)
 - [src/panel/data.py](#srcpaneldatapy)
 - [src/panel/estimate.py](#srcpanelestimatepy)
+- [src/panel/financial.py](#srcpanelfinancialpy)
 - [src/panel/reuse.py](#srcpanelreusepy)
 - [src/panel/run.py](#srcpanelrunpy)
 - [src/panel/sample.py](#srcpanelsamplepy)
@@ -6493,6 +6494,30 @@ The panel target file as one level series per bank.
 
 <sub>src/panel/data.py:18</sub>
 
+### `load_financial_long`
+
+```python
+load_financial_long(cfg, banks, log=print)
+```
+
+Each bank's financial variables (financial.columns: other columns of the panel file, one row per bank and quarter): their quarterly changes, log growth (x100) for a series always positive, plain change otherwise.
+
+| argument | default | meaning |
+|---|---|---|
+| `cfg` |  | the run configuration (from load_config). |
+| `banks` |  |  |
+| `log` | `print` | function used to print progress messages. |
+
+**Returns:** dict bank -> DataFrame (quarters x 'FIN.<column>'); empty dict when none are chosen.
+
+**Config:** `data.bank.date_column`, `data.bank.file`, `data.bank.panel_column`, `data.bank.sheet`, `data.bank.target_column`, `financial`, `sample.hist_end`
+
+**Calls:** `read_table`, `to_quarters`
+
+**Called by:** `Panel.__init__`
+
+<sub>src/panel/data.py:75</sub>
+
 ### `exited`
 
 ```python
@@ -6510,7 +6535,7 @@ Banks that stopped reporting: their last quarter is at least `missing` quarters 
 
 **Called by:** `load_long`
 
-<sub>src/panel/data.py:75</sub>
+<sub>src/panel/data.py:113</sub>
 
 ### `bank_events`
 
@@ -6531,7 +6556,7 @@ One-off events of one bank: {quarter: amount}. The events file may have the pane
 
 **Called by:** `Panel.__init__`, `status`, `run`, `extract_single_bank`
 
-<sub>src/panel/data.py:89</sub>
+<sub>src/panel/data.py:127</sub>
 
 ### `organic`
 
@@ -6550,7 +6575,7 @@ Organic change of one bank: tg.change((L_t - A_t), L_t-1).
 
 **Called by:** `Panel.__init__`
 
-<sub>src/panel/data.py:112</sub>
+<sub>src/panel/data.py:150</sub>
 
 ### `aggregate`
 
@@ -6571,7 +6596,7 @@ The total of all banks and its organic change, computed only over banks present 
 
 **Called by:** `Panel.__init__`
 
-<sub>src/panel/data.py:121</sub>
+<sub>src/panel/data.py:159</sub>
 
 ### `Panel`
 
@@ -6593,7 +6618,7 @@ Attributes: cfg, banks (names), levels / ys (per bank), base (Context of the tot
 
 **Called by:** `run`, `choose`, `build_node`
 
-<sub>src/panel/data.py:149</sub>
+<sub>src/panel/data.py:187</sub>
 
 ### `Panel.__init__`
 
@@ -6609,9 +6634,9 @@ __init__(cfg, out_dir, log=print)
 
 **Config:** `form`, `transform`
 
-**Calls:** `Panel._bank_ctx`, `aggregate`, `bank_events`, `load_long`, `organic`, `BankFeatures.array`, `Context`, `form`, `resolve`, `set_form`, `state`
+**Calls:** `Panel._bank_ctx`, `aggregate`, `bank_events`, `load_financial_long`, `load_long`, `organic`, `BankFeatures.array`, `Context`, `form`, `resolve`, `set_form`, `state`
 
-<sub>src/panel/data.py:158</sub>
+<sub>src/panel/data.py:196</sub>
 
 ### `Panel._bank_ctx`
 
@@ -6631,7 +6656,7 @@ A Context for one bank: the total's macro data and settings, the bank's own leve
 
 **Called by:** `Panel.__init__`
 
-<sub>src/panel/data.py:213</sub>
+<sub>src/panel/data.py:253</sub>
 
 ### `Panel.pos`
 
@@ -6645,9 +6670,9 @@ Position of a quarter in self.dates.
 |---|---|---|
 | `label` |  |  |
 
-**Called by:** `Panel.window`, `PanelModel._topdown`, `fitted_values`, `run_oos`, `quick_error`, `chain_forecast`
+**Called by:** `Panel.window`, `PanelModel._topdown`, `PanelDirect.fit`, `PanelDirect.forecast`, `fitted_values`, `run_oos`, `quick_error`, `chain_forecast`
 
-<sub>src/panel/data.py:229</sub>
+<sub>src/panel/data.py:269</sub>
 
 ### `Panel.window`
 
@@ -6667,7 +6692,7 @@ Mask of stacked rows inside [start, end] (labels or positions) with complete fea
 
 **Called by:** `PanelModel.fit`, `_FastPooled.__init__`, `pooled_fit`, `screen`
 
-<sub>src/panel/data.py:233</sub>
+<sub>src/panel/data.py:273</sub>
 
 ### `Panel.active`
 
@@ -6683,7 +6708,7 @@ Banks with data at a quarter (to forecast from it).
 
 **Called by:** `forecast_rows`, `scenarios`, `quick_error`, `chain_forecast`
 
-<sub>src/panel/data.py:242</sub>
+<sub>src/panel/data.py:282</sub>
 
 
 ## src/panel/estimate.py
@@ -6780,7 +6805,7 @@ One bank's (dates, k) feature values.
 | `X` |  |  |
 | `bank` |  |  |
 
-**Called by:** `PanelModel.fitted`, `PanelModel.forecast`
+**Called by:** `PanelModel.fitted`, `PanelModel.forecast`, `PanelDirect.fit`, `PanelDirect.fitted`, `PanelDirect.forecast`
 
 <sub>src/panel/estimate.py:79</sub>
 
@@ -6965,8 +6990,6 @@ In-sample one-step fit at position t of pn.dates (actual lag and dummies).
 
 **Calls:** `of_bank`
 
-**Called by:** `fitted_values`
-
 <sub>src/panel/estimate.py:286</sub>
 
 ### `PanelModel.coefficient_rows`
@@ -6977,9 +7000,134 @@ coefficient_rows()
 
 Every bank's equation as rows: model, bank, term, coef (and std_err where estimated).
 
-**Called by:** `backtest`, `run`, `build_node`
-
 <sub>src/panel/estimate.py:306</sub>
+
+
+## src/panel/financial.py
+
+Panel direct forecasts with each bank's own financial variables (financial.columns: other columns of the panel file):
+what they add beyond the macro drivers, as in a single-target run (src/models/financial.py), pooled across banks.
+
+### `PanelDirect`
+
+```python
+PanelDirect(features, fin_cols, H, name, min_obs=20)
+```
+
+Pooled direct model (see the module docstring); same interface as estimate.PanelModel.
+
+| argument | default | meaning |
+|---|---|---|
+| `features` |  | driver feature names ("code\|transform\|Llag"). |
+| `fin_cols` |  |  |
+| `H` |  | forecast horizon in quarters. |
+| `name` |  | display name. |
+| `min_obs` | `20` |  |
+
+**Config:** `sample.hist_end`
+
+**Called by:** `build_models`
+
+<sub>src/panel/financial.py:23</sub>
+
+### `PanelDirect.__init__`
+
+```python
+__init__(features, fin_cols, H, name, min_obs=20)
+```
+
+| argument | default | meaning |
+|---|---|---|
+| `features` |  | driver feature names ("code\|transform\|Llag"). |
+| `fin_cols` |  |  |
+| `H` |  | forecast horizon in quarters. |
+| `name` |  | display name. |
+| `min_obs` | `20` |  |
+
+<sub>src/panel/financial.py:27</sub>
+
+### `PanelDirect._fin`
+
+```python
+_fin(pn, bank, t)
+```
+
+| argument | default | meaning |
+|---|---|---|
+| `pn` |  |  |
+| `bank` |  |  |
+| `t` |  |  |
+
+**Calls:** `BankFeatures.array`
+
+**Called by:** `PanelDirect.fit`, `PanelDirect.fitted`, `PanelDirect.forecast`
+
+<sub>src/panel/financial.py:34</sub>
+
+### `PanelDirect.fit`
+
+```python
+fit(pn, X, start, end)
+```
+
+| argument | default | meaning |
+|---|---|---|
+| `pn` |  |  |
+| `X` |  |  |
+| `start` |  | first quarter of the estimation window (Period). |
+| `end` |  | last quarter of the estimation window (Period). |
+
+**Calls:** `Panel.pos`, `of_bank`, `PanelDirect._fin`, `BankFeatures.array`
+
+<sub>src/panel/financial.py:41</sub>
+
+### `PanelDirect.forecast`
+
+```python
+forecast(pn, X, bank, origin, H, y_hist=None)
+```
+
+| argument | default | meaning |
+|---|---|---|
+| `pn` |  |  |
+| `X` |  |  |
+| `bank` |  |  |
+| `origin` |  | last known quarter of a forecast (Period). |
+| `H` |  | forecast horizon in quarters. |
+| `y_hist` | `None` |  |
+
+**Config:** `sample.hist_end`
+
+**Calls:** `Panel.pos`, `of_bank`, `PanelDirect._fin`
+
+<sub>src/panel/financial.py:89</sub>
+
+### `PanelDirect.fitted`
+
+```python
+fitted(pn, X, bank, t)
+```
+
+In-sample one-quarter-ahead fit at position t (the h = 1 equation, origin t - 1).
+
+| argument | default | meaning |
+|---|---|---|
+| `pn` |  |  |
+| `X` |  |  |
+| `bank` |  |  |
+| `t` |  |  |
+
+**Calls:** `of_bank`, `PanelDirect._fin`
+
+<sub>src/panel/financial.py:112</sub>
+
+### `PanelDirect.coefficient_rows`
+
+```python
+coefficient_rows()
+```
+
+<sub>src/panel/financial.py:127</sub>
 
 
 ## src/panel/reuse.py
@@ -7266,13 +7414,32 @@ The competing panel models for each driver set, plus the AR(1) benchmark.
 | `pn` |  |  |
 | `sets` |  |  |
 
-**Config:** `panel.dk_lags`, `panel.min_obs`, `panel.models`
+**Config:** `panel.dk_lags`, `panel.min_obs`, `panel.models`, `sample.horizon`
 
-**Calls:** `PanelModel`, `is_log`
+**Calls:** `PanelModel`, `PanelDirect`, `is_log`
 
 **Called by:** `_oos_origin`, `run`
 
 <sub>src/panel/run.py:58</sub>
+
+### `best_of_bank`
+
+```python
+best_of_bank(by_bank, cfg)
+```
+
+Each bank's best model; the financial-variable comparison models only if financial.recommend: true.
+
+| argument | default | meaning |
+|---|---|---|
+| `by_bank` |  |  |
+| `cfg` |  | the run configuration (from load_config). |
+
+**Config:** `financial`
+
+**Called by:** `_re_evaluate`, `run`
+
+<sub>src/panel/run.py:81</sub>
 
 ### `_hist`
 
@@ -7290,7 +7457,7 @@ Last actual change of a bank and of the total at position o.
 
 **Called by:** `forecast_rows`
 
-<sub>src/panel/run.py:72</sub>
+<sub>src/panel/run.py:89</sub>
 
 ### `_covid`
 
@@ -7309,7 +7476,7 @@ _covid(cfg, dates, o, h)
 
 **Called by:** `forecast_rows`
 
-<sub>src/panel/run.py:78</sub>
+<sub>src/panel/run.py:95</sub>
 
 ### `forecast_rows`
 
@@ -7334,7 +7501,7 @@ Forecast every active bank from position o and append error rows.
 
 **Called by:** `_oos_origin`, `backtest`
 
-<sub>src/panel/run.py:86</sub>
+<sub>src/panel/run.py:103</sub>
 
 ### `summarise`
 
@@ -7353,7 +7520,7 @@ Errors -> by-horizon table, leaderboard by bank, overall leaderboard.
 
 **Called by:** `run`, `build_node`
 
-<sub>src/panel/run.py:116</sub>
+<sub>src/panel/run.py:133</sub>
 
 ### `backtest`
 
@@ -7373,11 +7540,11 @@ Rolling backtest of every panel model (same origins and re-estimation schedule a
 
 **Config:** `sample.estimation_start`, `sample.horizon`, `save`
 
-**Calls:** `backtest_origins`, `refit_flags`, `PanelModel.coefficient_rows`, `_arr`, `forecast_rows`
+**Calls:** `backtest_origins`, `refit_flags`, `_arr`, `forecast_rows`
 
 **Called by:** `run`, `build_node`
 
-<sub>src/panel/run.py:151</sub>
+<sub>src/panel/run.py:168</sub>
 
 ### `scenarios`
 
@@ -7400,7 +7567,7 @@ Forecast every scenario with every model estimated on all history.
 
 **Called by:** `run`
 
-<sub>src/panel/run.py:174</sub>
+<sub>src/panel/run.py:191</sub>
 
 ### `fitted_values`
 
@@ -7419,11 +7586,11 @@ In-sample one-step fit of every bank in every model estimated on all history.
 
 **Config:** `sample.estimation_start`, `sample.hist_end`
 
-**Calls:** `Panel.pos`, `PanelModel.fitted`, `_arr`
+**Calls:** `Panel.pos`, `_arr`
 
 **Called by:** `run`
 
-<sub>src/panel/run.py:198</sub>
+<sub>src/panel/run.py:215</sub>
 
 ### `run_oos`
 
@@ -7447,7 +7614,7 @@ Out-of-sample test: at every origin the drivers are re-selected on all banks wit
 
 **Called by:** `run`
 
-<sub>src/panel/run.py:217</sub>
+<sub>src/panel/run.py:234</sub>
 
 ### `_workers`
 
@@ -7466,7 +7633,7 @@ panel.workers: 'auto' (the CPU cores, at most one per origin), or a number (1 = 
 
 **Called by:** `run_oos`
 
-<sub>src/panel/run.py:244</sub>
+<sub>src/panel/run.py:261</sub>
 
 ### `_oos_origin`
 
@@ -7493,7 +7660,7 @@ One origin of the out-of-sample test: re-select, re-estimate, forecast. Returns 
 
 **Called by:** `run_oos`
 
-<sub>src/panel/run.py:252</sub>
+<sub>src/panel/run.py:269</sub>
 
 ### `_charts`
 
@@ -7514,7 +7681,7 @@ _charts(out, O, scen, pn, best_by_bank, col)
 
 **Called by:** `run`
 
-<sub>src/panel/run.py:283</sub>
+<sub>src/panel/run.py:300</sub>
 
 ### `run`
 
@@ -7536,9 +7703,9 @@ The whole panel analysis.
 
 **Config:** `features`, `sample.estimation_start`, `sample.hist_end`, `sample.horizon`, `sample.report_horizons`
 
-**Calls:** `all_features`, `candidate_forms`, `feature_matrix`, `literature_models`, `evaluate`, `settings`, `write`, `Panel`, `bank_events`, `load_long`, `PanelModel.coefficient_rows`, `compare`, `panel_components`, `panel_path`, `save`, `_arr`, `_charts`, `_re_evaluate`, `_reused`, `_summary`, `backtest`, `build_models`, `fitted_values`, `run_oos`, `scenarios`, `settings`, `summarise`, `choose`, `restrict`, `weights`, `select`, `form`
+**Calls:** `all_features`, `candidate_forms`, `feature_matrix`, `literature_models`, `evaluate`, `settings`, `write`, `Panel`, `bank_events`, `load_long`, `compare`, `panel_components`, `panel_path`, `save`, `_arr`, `_charts`, `_re_evaluate`, `_reused`, `_summary`, `backtest`, `best_of_bank`, `build_models`, `financial_lines`, `fitted_values`, `run_oos`, `scenarios`, `settings`, `summarise`, `choose`, `restrict`, `weights`, `select`, `form`
 
-<sub>src/panel/run.py:320</sub>
+<sub>src/panel/run.py:337</sub>
 
 ### `_re_evaluate`
 
@@ -7557,11 +7724,11 @@ The evaluation is cheap and depends only on the saved errors: redo it with the c
 
 **Config:** `metric`, `penalty`, `tail_share`
 
-**Calls:** `describe`, `evaluate`, `load_errors`, `settings`, `write`, `_eval_lines`
+**Calls:** `describe`, `evaluate`, `load_errors`, `settings`, `write`, `_eval_lines`, `best_of_bank`
 
 **Called by:** `run`
 
-<sub>src/panel/run.py:464</sub>
+<sub>src/panel/run.py:482</sub>
 
 ### `_reused`
 
@@ -7578,7 +7745,7 @@ The results of an earlier, still valid, panel run.
 
 **Called by:** `run`
 
-<sub>src/panel/run.py:495</sub>
+<sub>src/panel/run.py:513</sub>
 
 ### `_sample_lines`
 
@@ -7594,7 +7761,7 @@ The estimation-sample block of summary.md.
 
 **Called by:** `_summary`
 
-<sub>src/panel/run.py:513</sub>
+<sub>src/panel/run.py:531</sub>
 
 ### `_eval_lines`
 
@@ -7614,7 +7781,25 @@ The 'Ranked on ...' block of summary.md.
 
 **Called by:** `_re_evaluate`, `_summary`
 
-<sub>src/panel/run.py:530</sub>
+<sub>src/panel/run.py:548</sub>
+
+### `financial_lines`
+
+```python
+financial_lines(O, col, log=None)
+```
+
+What each bank's financial variables add, at every reported horizon: the direct models with and without them (mean error across banks).
+
+| argument | default | meaning |
+|---|---|---|
+| `O` |  |  |
+| `col` |  |  |
+| `log` | `None` | function used to print progress messages. |
+
+**Called by:** `_summary`, `run`
+
+<sub>src/panel/run.py:565</sub>
 
 ### `_summary`
 
@@ -7632,11 +7817,11 @@ _summary(out, cfg, pn, res, col)
 
 **Config:** `panel`, `run_name`
 
-**Calls:** `_eval_lines`, `_sample_lines`, `describe`
+**Calls:** `_eval_lines`, `_sample_lines`, `financial_lines`, `describe`
 
 **Called by:** `run`
 
-<sub>src/panel/run.py:547</sub>
+<sub>src/panel/run.py:588</sub>
 
 
 ## src/panel/sample.py
@@ -7794,7 +7979,7 @@ array(cols, nb=None)
 | `cols` |  |  |
 | `nb` | `None` |  |
 
-**Called by:** `responses`, `refit_flags`, `Combination._weights`, `MarkovSwitchingARDL._start_state`, `MarkovSwitchingARDL._unpack`, `TimeVaryingARDL._kalman`, `Panel.__init__`, `PanelModel._shrink`, `PanelModel._topdown`, `driscoll_kraay`, `_arr`, `weights`, `BankFeatures.stacked`, `quick_error`, `screen`, `search`, `worked`, `worked_levels`, `Story.s_contrib`, `mc3`, `rlasso`, `_prepare`, `_select_at_target`, `select`, `SURChain.fit`, `VECM.fit`, `VECM.forecast`, `sur_scenarios`, `_err_rows`, `build_node`, `chain_forecast`, `run`, `recommend`, `BVARX.fit`, `BVARX.forecast`, `reconcile_all`, `rebuild`, `forecast_ols`, `scen_path`, `main`
+**Called by:** `responses`, `refit_flags`, `Combination._weights`, `MarkovSwitchingARDL._start_state`, `MarkovSwitchingARDL._unpack`, `TimeVaryingARDL._kalman`, `Panel.__init__`, `PanelModel._shrink`, `PanelModel._topdown`, `driscoll_kraay`, `PanelDirect._fin`, `PanelDirect.fit`, `_arr`, `weights`, `BankFeatures.stacked`, `quick_error`, `screen`, `search`, `worked`, `worked_levels`, `Story.s_contrib`, `mc3`, `rlasso`, `_prepare`, `_select_at_target`, `select`, `SURChain.fit`, `VECM.fit`, `VECM.forecast`, `sur_scenarios`, `_err_rows`, `build_node`, `chain_forecast`, `run`, `recommend`, `BVARX.fit`, `BVARX.forecast`, `reconcile_all`, `rebuild`, `forecast_ols`, `scen_path`, `main`
 
 <sub>src/panel/select.py:43</sub>
 
@@ -12429,7 +12614,7 @@ build_node(t, base_cfg, scfg, data_file, pc, out_dir, done, nodes, log)
 
 **Config:** `features`, `panel.dk_lags`, `panel.min_obs`, `panel.models`, `sample.estimation_start`, `sample.hist_end`, `sample.horizon`, `sample.report_horizons`
 
-**Calls:** `all_features`, `candidate_forms`, `feature_matrix`, `literature_models`, `Panel`, `PanelModel`, `PanelModel.coefficient_rows`, `backtest`, `summarise`, `BankFeatures`, `BankFeatures.array`, `select`, `Node`, `_target_cfg`, `sys_cube`, `sys_meta`, `sys_names`, `form`
+**Calls:** `all_features`, `candidate_forms`, `feature_matrix`, `literature_models`, `Panel`, `PanelModel`, `backtest`, `summarise`, `BankFeatures`, `BankFeatures.array`, `select`, `Node`, `_target_cfg`, `sys_cube`, `sys_meta`, `sys_names`, `form`
 
 **Called by:** `run`
 
@@ -14605,7 +14790,7 @@ Read a CSV or Excel file.
 
 **Returns:** DataFrame.
 
-**Called by:** `bank_events`, `load_long`, `Story.s_events`, `SystemStory.load`, `_augment`, `run`, `load_bank`, `load_financial`, `load_macro`, `load_metadata`, `organic_growth`, `_rename_plain`, `columns`, `_read`, `load`, `names_sheet`, `_events_bank_column`, `build_metadata`, `extract_single_bank`, `propose`, `read_bank`, `read_macro`, `main`
+**Called by:** `bank_events`, `load_financial_long`, `load_long`, `Story.s_events`, `SystemStory.load`, `_augment`, `run`, `load_bank`, `load_financial`, `load_macro`, `load_metadata`, `organic_growth`, `_rename_plain`, `columns`, `_read`, `load`, `names_sheet`, `_events_bank_column`, `build_metadata`, `extract_single_bank`, `propose`, `read_bank`, `read_macro`, `main`
 
 <sub>src/utils/io.py:17</sub>
 
@@ -14621,7 +14806,7 @@ to_quarters(values)
 |---|---|---|
 | `values` |  | dates or quarter labels. |
 
-**Called by:** `bank_events`, `load_long`, `Story.s_events`, `SystemStory.load`, `_augment`, `run`, `load_bank`, `load_financial`, `load_macro`, `organic_growth`, `columns`, `_dates`, `_q`, `_table`, `load`, `bank_summary`, `find_date_column`, `find_panel_column`, `read_bank`, `read_macro`, `main`
+**Called by:** `bank_events`, `load_financial_long`, `load_long`, `Story.s_events`, `SystemStory.load`, `_augment`, `run`, `load_bank`, `load_financial`, `load_macro`, `organic_growth`, `columns`, `_dates`, `_q`, `_table`, `load`, `bank_summary`, `find_date_column`, `find_panel_column`, `read_bank`, `read_macro`, `main`
 
 <sub>src/utils/io.py:32</sub>
 

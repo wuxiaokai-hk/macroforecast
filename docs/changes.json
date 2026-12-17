@@ -2565,14 +2565,14 @@
   "changed": "2026-11-04"
  },
  "src.panel.data.Panel": {
-  "hash": "7f828de929b5",
+  "hash": "656a150b6889",
   "added": "2026-11-04",
-  "changed": "2026-11-04"
+  "changed": "2026-12-17"
  },
  "src.panel.data.Panel.__init__": {
-  "hash": "dcee1b855e54",
+  "hash": "74bbb3d6373f",
   "added": "2026-11-04",
-  "changed": "2026-11-04"
+  "changed": "2026-12-17"
  },
  "src.panel.data.Panel._bank_ctx": {
   "hash": "0a7dfebb0e9a",
@@ -2660,9 +2660,9 @@
   "changed": "2026-11-04"
  },
  "src.panel.run.build_models": {
-  "hash": "e3ddcb0b878f",
+  "hash": "48915a37fa04",
   "added": "2026-11-04",
-  "changed": "2026-11-04"
+  "changed": "2026-12-17"
  },
  "src.panel.run._hist": {
   "hash": "934aef95ca73",
@@ -2710,14 +2710,14 @@
   "changed": "2026-11-04"
  },
  "src.panel.run.run": {
-  "hash": "c4c95aa04fa8",
+  "hash": "83e7369b7824",
   "added": "2026-11-04",
-  "changed": "2026-11-24"
+  "changed": "2026-12-17"
  },
  "src.panel.run._summary": {
-  "hash": "83a0bc8a3bc4",
+  "hash": "fa34ab92bcf6",
   "added": "2026-11-04",
-  "changed": "2026-11-24"
+  "changed": "2026-12-17"
  },
  "src.panel.select._controls": {
   "hash": "ade858b08d43",
@@ -4040,9 +4040,9 @@
   "changed": "2026-11-24"
  },
  "src.panel.run._re_evaluate": {
-  "hash": "b018e0b61d41",
+  "hash": "207ca5ec1283",
   "added": "2026-11-24",
-  "changed": "2026-11-24"
+  "changed": "2026-12-17"
  },
  "tools.panel_compare.main": {
   "hash": "2dfb29e5bd3e",
@@ -5184,87 +5184,57 @@
   "added": "2026-12-17",
   "changed": "2026-12-17"
  },
+ "src.panel.data.load_financial_long": {
+  "hash": "d21f155e4445",
+  "added": "2026-12-17",
+  "changed": "2026-12-17"
+ },
+ "src.panel.financial.PanelDirect": {
+  "hash": "0312d84ddfe1",
+  "added": "2026-12-17",
+  "changed": "2026-12-17"
+ },
+ "src.panel.financial.PanelDirect.__init__": {
+  "hash": "0314acd67293",
+  "added": "2026-12-17",
+  "changed": "2026-12-17"
+ },
+ "src.panel.financial.PanelDirect._fin": {
+  "hash": "c779d78e251c",
+  "added": "2026-12-17",
+  "changed": "2026-12-17"
+ },
+ "src.panel.financial.PanelDirect.fit": {
+  "hash": "666c3c2938b6",
+  "added": "2026-12-17",
+  "changed": "2026-12-17"
+ },
+ "src.panel.financial.PanelDirect.forecast": {
+  "hash": "d500a68a456d",
+  "added": "2026-12-17",
+  "changed": "2026-12-17"
+ },
+ "src.panel.financial.PanelDirect.fitted": {
+  "hash": "0468e35fb0c4",
+  "added": "2026-12-17",
+  "changed": "2026-12-17"
+ },
+ "src.panel.financial.PanelDirect.coefficient_rows": {
+  "hash": "be048631b202",
+  "added": "2026-12-17",
+  "changed": "2026-12-17"
+ },
+ "src.panel.run.best_of_bank": {
+  "hash": "609f721b6cde",
+  "added": "2026-12-17",
+  "changed": "2026-12-17"
+ },
+ "src.panel.run.financial_lines": {
+  "hash": "68bf816f8dda",
+  "added": "2026-12-17",
+  "changed": "2026-12-17"
+ },
  "_log": [
-  {
-   "date": "2026-11-25",
-   "id": "src.models.tested._check",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.models.tested.twin",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.models.tested.twins",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.models.tested.twin",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.process_story.Story",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.process_story.Story.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.process_story.Story.s_twins",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors.member_values",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors._t_best_lag",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors._theme",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.factors.attach",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.transforms.feature_series",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.features.transforms.candidate_forms",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.models.tested._check",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.models.tested.twin",
-   "what": "changed"
-  },
   {
    "date": "2026-11-25",
    "id": "src.selection.double_selection._window",
@@ -6683,6 +6653,86 @@
   {
    "date": "2026-12-17",
    "id": "src.selection.scorecard.score",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.data.load_financial_long",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.data.Panel",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.data.Panel.__init__",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.financial.PanelDirect",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.financial.PanelDirect.__init__",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.financial.PanelDirect._fin",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.financial.PanelDirect.fit",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.financial.PanelDirect.forecast",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.financial.PanelDirect.fitted",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.financial.PanelDirect.coefficient_rows",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.run.build_models",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.run.best_of_bank",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.run.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.run._re_evaluate",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.run.financial_lines",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-17",
+   "id": "src.panel.run._summary",
    "what": "changed"
   }
  ]

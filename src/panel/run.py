@@ -66,7 +66,24 @@ def build_models(cfg, pn, sets):
             if kind == "topdown" and not tg.is_log():
                 continue                          # shares of a total only make sense for balances
             out.append(PanelModel(kind, feats, f"{KINDS[kind]}: {label}", p["min_obs"], p["dk_lags"]))
+    fcols = sorted({c for F in (getattr(pn, "fin", {}) or {}).values() for c in F.columns})
+    if fcols:                                         # each bank's own financial variables (src/panel/financial.py)
+        from .financial import PanelDirect
+        H = int(cfg["sample"]["horizon"])
+        label, feats = next(((k, v) for k, v in sets.items() if v), (None, []))
+        if feats:
+            out.append(PanelDirect(feats, [], H, f"Direct: {label}", p["min_obs"]))
+            out.append(PanelDirect(feats, fcols, H, f"Direct: {label} + financial", p["min_obs"]))
+        out.append(PanelDirect([], fcols, H, "Direct: own history + financial", p["min_obs"]))
     return out
+
+
+def best_of_bank(by_bank, cfg):
+    """Each bank's best model; the financial-variable comparison models only if financial.recommend: true."""
+    t = by_bank
+    if not (cfg.get("financial") or {}).get("recommend", False):
+        t = t[~t["model"].astype(str).str.startswith("Direct:")]
+    return t.groupby("bank").head(1).set_index("bank")["model"].to_dict()
 
 
 def _hist(pn, b, o):
@@ -391,6 +408,7 @@ def run(cfg, out_dir, oos=True, log=print, force=False):
     E, coef_paths, at = backtest(cfg, pn, models, FF, log)
     weights = {b: float(pn.levels[b].iloc[-1]) for b in pn.banks}
     by_h, LB, O, col = summarise(E, H, hz, weights)
+    financial_lines(O, col, log)
     log("Panel: estimating on all history, scenarios, fitted values ...")
     fitted = {}
     for m in models:
@@ -422,7 +440,7 @@ def run(cfg, out_dir, oos=True, log=print, force=False):
     ev = compare.evaluate(E, **ev_cfg, active=active_banks) if len(E) else None
     if ev is not None:
         compare.write(ev, out)
-    best_by_bank = (ev["by_bank"].groupby("bank").head(1).set_index("bank")["model"].to_dict() if ev is not None
+    best_by_bank = (best_of_bank(ev["by_bank"], cfg) if ev is not None
                     else LB.sort_values(col).groupby("bank").head(1).set_index("bank")["model"].to_dict() if len(LB) else {})
     res = {"overall": O, "by_bank": LB, "best_by_bank": best_by_bank, "panel_drivers": sel["features"],
            "core": core, "folder": out}
@@ -442,7 +460,7 @@ def run(cfg, out_dir, oos=True, log=print, force=False):
             evo = compare.evaluate(Eo, **ev_cfg, active=active_banks)
             compare.write(evo, od)
             res["oos_evaluation"] = evo["overall"]
-            res["best_by_bank"] = evo["by_bank"].groupby("bank").head(1).set_index("bank")["model"].to_dict()
+            res["best_by_bank"] = best_of_bank(evo["by_bank"], cfg)
             col = col_o
     if ev is not None:
         res["evaluation"] = ev["overall"]
@@ -478,7 +496,7 @@ def _re_evaluate(cfg, out, res, log=print):
         ev = compare.evaluate(E, **ev_cfg, active=act)
         compare.write(ev, os.path.join(out, sub) if sub else out)
         res[key] = ev["overall"]
-        res["best_by_bank"] = ev["by_bank"].groupby("bank").head(1).set_index("bank")["model"].to_dict()
+        res["best_by_bank"] = best_of_bank(ev["by_bank"], cfg)
     sm = os.path.join(out, "summary.md")
     if os.path.exists(sm) and ("evaluation" in res or "oos_evaluation" in res):   # refresh its ranking block
         txt = open(sm, encoding="utf-8").read().split("\n")
@@ -544,6 +562,29 @@ def _eval_lines(cfg, ev, basis):
                     "--metric rmse --banks ... --bank ...` (no re-estimation), or ⑤ in the app."]
 
 
+def financial_lines(O, col, log=None):
+    """What each bank's financial variables add, at every reported horizon: the direct models with and without them
+    (mean error across banks)."""
+    if O is None or not len(O):
+        return []
+    hc = [c for c in O.columns if c.startswith("avg_1_") and c.endswith("_pct")]
+    D = O[O["model"].astype(str).str.startswith("Direct:")].set_index("model")
+    base = [m for m in D.index if "financial" not in m]
+    withf = [m for m in D.index if m.endswith("+ financial") and "own history" not in m]
+    if not (base and withf and hc):
+        return []
+    parts = []
+    for c in hc:
+        b0, b1 = float(D.at[base[0], c]), float(D.at[withf[0], c])
+        parts.append(f"1-{c.split('_')[2]}q {b0:.3f} -> {b1:.3f} ({(b0 - b1) / b0 * 100:+.1f}%)")
+    line = ("Financial variables (each bank's own), direct error without -> with them (+ = smaller error): "
+            + "; ".join(parts)
+            + ". They are benchmarks: not chosen as a bank's best model unless financial.recommend: true.")
+    if log:
+        log("  " + line)
+    return ["## Financial variables", "", line, ""]
+
+
 def _summary(out, cfg, pn, res, col):
     basis = "out of sample" if "oos_overall" in res else "backtest"
     O = res.get("oos_overall", res["overall"])
@@ -555,6 +596,7 @@ def _summary(out, cfg, pn, res, col):
          *_sample_lines(res.get("sample")),
          f"Panel drivers (chosen on the estimation sample): {', '.join(res['panel_drivers']) or 'none'}",
          f"Literature core: {', '.join(res['core']) or 'none'}", "",
+         *financial_lines(O, col),
          f"## Models ({basis}; average error over 1-{col.split('_')[2]} quarters, mean across banks)", "",
          "| Rank | Model | Mean | Banks won | Better than AR(1) |", "|---|---|---|---|---|"]
     for r in O.itertuples():

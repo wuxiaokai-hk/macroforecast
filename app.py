@@ -1240,9 +1240,11 @@ if mode == "New data set":
                         _pick = st.selectbox(f"{'Balance' if kind == 'panel' else 'Target'} to forecast "
                                              f"({len(_num)} series in the file)", ["(detect)"] + _num, key="target_pick")
                         target = None if _pick == "(detect)" else _pick
-                        if kind == "single" and target:
+                        if kind in ("single", "panel") and target:
                             S["fin_cols"] = st.multiselect(
-                                "Financial variables from this file (optional)", [c for c in _num if c != target],
+                                "Financial variables from this file (optional)" + (" - each bank's own" if kind == "panel"
+                                                                                   else ""),
+                                [c for c in _num if c != target],
                                 key=f"fin_cols_{target}",
                                 help="Your other series (other balances, rates, flows). They have no scenario paths, so "
                                      "they are used only at the forecast origin (one regression per horizon) in three "
@@ -1921,7 +1923,7 @@ if mode == "New data set":
             if st.button("Save the configuration and check it", type="primary"):
                 import json as _json
                 _ovf = {**S.get("ov", {}), **({"financial.columns": _json.dumps(S.get("fin_cols") or [])}
-                                             if kind == "single" else {})}
+                                             if kind in ("single", "panel") else {})}
                 path, lit_path = setup.write_config(P, name, overrides=_ovf, log=lambda *_: None)
                 S["saved"] = path
                 st.success(f"Saved `{setup.rel(path)}` and `{setup.rel(lit_path)}`")

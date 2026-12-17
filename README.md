@@ -1198,6 +1198,8 @@ No future values are needed, so the out-of-sample test stays honest. Three model
 - **… + financial:** the same plus the financial variables.
 - **Direct: own history + financial:** the financial variables without macro drivers.
 
+**In a panel** (one row per bank and quarter), the financial variables are each bank's own columns in the panel file, e.g. each bank's pipeline or deposit rate. Choose them in ① (type "Several banks") or under `financial.columns`. The same three direct models are pooled across banks (`src/panel/financial.py`): one regression per horizon, a bank intercept and common slopes, so every bank's quarters inform the effects. The panel log and `summary.md` give what they add at each reported horizon, in the backtest and, when it runs, out of sample. They aren't chosen as a bank's best model unless `financial.recommend: true`.
+
 `comparison/15_financial_value.csv`, the log and the process story say what the financial variables add: the baseline's error vs. with them, vs. the best model without them. They're benchmarks, so the recommended model (which drives the scenarios) stays macro-only unless `financial.recommend: true`. Pick a few series you expect to matter, not all of them.
 
 **Zeros in the target** (`src/utils/zeros.py`, `src/models/censored.py`)
