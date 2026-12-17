@@ -34,7 +34,8 @@ system:
                              # model's error / the Chain's on every target, geometric mean across targets (weights:
                              # {target: w}, default equal); a challenger must beat the Chain overall by > tolerance
                              # and be at most max_worse worse on any target, else the Chain is kept
-  sur: {enabled: true, simulations: 300}  # the chain's equations estimated jointly; fan charts from 300 joint draws
+  sur: {enabled: true, simulations: 300, min_overlap: 0.8}   # min_overlap: targets sharing fewer quarters than
+                             # this share of the longest equation's sample: equations estimated on their own histories  # the chain's equations estimated jointly; fan charts from 300 joint draws
   vecm:                      # challenger with long-run relations between targets (error correction)
     enabled: true
     lambda: 0.2

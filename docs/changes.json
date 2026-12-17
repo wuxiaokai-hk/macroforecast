@@ -2775,7 +2775,7 @@
   "changed": "2026-12-16"
  },
  "src.system.run.run_chain": {
-  "hash": "e4ea7ed84557",
+  "hash": "6988fbabb4e4",
   "added": "2026-11-04",
   "changed": "2026-12-16"
  },
@@ -2835,9 +2835,9 @@
   "changed": "2026-11-25"
  },
  "src.system.run.BVARX": {
-  "hash": "e44beeed51c9",
+  "hash": "a3dc4882f2a9",
   "added": "2026-11-04",
-  "changed": "2026-11-04"
+  "changed": "2026-12-16"
  },
  "src.system.run.BVARX.__init__": {
   "hash": "57f44dc22b2e",
@@ -2845,9 +2845,9 @@
   "changed": "2026-11-04"
  },
  "src.system.run.BVARX.fit": {
-  "hash": "0d0fc6a37941",
+  "hash": "59e68095b4bd",
   "added": "2026-11-04",
-  "changed": "2026-11-04"
+  "changed": "2026-12-16"
  },
  "src.system.run.BVARX.forecast": {
   "hash": "52aea6ae1ad0",
@@ -2865,9 +2865,9 @@
   "changed": "2026-11-04"
  },
  "src.system.run.bvarx_backtest": {
-  "hash": "0db73ec250a0",
+  "hash": "7379f96c9c38",
   "added": "2026-11-04",
-  "changed": "2026-11-04"
+  "changed": "2026-12-16"
  },
  "src.system.run._bvarx_rows": {
   "hash": "9075ec6817ee",
@@ -2905,7 +2905,7 @@
   "changed": "2026-11-04"
  },
  "src.system.run.run": {
-  "hash": "79cfcfd08f51",
+  "hash": "019b53482cde",
   "added": "2026-11-04",
   "changed": "2026-12-16"
  },
@@ -2940,9 +2940,9 @@
   "changed": "2026-11-04"
  },
  "src.system.joint.SURChain": {
-  "hash": "42f0a7270549",
+  "hash": "f8b109dc1eb0",
   "added": "2026-11-04",
-  "changed": "2026-11-04"
+  "changed": "2026-12-16"
  },
  "src.system.joint.SURChain.__init__": {
   "hash": "7b668dd261eb",
@@ -2955,9 +2955,9 @@
   "changed": "2026-11-04"
  },
  "src.system.joint.SURChain.fit": {
-  "hash": "2dbb87963ea4",
+  "hash": "4bdfc4b8f86c",
   "added": "2026-11-04",
-  "changed": "2026-11-04"
+  "changed": "2026-12-16"
  },
  "src.system.joint.SURChain.forecast": {
   "hash": "b60133fcd74a",
@@ -2965,9 +2965,9 @@
   "changed": "2026-11-04"
  },
  "src.system.joint.SURChain.table": {
-  "hash": "c639722e1424",
+  "hash": "20a7aa64aaeb",
   "added": "2026-11-04",
-  "changed": "2026-11-04"
+  "changed": "2026-12-16"
  },
  "src.system.joint.SURChain.correlation": {
   "hash": "6425456be40e",
@@ -2980,9 +2980,9 @@
   "changed": "2026-11-04"
  },
  "src.system.joint.sur_backtest": {
-  "hash": "ebde14504828",
+  "hash": "0a29b179c5e9",
   "added": "2026-11-04",
-  "changed": "2026-11-04"
+  "changed": "2026-12-16"
  },
  "src.system.joint.sur_scenarios": {
   "hash": "7dfff7aa4ee5",
@@ -3030,9 +3030,9 @@
   "changed": "2026-11-04"
  },
  "src.system.joint.vecm_backtest": {
-  "hash": "01ff5a28b1ad",
+  "hash": "897addf8184f",
   "added": "2026-11-04",
-  "changed": "2026-11-04"
+  "changed": "2026-12-16"
  },
  "src.system.joint.vecm_scenarios": {
   "hash": "f398f58e3dfa",
@@ -4820,9 +4820,9 @@
   "changed": "2026-12-07"
  },
  "src.system.structure.backtest": {
-  "hash": "2473d08376b8",
+  "hash": "f22c22933b98",
   "added": "2026-12-07",
-  "changed": "2026-12-07"
+  "changed": "2026-12-16"
  },
  "src.reporting.report._target_form": {
   "hash": "e7d53c730bab",
@@ -4830,7 +4830,7 @@
   "changed": "2026-12-16"
  },
  "src.system.run.target_options": {
-  "hash": "1ed583eb2891",
+  "hash": "8c7e647c3a25",
   "added": "2026-12-16",
   "changed": "2026-12-16"
  },
@@ -5014,87 +5014,12 @@
   "added": "2026-12-16",
   "changed": "2026-12-16"
  },
+ "src.system.run._log_samples": {
+  "hash": "af93b87d05d2",
+  "added": "2026-12-16",
+  "changed": "2026-12-16"
+ },
  "_log": [
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.formula.write",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.scorecard.settings",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.scorecard._transparency",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.scorecard._n_drivers",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.scorecard.score",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.scorecard.why_text",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.scorecard.write",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.scorecard.chart",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.scorecard._outcome_codes",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.scorecard._codes",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.scorecard.score",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.scorecard.write",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.scorecard.chart",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.process_story.Story",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.process_story.Story.load",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.process_story.Story.build",
-   "what": "changed"
-  },
   {
    "date": "2026-11-25",
    "id": "src.reporting.process_story.Story.s_rec_model",
@@ -6513,6 +6438,86 @@
   {
    "date": "2026-12-16",
    "id": "src.reporting.process_story.Story.s_search_rules",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.joint.SURChain",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.joint.SURChain.fit",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.joint.SURChain.table",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.run.target_options",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.run._log_samples",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.run.run_chain",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.run.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.joint.SURChain",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.joint.SURChain.fit",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.joint.sur_backtest",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.joint.vecm_backtest",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.run.BVARX",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.run.BVARX.fit",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.run.bvarx_backtest",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.run.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-16",
+   "id": "src.system.structure.backtest",
    "what": "changed"
   }
  ]

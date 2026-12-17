@@ -44,12 +44,12 @@ from ..utils.io import Context, add_constructed, read_table, to_quarters
 DEFAULTS = {"presets": "fast", "hyperparameters": {}, "target_oos": False, "oos": True, "reconcile": True,
             "links": "config", "link_lags": 2, "link_alpha": 0.05,
             "structure": {"enabled": True, "lags": [1, 2, 4]},
-            "bvarx": {"enabled": True, "lambda": 0.2}, "sur": {"enabled": True, "simulations": 300},
+            "bvarx": {"enabled": True, "lambda": 0.2}, "sur": {"enabled": True, "simulations": 300, "min_overlap": 0.8},
             "vecm": {"enabled": True, "lambda": 0.2, "relations": []},
             "date_column": "date", "identities": [], "ratios": [], "base": None}
 
 
-def target_options(scfg, t, preset_opts):
+def target_options(scfg, t, preset_opts, first=None, log=print):
     """The settings one target runs with: the preset, then (with system.base) your own config's settings, then the
     system's and the target's hyperparameters. With a base config, what belongs to one target only is reset, so a
     target never inherits another's events file, literature workbook or same-growth concepts.
@@ -67,6 +67,13 @@ def target_options(scfg, t, preset_opts):
     if base:
         from macroforecast.api import DATE_KEYS
         keep = {k: v for k, v in (base.get("sample") or {}).items() if k in DATE_KEYS}
+        es = keep.get("estimation_start")
+        if es and first is not None:                 # your dates only where they fit this target's own history
+            need = first + int((base.get("features") or {}).get("max_lag", 4)) + 2
+            if pd.Period(str(es), freq="Q") < need:
+                log(f"  {t['name']} starts in {first}: your estimation start {es} is before it, so its sample "
+                    "dates are inferred from its own history")
+                keep = {k: v for k, v in keep.items() if k == "hist_end"}
         if keep:                                     # your sample dates (run() would otherwise re-infer them)
             opts = mf.api._merge(opts, {"sample": keep})
         opts = mf.api._merge(opts, {"data": {"events": {"file": t.get("events")}}})
@@ -75,6 +82,19 @@ def target_options(scfg, t, preset_opts):
                                         "models": {"literature": False, "hybrids": False, "same_growth": []}})
     opts = mf.api._merge(opts, mf.parse_options(scfg.get("hyperparameters")))
     return mf.api._merge(opts, mf.parse_options(t.get("hyperparameters")))
+
+
+def _log_samples(model, log=print):
+    """Each equation's estimation sample, and whether the equations were estimated jointly or one by one."""
+    sm = getattr(model, "samples", None)
+    if not sm:
+        return
+    log(f"  {model.name}: {model.mode}; samples " + ", ".join(f"{k} {a}-{b} ({n} q)" for k, (a, b, n) in sm.items())
+        + (f"; shared quarters {len(model.rows)}" if getattr(model, "rows", None) is not None else ""))
+    if model.mode.startswith("per-equation"):
+        log(f"  the targets' histories differ a lot (they share {len(model.rows)} quarters): each equation is "
+            "estimated on its own full history, and the correlation of their surprises on the shared quarters "
+            "(system.sur.min_overlap)")
 
 
 def sysname(name):
@@ -253,8 +273,15 @@ def run_chain(scfg, base_cfg, data, out_dir, log=print):
         form = tg.resolve(t.get("transform", "auto"), s)
         t = {**t, "form": form}
         log(f"System: target {t['name']} ({form}){' using ' + ', '.join(u['target'] for u in t.get('uses') or []) if t.get('uses') else ''} ...")
+        for u in t.get("uses") or []:                 # an earlier target that starts much later cannot be a driver
+            us = data[done[u["target"]]["column"]].dropna()
+            if len(us) and len(s) and us.index[0] > s.index[0] + 8:
+                log(f"  note: {u['target']} starts in {us.index[0]}, {t['name']} in {s.index[0]}: as a driver it "
+                    f"would leave {t['name']} only the quarters from {us.index[0]} on, so it is offered only if "
+                    "it covers the estimation sample (candidates with gaps there are left out)")
         macro, meta_f, cons = _augment(base_cfg, t, done, outs, inputs)
-        opts = target_options(scfg, t, PRESETS[scfg["presets"]])
+        opts = target_options(scfg, t, PRESETS[scfg["presets"]],
+                              first=pd.Period(s.index[0], freq="Q") if len(s) else None, log=log)
         opts.setdefault("target", {}).update(transform=form, label=t.get("label") or t["name"],
                                              units=t.get("units") or ("pp" if form == "diff" else None))
         if cons:
@@ -471,6 +498,7 @@ class BVARX:
         Yl = Y.shift(1).loc[rows].values
         ok = ~np.isnan(Yv).any(1) & ~np.isnan(Yl).any(1) & ~np.isnan(Xv).any(1)
         Yv, Yl, Xv = Yv[ok], Yl[ok], Xv[ok]
+        self.rows = pd.Index(rows)[ok]
         s = np.array([np.std(Yv[:, i] - np.polyval(np.polyfit(Yl[:, i], Yv[:, i], 1), Yl[:, i])) for i in range(n)])
         Z = np.column_stack([np.ones(len(Yv)), Yl, Xv])
         self.A, self.c, self.B = np.zeros((n, n)), np.zeros(n), np.zeros((n, Xv.shape[1]))
@@ -525,7 +553,7 @@ def bvarx_backtest(members, lam, H, keep=None):
     forms = {m.name: m.form for m in members}
     c0 = members[0].ctx
     covid = covid_checker(members[0].cfg)
-    start = pd.Period(members[0].cfg["sample"]["estimation_start"], freq="Q")
+    start = min(pd.Period(m.cfg["sample"]["estimation_start"], freq="Q") for m in members)   # complete rows only
     origins = [c0.idx[o] for o in backtest_origins(c0)]
     flags = refit_flags(c0, backtest_origins(c0))
     bv = BVARX(Y.columns, forms, exog, lam)
@@ -786,6 +814,9 @@ def run(config_path, out_root=None, log=print, no_oos=False):
     if (scfg.get("bvarx") or {}).get("enabled", True):
         log("System: BVARX challenger ...")
         Eb, bv, Y, X = bvarx_backtest(members, scfg["bvarx"].get("lambda", 0.2), H, bkeep)
+        if len(getattr(bv, "rows", [])):
+            log(f"  BVARX: a VAR needs every target in every quarter: {len(bv.rows)} shared quarters "
+                f"({bv.rows[0]}-{bv.rows[-1]})")
         E = pd.concat([E, Eb], ignore_index=True)
     from . import joint
     covid = covid_checker(members[0].cfg)
@@ -794,7 +825,9 @@ def run(config_path, out_root=None, log=print, no_oos=False):
     sur, skeep, fan, sur_pts = None, {}, pd.DataFrame(), pd.DataFrame()
     if (scfg.get("sur") or {}).get("enabled", True):
         log("System: SUR estimation of the chain (equations estimated jointly) ...")
+        joint.SURChain.min_overlap = float(scfg["sur"].get("min_overlap", 0.8))
         Es, sur = joint.sur_backtest(members, H, covid, _rows, skeep)
+        _log_samples(sur, log)
         E = pd.concat([E, Es], ignore_index=True)
         sur_pts, fan = joint.sur_scenarios(members, sur, int(scfg["sur"].get("simulations", 300)))
     stm, st_eq, st_pts = None, pd.DataFrame(), pd.DataFrame()
@@ -804,6 +837,7 @@ def run(config_path, out_root=None, log=print, no_oos=False):
             "values; the chosen equations estimated jointly by SUR and forecast together) ...")
         st_feats, st_eq = structure.select_all(members, scfg, log)
         Est, stm = structure.backtest(members, st_feats, H, covid, _rows)
+        _log_samples(stm, log)
         E = pd.concat([E, Est], ignore_index=True)
         st_pts, _ = joint.sur_scenarios(members, stm, 0)
     vm, vkeep, coint, vec_pts = None, {}, pd.DataFrame(), pd.DataFrame()

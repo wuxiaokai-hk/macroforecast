@@ -80,20 +80,39 @@ class SURChain:
         D = m.ctx.dummies.reindex(rows).fillna(0).values
         return y, np.column_stack([np.ones(len(rows)), yl, X, D]), list(m.ctx.dummies.columns)
 
+    min_overlap = 0.8                                  # system.sur.min_overlap
+
     def fit(self, start, end):
-        """Feasible GLS on the quarters start..end where every equation has data."""
+        """Feasible GLS (SUR) on the quarters start..end where every equation has data.
+
+        When the targets' histories differ a lot (they start at different dates), the quarters they share can be far
+        fewer than each one's own: SUR on the overlap alone would throw the longer histories away. Then (overlap
+        below min_overlap of the longest equation's own sample) each equation is estimated on its own full sample
+        (least squares), and the correlation of the surprises, used by the joint fan charts, from the quarters they
+        share. self.mode says which; self.samples gives every equation's sample.
+        """
         idx = self.members[0].ctx.y.index
+        for m in self.members[1:]:                         # every target's quarters, not only the first one's
+            idx = idx.union(m.ctx.y.index)
         rows = idx[(idx >= start) & (idx <= end)]
         des = {m.name: self._design(m, rows) for m in self.members}
+        own = {m.name: ~np.isnan(des[m.name][0]) & ~np.isnan(des[m.name][1]).any(1) for m in self.members}
         ok = np.ones(len(rows), bool)
-        for y, X, _ in des.values():
-            ok &= ~np.isnan(y) & ~np.isnan(X).any(1)
-        rows = rows[ok]
-        self.rows = rows
-        Ys, Xs, names, keep = [], [], {}, {}
+        for v in own.values():
+            ok &= v
+        longest = max(int(v.sum()) for v in own.values())
+        unequal = ok.sum() < self.min_overlap * longest
+        self.rows = rows[ok]
+        self.samples = {m.name: (str(rows[own[m.name]][0]) if own[m.name].any() else "-",
+                                 str(rows[own[m.name]][-1]) if own[m.name].any() else "-", int(own[m.name].sum()))
+                        for m in self.members}
+        self.mode = "per-equation (unequal samples)" if unequal else "joint (SUR)"
+        Ys, Xs, names, keep, use = [], [], {}, {}, {}
         for m in self.members:
             y, X, dn = des[m.name]
-            y, X = y[ok], X[ok]
+            r = own[m.name] if unequal else ok
+            use[m.name] = r
+            y, X = y[r], X[r]
             k = (X.std(0) > 0)
             k[0] = True                                    # constant
             keep[m.name] = k
@@ -101,7 +120,36 @@ class SURChain:
             Ys.append(y)
             names[m.name] = (["constant", "lag of own change"] + self.feats[m.name] + dn)
             names[m.name] = [n for n, f in zip(names[m.name], k) if f]
-        T, n = len(rows), len(self.members)
+        self.coef, self.se, self.keep, self.names = {}, {}, keep, names
+        n = len(self.members)
+        if unequal:
+            res_full = {}
+            for i, m in enumerate(self.members):
+                y, X = Ys[i], Xs[i]
+                bi, *_ = np.linalg.lstsq(X, y, rcond=None)
+                e = y - X @ bi
+                dof = max(1, len(y) - X.shape[1])
+                cov = (e @ e / dof) * np.linalg.pinv(X.T @ X)
+                full = np.zeros(len(keep[m.name]))
+                full[keep[m.name]] = bi
+                self.coef[m.name] = full
+                self.se[m.name] = np.sqrt(np.clip(np.diag(cov), 0, None))
+                ser = np.full(len(rows), np.nan)
+                ser[use[m.name]] = e
+                res_full[m.name] = ser
+            Rm = np.column_stack([res_full[m.name] for m in self.members])
+            sd = np.array([np.nanstd(Rm[:, i]) for i in range(n)])
+            both = ~np.isnan(Rm).any(1)
+            C = np.corrcoef(Rm[both].T) if both.sum() > n + 4 else np.eye(n)
+            C = np.nan_to_num(C) if n > 1 else np.eye(1)
+            w, V = np.linalg.eigh(C)                       # keep it a valid correlation matrix
+            C = V @ np.diag(np.clip(w, 1e-6, None)) @ V.T
+            d = np.sqrt(np.diag(C))
+            C = C / np.outer(d, d)
+            self.Sigma = C * np.outer(sd, sd)
+            self.ols_Sigma = self.Sigma
+            return self
+        T = int(ok.sum())
         E = np.column_stack([y - X @ np.linalg.lstsq(X, y, rcond=None)[0] for y, X in zip(Ys, Xs)])
         S = E.T @ E / T
         Si = np.linalg.inv(S)
@@ -115,7 +163,6 @@ class SURChain:
             XtOy[off[i]:off[i + 1]] = sum(Si[i, j] * Xs[i].T @ Ys[j] for j in range(n))
         V = np.linalg.inv(XtOX)
         b = V @ XtOy
-        self.coef, self.se, self.keep, self.names = {}, {}, keep, names
         res = []
         for i, m in enumerate(self.members):
             bi = b[off[i]:off[i + 1]]
@@ -173,9 +220,12 @@ class SURChain:
         rows = []
         for m in self.members:
             k = self.keep[m.name]
+            smp = getattr(self, "samples", {}).get(m.name)
             for nm, b, se in zip(self.names[m.name], self.coef[m.name][k], self.se[m.name]):
                 rows.append({"equation": m.name, "term": nm, "coef": b, "std_err": se,
-                             "t": b / se if se > 0 else np.nan})
+                             "t": b / se if se > 0 else np.nan,
+                             "sample": f"{smp[0]}-{smp[1]} ({smp[2]} quarters)" if smp else "",
+                             "estimation": getattr(self, "mode", "")})
         return pd.DataFrame(rows)
 
     def correlation(self):
@@ -204,7 +254,7 @@ def sur_backtest(members, H, covid, rows_fn, keep=None):
     c0 = members[0].ctx
     pos = backtest_origins(c0)
     origins, flags = [c0.idx[o] for o in pos], refit_flags(c0, pos)
-    start = pd.Period(members[0].cfg["sample"]["estimation_start"], freq="Q")
+    start = min(pd.Period(m.cfg["sample"]["estimation_start"], freq="Q") for m in members)   # each from its own
     sur = SURChain(members)
     rows = []
     for o, fl in zip(origins, flags):
@@ -413,7 +463,7 @@ def vecm_backtest(members, relations, lam, H, covid, rows_fn, Y, X, exog, keep=N
     macro = c0.base
     pos = backtest_origins(c0)
     origins, flags = [c0.idx[o] for o in pos], refit_flags(c0, pos)
-    start = pd.Period(members[0].cfg["sample"]["estimation_start"], freq="Q")
+    start = min(pd.Period(m.cfg["sample"]["estimation_start"], freq="Q") for m in members)   # each from its own
     vm = VECM(members, relations, exog, lam)
     rows = []
     for o, fl in zip(origins, flags):

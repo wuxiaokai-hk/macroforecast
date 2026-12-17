@@ -195,7 +195,7 @@ def backtest(members, feats, H, covid, rows_fn, keep=None):
     c0 = members[0].ctx
     pos = backtest_origins(c0)
     origins, flags = [c0.idx[o] for o in pos], refit_flags(c0, pos)
-    start = pd.Period(members[0].cfg["sample"]["estimation_start"], freq="Q")
+    start = min(pd.Period(m.cfg["sample"]["estimation_start"], freq="Q") for m in members)   # each from its own
     model = SURStructure(members, feats)
     rows = []
     for o, fl in zip(origins, flags):

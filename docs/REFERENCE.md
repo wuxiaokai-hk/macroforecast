@@ -7371,7 +7371,7 @@ array(cols, nb=None)
 | `cols` |  |  |
 | `nb` | `None` |  |
 
-**Called by:** `responses`, `refit_flags`, `Combination._weights`, `MarkovSwitchingARDL._start_state`, `MarkovSwitchingARDL._unpack`, `TimeVaryingARDL._kalman`, `Panel.__init__`, `PanelModel._shrink`, `PanelModel._topdown`, `driscoll_kraay`, `_arr`, `weights`, `BankFeatures.stacked`, `quick_error`, `screen`, `search`, `worked`, `worked_levels`, `Story.s_contrib`, `mc3`, `rlasso`, `_prepare`, `_select_at_target`, `select`, `VECM.fit`, `VECM.forecast`, `sur_scenarios`, `_err_rows`, `build_node`, `chain_forecast`, `run`, `recommend`, `BVARX.fit`, `BVARX.forecast`, `reconcile_all`, `rebuild`, `forecast_ols`, `scen_path`, `main`
+**Called by:** `responses`, `refit_flags`, `Combination._weights`, `MarkovSwitchingARDL._start_state`, `MarkovSwitchingARDL._unpack`, `TimeVaryingARDL._kalman`, `Panel.__init__`, `PanelModel._shrink`, `PanelModel._topdown`, `driscoll_kraay`, `_arr`, `weights`, `BankFeatures.stacked`, `quick_error`, `screen`, `search`, `worked`, `worked_levels`, `Story.s_contrib`, `mc3`, `rlasso`, `_prepare`, `_select_at_target`, `select`, `SURChain.fit`, `VECM.fit`, `VECM.forecast`, `sur_scenarios`, `_err_rows`, `build_node`, `chain_forecast`, `run`, `recommend`, `BVARX.fit`, `BVARX.forecast`, `reconcile_all`, `rebuild`, `forecast_ols`, `scen_path`, `main`
 
 <sub>src/panel/select.py:43</sub>
 
@@ -11355,16 +11355,18 @@ _design(m, rows)
 fit(start, end)
 ```
 
-Feasible GLS on the quarters start..end where every equation has data.
+Feasible GLS (SUR) on the quarters start..end where every equation has data.
+
+When the targets' histories differ a lot (they start at different dates), the quarters they share can be far fewer than each one's own: SUR on the overlap alone would throw the longer histories away. Then (overlap below min_overlap of the longest equation's own sample) each equation is estimated on its own full sample (least squares), and the correlation of the surprises, used by the joint fan charts, from the quarters they share. self.mode says which; self.samples gives every equation's sample.
 
 | argument | default | meaning |
 |---|---|---|
 | `start` |  | first quarter of the estimation window (Period). |
 | `end` |  | last quarter of the estimation window (Period). |
 
-**Calls:** `SURChain._design`
+**Calls:** `BankFeatures.array`, `SURChain._design`
 
-<sub>src/system/joint.py:83</sub>
+<sub>src/system/joint.py:85</sub>
 
 ### `SURChain.forecast`
 
@@ -11385,7 +11387,7 @@ The chain from `origin`: {name: (changes, level path Series)}.
 
 **Calls:** `feature_matrix`, `_path`, `mdf_with`
 
-<sub>src/system/joint.py:132</sub>
+<sub>src/system/joint.py:179</sub>
 
 ### `SURChain.table`
 
@@ -11393,7 +11395,7 @@ The chain from `origin`: {name: (changes, level path Series)}.
 table()
 ```
 
-<sub>src/system/joint.py:172</sub>
+<sub>src/system/joint.py:219</sub>
 
 ### `SURChain.correlation`
 
@@ -11403,7 +11405,7 @@ correlation()
 
 **Called by:** `run`
 
-<sub>src/system/joint.py:181</sub>
+<sub>src/system/joint.py:231</sub>
 
 ### `_res_rows`
 
@@ -11423,7 +11425,7 @@ _res_rows(members, out, origin, method, test, covid, rows_fn)
 
 **Called by:** `sur_backtest`, `vecm_backtest`, `backtest`
 
-<sub>src/system/joint.py:188</sub>
+<sub>src/system/joint.py:238</sub>
 
 ### `sur_backtest`
 
@@ -11445,7 +11447,7 @@ sur_backtest(members, H, covid, rows_fn, keep=None)
 
 **Called by:** `run`
 
-<sub>src/system/joint.py:203</sub>
+<sub>src/system/joint.py:253</sub>
 
 ### `sur_scenarios`
 
@@ -11466,7 +11468,7 @@ Point paths and fan-chart percentiles of every target under every scenario.
 
 **Called by:** `run`
 
-<sub>src/system/joint.py:220</sub>
+<sub>src/system/joint.py:270</sub>
 
 ### `_against`
 
@@ -11482,7 +11484,7 @@ Macro series a target is regressed on in a relation ('against'; YAML reads a bar
 
 **Called by:** `VECM.__init__`, `VECM._ect`, `VECM.forecast`, `VECM.table`, `cointegration_tests`
 
-<sub>src/system/joint.py:255</sub>
+<sub>src/system/joint.py:305</sub>
 
 ### `VECM`
 
@@ -11499,7 +11501,7 @@ VECM(members, relations, exog, lam=0.2)
 
 **Called by:** `vecm_backtest`
 
-<sub>src/system/joint.py:261</sub>
+<sub>src/system/joint.py:311</sub>
 
 ### `VECM.__init__`
 
@@ -11516,7 +11518,7 @@ __init__(members, relations, exog, lam=0.2)
 
 **Calls:** `_against`
 
-<sub>src/system/joint.py:264</sub>
+<sub>src/system/joint.py:314</sub>
 
 ### `VECM._levels`
 
@@ -11530,7 +11532,7 @@ _levels(base=None)
 
 **Called by:** `VECM.fit`, `VECM.forecast`, `cointegration_tests`
 
-<sub>src/system/joint.py:270</sub>
+<sub>src/system/joint.py:320</sub>
 
 ### `VECM._ect`
 
@@ -11551,7 +11553,7 @@ Value of one relation over the quarters of L (levels) and macro (levels).
 
 **Called by:** `VECM.fit`, `cointegration_tests`
 
-<sub>src/system/joint.py:273</sub>
+<sub>src/system/joint.py:323</sub>
 
 ### `VECM.fit`
 
@@ -11569,7 +11571,7 @@ fit(Y, X, macro, start, end)
 
 **Calls:** `BankFeatures.array`, `VECM._ect`, `VECM._levels`
 
-<sub>src/system/joint.py:286</sub>
+<sub>src/system/joint.py:336</sub>
 
 ### `VECM.forecast`
 
@@ -11589,7 +11591,7 @@ forecast(Y, X, macro, origin, H)
 
 **Calls:** `BankFeatures.array`, `VECM._levels`, `_against`, `_path`, `_step`
 
-<sub>src/system/joint.py:319</sub>
+<sub>src/system/joint.py:369</sub>
 
 ### `VECM.table`
 
@@ -11599,7 +11601,7 @@ table()
 
 **Calls:** `_against`
 
-<sub>src/system/joint.py:355</sub>
+<sub>src/system/joint.py:405</sub>
 
 ### `cointegration_tests`
 
@@ -11620,7 +11622,7 @@ ADF on each relation (Engle-Granger critical values when the relation is estimat
 
 **Called by:** `run`
 
-<sub>src/system/joint.py:373</sub>
+<sub>src/system/joint.py:423</sub>
 
 ### `vecm_backtest`
 
@@ -11647,7 +11649,7 @@ vecm_backtest(members, relations, lam, H, covid, rows_fn, Y, X, exog, keep=None)
 
 **Called by:** `run`
 
-<sub>src/system/joint.py:411</sub>
+<sub>src/system/joint.py:461</sub>
 
 ### `vecm_scenarios`
 
@@ -11667,7 +11669,7 @@ vecm_scenarios(members, vm, Y)
 
 **Called by:** `run`
 
-<sub>src/system/joint.py:430</sub>
+<sub>src/system/joint.py:480</sub>
 
 
 ## src/system/links.py
@@ -12189,7 +12191,7 @@ System of targets: e.g. a mortgage rate and a deposit rate, mortgage and commerc
 ### `target_options`
 
 ```python
-target_options(scfg, t, preset_opts)
+target_options(scfg, t, preset_opts, first=None, log=print)
 ```
 
 The settings one target runs with: the preset, then (with system.base) your own config's settings, then the system's and the target's hyperparameters. With a base config, what belongs to one target only is reset, so a target never inherits another's events file, literature workbook or same-growth concepts.
@@ -12199,6 +12201,8 @@ The settings one target runs with: the preset, then (with system.base) your own 
 | `scfg` |  | system settings. |
 | `t` |  | the target (dict; may have literature, events, hyperparameters). |
 | `preset_opts` |  | the preset's options. |
+| `first` | `None` |  |
+| `log` | `print` | function used to print progress messages. |
 
 **Returns:** nested options dict for macroforecast.run.
 
@@ -12207,6 +12211,23 @@ The settings one target runs with: the preset, then (with system.base) your own 
 **Called by:** `reconcile_all`, `run_chain`
 
 <sub>src/system/run.py:52</sub>
+
+### `_log_samples`
+
+```python
+_log_samples(model, log=print)
+```
+
+Each equation's estimation sample, and whether the equations were estimated jointly or one by one.
+
+| argument | default | meaning |
+|---|---|---|
+| `model` |  | a model following the model interface. |
+| `log` | `print` | function used to print progress messages. |
+
+**Called by:** `run`
+
+<sub>src/system/run.py:87</sub>
 
 ### `sysname`
 
@@ -12220,7 +12241,7 @@ sysname(name)
 
 **Called by:** `bank_sys_frame`, `sys_meta`, `sys_names`, `Member.panel_with`, `_augment`, `_panel_with`
 
-<sub>src/system/run.py:80</sub>
+<sub>src/system/run.py:100</sub>
 
 ### `order`
 
@@ -12236,7 +12257,7 @@ Targets sorted so every target comes after the ones it uses.
 
 **Called by:** `run`, `run_chain`
 
-<sub>src/system/run.py:84</sub>
+<sub>src/system/run.py:104</sub>
 
 ### `settings`
 
@@ -12250,7 +12271,7 @@ settings(scfg)
 
 **Called by:** `run`, `run`
 
-<sub>src/system/run.py:105</sub>
+<sub>src/system/run.py:125</sub>
 
 ### `tr_row`
 
@@ -12269,7 +12290,7 @@ The target_names row of a target, or None.
 
 **Called by:** `resolve_master`
 
-<sub>src/system/run.py:112</sub>
+<sub>src/system/run.py:132</sub>
 
 ### `resolve_master`
 
@@ -12292,7 +12313,7 @@ One master file for every target (system.master, or a target's metadata / litera
 
 **Called by:** `run`, `run`
 
-<sub>src/system/run.py:120</sub>
+<sub>src/system/run.py:140</sub>
 
 ### `apply_names`
 
@@ -12315,7 +12336,7 @@ Your macro names (the master's macro_names sheet, or system.names) applied to th
 
 **Called by:** `run`, `run`
 
-<sub>src/system/run.py:164</sub>
+<sub>src/system/run.py:184</sub>
 
 ### `_augment`
 
@@ -12341,7 +12362,7 @@ Macro scenario files and metadata for one target: the base ones plus the earlier
 
 **Called by:** `run_chain`
 
-<sub>src/system/run.py:185</sub>
+<sub>src/system/run.py:205</sub>
 
 ### `run_chain`
 
@@ -12365,7 +12386,7 @@ Every target through the single-target project, in order. Returns {name: info}.
 
 **Called by:** `run`
 
-<sub>src/system/run.py:237</sub>
+<sub>src/system/run.py:257</sub>
 
 ### `series_level`
 
@@ -12379,7 +12400,7 @@ series_level(s)
 
 **Called by:** `run_chain`
 
-<sub>src/system/run.py:279</sub>
+<sub>src/system/run.py:306</sub>
 
 ### `Member`
 
@@ -12396,7 +12417,7 @@ One target inside the joint backtest: its Context, chosen model and the targets 
 
 **Called by:** `run`
 
-<sub>src/system/run.py:286</sub>
+<sub>src/system/run.py:313</sub>
 
 ### `Member.__init__`
 
@@ -12411,7 +12432,7 @@ __init__(t, info)
 
 **Calls:** `load_config`, `Context`, `load_models`, `set_form`
 
-<sub>src/system/run.py:289</sub>
+<sub>src/system/run.py:316</sub>
 
 ### `Member.panel_with`
 
@@ -12429,7 +12450,7 @@ The model's panel with the earlier targets replaced by their forecasts after the
 
 **Called by:** `joint_forecast`
 
-<sub>src/system/run.py:308</sub>
+<sub>src/system/run.py:335</sub>
 
 ### `joint_forecast`
 
@@ -12452,7 +12473,7 @@ Forecast the chain from one origin. Returns {name: (forecast changes, actual cha
 
 **Called by:** `joint_backtest`, `joint_oos`
 
-<sub>src/system/run.py:322</sub>
+<sub>src/system/run.py:349</sub>
 
 ### `_panel_with`
 
@@ -12470,7 +12491,7 @@ _panel_with(m, mod, upstream)
 
 **Called by:** `joint_forecast`
 
-<sub>src/system/run.py:353</sub>
+<sub>src/system/run.py:380</sub>
 
 ### `_rows`
 
@@ -12490,7 +12511,7 @@ _rows(res, origin, method, test, covid)
 
 **Called by:** `_bvarx_rows`, `joint_backtest`, `joint_oos`
 
-<sub>src/system/run.py:364</sub>
+<sub>src/system/run.py:391</sub>
 
 ### `covid_checker`
 
@@ -12506,7 +12527,7 @@ covid_checker(cfg)
 
 **Called by:** `run`, `bvarx_backtest`, `joint_backtest`, `joint_oos`, `run`
 
-<sub>src/system/run.py:380</sub>
+<sub>src/system/run.py:407</sub>
 
 ### `joint_backtest`
 
@@ -12529,7 +12550,7 @@ Rolling joint backtest at the first target's origins and re-estimation schedule.
 
 **Called by:** `run`
 
-<sub>src/system/run.py:391</sub>
+<sub>src/system/run.py:418</sub>
 
 ### `members_by`
 
@@ -12543,7 +12564,7 @@ members_by(members)
 
 **Called by:** `joint_backtest`, `joint_oos`, `reconcile_all`
 
-<sub>src/system/run.py:411</sub>
+<sub>src/system/run.py:438</sub>
 
 ### `joint_oos`
 
@@ -12566,7 +12587,7 @@ Out-of-sample: at each origin every target's drivers are re-selected with data u
 
 **Called by:** `run`
 
-<sub>src/system/run.py:415</sub>
+<sub>src/system/run.py:442</sub>
 
 ### `BVARX`
 
@@ -12587,7 +12608,7 @@ Equation i: y_i,t = c_i + sum_j a_ij y_j,t-1 + b_i' x_t + e_i,t. Prior: a_ij ~ N
 
 **Called by:** `bvarx_backtest`
 
-<sub>src/system/run.py:455</sub>
+<sub>src/system/run.py:482</sub>
 
 ### `BVARX.__init__`
 
@@ -12602,7 +12623,7 @@ __init__(names, forms, exog, lam=0.2)
 | `exog` |  |  |
 | `lam` | `0.2` |  |
 
-<sub>src/system/run.py:463</sub>
+<sub>src/system/run.py:490</sub>
 
 ### `BVARX.fit`
 
@@ -12620,7 +12641,7 @@ Y: DataFrame of changes (columns = targets), X: DataFrame of exogenous features;
 
 **Calls:** `BankFeatures.array`
 
-<sub>src/system/run.py:467</sub>
+<sub>src/system/run.py:494</sub>
 
 ### `BVARX.forecast`
 
@@ -12637,7 +12658,7 @@ y0: last actual changes (n), Xf: exogenous values for the forecast quarters (H x
 
 **Calls:** `BankFeatures.array`
 
-<sub>src/system/run.py:487</sub>
+<sub>src/system/run.py:515</sub>
 
 ### `BVARX.table`
 
@@ -12645,7 +12666,7 @@ y0: last actual changes (n), Xf: exogenous values for the forecast quarters (H x
 table()
 ```
 
-<sub>src/system/run.py:495</sub>
+<sub>src/system/run.py:523</sub>
 
 ### `bvarx_inputs`
 
@@ -12665,7 +12686,7 @@ Changes of every target and the exogenous macro drivers (non-system) of the chai
 
 **Called by:** `bvarx_backtest`, `run`
 
-<sub>src/system/run.py:505</sub>
+<sub>src/system/run.py:533</sub>
 
 ### `bvarx_backtest`
 
@@ -12686,7 +12707,7 @@ bvarx_backtest(members, lam, H, keep=None)
 
 **Called by:** `run`
 
-<sub>src/system/run.py:523</sub>
+<sub>src/system/run.py:551</sub>
 
 ### `_bvarx_rows`
 
@@ -12709,7 +12730,7 @@ _bvarx_rows(bv, members, Y, X, o, H, covid, test)
 
 **Called by:** `bvarx_backtest`
 
-<sub>src/system/run.py:543</sub>
+<sub>src/system/run.py:571</sub>
 
 ### `reconcile_levels`
 
@@ -12730,7 +12751,7 @@ WLS (MinT with a diagonal error covariance) for total = sum(parts) at one horizo
 
 **Called by:** `reconcile_all`
 
-<sub>src/system/run.py:563</sub>
+<sub>src/system/run.py:591</sub>
 
 ### `leaderboard`
 
@@ -12745,7 +12766,7 @@ leaderboard(E, hz)
 
 **Called by:** `run`
 
-<sub>src/system/run.py:583</sub>
+<sub>src/system/run.py:611</sub>
 
 ### `scenario_paths`
 
@@ -12770,7 +12791,7 @@ Every target under every scenario: the chain (each target's best model with the 
 
 **Called by:** `run`
 
-<sub>src/system/run.py:605</sub>
+<sub>src/system/run.py:633</sub>
 
 ### `ratio_table`
 
@@ -12789,7 +12810,7 @@ Ratios such as loan-to-deposit, history and every scenario, with the historical 
 
 **Called by:** `run`
 
-<sub>src/system/run.py:633</sub>
+<sub>src/system/run.py:661</sub>
 
 ### `_fan_chart`
 
@@ -12807,7 +12828,7 @@ SUR fan charts: 5-95% and 25-75% bands of every target, baseline and the most se
 
 **Called by:** `run`
 
-<sub>src/system/run.py:656</sub>
+<sub>src/system/run.py:684</sub>
 
 ### `links_table`
 
@@ -12825,7 +12846,7 @@ How each target responds to the earlier targets in its chosen model (from its dr
 
 **Called by:** `run`
 
-<sub>src/system/run.py:684</sub>
+<sub>src/system/run.py:712</sub>
 
 ### `_chart`
 
@@ -12841,7 +12862,7 @@ _chart(out, paths, members)
 
 **Called by:** `run`
 
-<sub>src/system/run.py:700</sub>
+<sub>src/system/run.py:728</sub>
 
 ### `run`
 
@@ -12860,9 +12881,9 @@ The whole system analysis from a system config (see config/system_example.yaml).
 
 **Config:** `_base_cfg`, `base`, `bvarx`, `data`, `data.macro.scenarios`, `date_column`, `identities`, `oos`, `presets`, `ratios`, `reconcile`, `sample.estimation_start`, `sample.horizon`, `sample.report_horizons`, `structure`, `sur`, `target_oos`, `targets`, `vecm`
 
-**Calls:** `SURChain.correlation`, `cointegration_tests`, `sur_backtest`, `sur_scenarios`, `vecm_backtest`, `vecm_scenarios`, `run`, `write`, `Member`, `_chart`, `_fan_chart`, `_summary`, `apply_names`, `bvarx_backtest`, `bvarx_inputs`, `covid_checker`, `joint_backtest`, `joint_oos`, `leaderboard`, `links_table`, `ratio_table`, `reconcile_all`, `resolve_master`, `run_chain`, `scenario_paths`, `settings`, `SURStructure.equations`, `backtest`, `select_all`, `read_table`, `to_quarters`
+**Calls:** `SURChain.correlation`, `cointegration_tests`, `sur_backtest`, `sur_scenarios`, `vecm_backtest`, `vecm_scenarios`, `run`, `write`, `Member`, `_chart`, `_fan_chart`, `_log_samples`, `_summary`, `apply_names`, `bvarx_backtest`, `bvarx_inputs`, `covid_checker`, `joint_backtest`, `joint_oos`, `leaderboard`, `links_table`, `ratio_table`, `reconcile_all`, `resolve_master`, `run_chain`, `scenario_paths`, `settings`, `SURStructure.equations`, `backtest`, `select_all`, `read_table`, `to_quarters`
 
-<sub>src/system/run.py:726</sub>
+<sub>src/system/run.py:754</sub>
 
 ### `reconcile_all`
 
@@ -12891,7 +12912,7 @@ For each identity (total = sum of parts): forecast the total on its own (single-
 
 **Called by:** `run`
 
-<sub>src/system/run.py:888</sub>
+<sub>src/system/run.py:922</sub>
 
 ### `_summary`
 
@@ -12909,7 +12930,7 @@ _summary(sd, run_name, tables, LB, rec=None)
 
 **Called by:** `run`
 
-<sub>src/system/run.py:970</sub>
+<sub>src/system/run.py:1004</sub>
 
 
 ## src/system/structure.py
