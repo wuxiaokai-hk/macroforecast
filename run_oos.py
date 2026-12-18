@@ -83,8 +83,13 @@ def run(cfg, args):
     # full-sample drivers (the ones the normal pipeline reports), for the look-ahead comparison
     log("Full-sample selection (for comparison) ...")
     full = {}
-    for n, mod in approaches.items():
-        full[n] = oos.select_at(cfg, ctx, mod, ctx.end, cache, n)["features"]
+    for n, mod in list(approaches.items()):
+        try:
+            full[n] = oos.select_at(cfg, ctx, mod, ctx.end, cache, n)["features"]
+        except Exception as ex:                       # nothing to select even with all data: left out of the test
+            log(f"  SKIPPED - {n}: {ex if isinstance(ex, RuntimeError) else f'{type(ex).__name__}: {ex}'}")
+            approaches.pop(n)
+            continue
         log(f"  {n}: {full[n]}")
 
     store = {} if (cfg.get("save") or {}).get("origin_models", True) else None
@@ -186,8 +191,9 @@ def run(cfg, args):
     report.chart_oos(os.path.join(out, "oos_mape_by_horizon.png"), by_h, summ, H)
     report.chart_family_bars(os.path.join(out, "oos_model_comparison.png"),
                              summ[summ["family"] != "Look-ahead check"], hz)
-    report.chart_driver_timeline(os.path.join(out, "drivers_by_origin.png"),
-                                 picks[picks["model"].isin([oos.PRETTY[a] for a in approaches])])
+    if len(picks) and "model" in picks and approaches:     # none when every approach was skipped
+        report.chart_driver_timeline(os.path.join(out, "drivers_by_origin.png"),
+                                     picks[picks["model"].isin([oos.PRETTY[a] for a in approaches])])
     if hold is not None:
         report.chart_holdout(os.path.join(out, "holdout.png"), hold, ctx.level, report.best_per_family(summ, max(hz)))
 

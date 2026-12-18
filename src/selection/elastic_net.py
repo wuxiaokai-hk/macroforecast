@@ -65,7 +65,12 @@ def _select_at_target(cfg, X, y, names, signs):
     """
     e = cfg["en_first"]
     n = len(y)
+    is_ctrl0 = np.array([nm.startswith("__") for nm in names], dtype=bool)
+    if X.ndim < 2 or X.shape[1] == 0 or n == 0 or not (~is_ctrl0).any():
+        return pd.Series(dtype=float), float("nan")     # no candidates left to choose from: nothing selected
     lam_max = np.max(np.abs(X.T @ y)) / (n * max(e["l1_ratio"], 1e-3))
+    if not np.isfinite(lam_max) or lam_max <= 0:        # a constant target: nothing to explain
+        return pd.Series(dtype=float), float("nan")
     grid = lam_max * np.logspace(0, -3, 150)
     is_ctrl = np.array([nm.startswith("__") for nm in names])
     m = ElasticNet(alpha=grid[0], l1_ratio=e["l1_ratio"], positive=e["sign_constraints"], fit_intercept=False,

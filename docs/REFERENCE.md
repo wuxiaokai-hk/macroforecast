@@ -157,7 +157,7 @@ The full pipeline: data -> features -> both selection approaches -> model zoo ->
 
 **Config:** `approaches`, `cache.dir`, `cache.enabled`, `data.bank.target_column`, `en_first.stability.threshold`, `factors`, `features.deflator`, `impact`, `literature`, `models.horizon_combination`, `out_dir`, `run_name`, `sample.horizon`, `sample.report_horizons`, `save`, `stability`
 
-**Calls:** `financial_value`, `all_features`, `candidate_forms`, `feature_sign`, `run`, `ARDL.drivers`, `ARDL.forecast`, `ARDL.panel`, `ARDL.spec`, `make_panel`, `vif`, `evaluate`, `horizon_summary`, `backtest_origins`, `AutoARDL.drivers`, `AutoARDL.forecast`, `AutoARDL.lag_summary`, `AutoARDL.panel`, `AutoARDL.spec`, `LevelsARDL.drivers`, `LevelsARDL.forecast`, `LevelsARDL.lag_summary`, `LevelsARDL.panel`, `LevelsARDL.spec`, `Combination.drivers`, `Combination.forecast`, `Combination.panel`, `Combination.spec`, `assess`, `skip`, `ARIMAX.drivers`, `ARIMAX.forecast`, `ARIMAX.panel`, `ARIMAX.spec`, `Theta.drivers`, `Theta.forecast`, `Theta.panel`, `Theta.spec`, `ECM.drivers`, `ECM.forecast`, `ECM.panel`, `ECM.spec`, `buckets`, `by_horizon`, `combine`, `describe`, `final_choice`, `scenarios`, `resolve`, `MLModel.drivers`, `MLModel.forecast`, `MLModel.panel`, `MLModel.spec`, `_Regime.drivers`, `_Regime.forecast`, `_Regime.panel`, `_Regime.spec`, `SameGrowth.drivers`, `SameGrowth.forecast`, `SameGrowth.panel`, `SameGrowth.spec`, `check`, `build`, `selection_info`, `wanted`, `has_formula`, `write`, `best_per_family`, `chart_family_bars`, `chart_horizon`, `chart_regimes`, `chart_scenarios`, `chart_stability`, `scenario_models`, `summary_md`, `write_tables`, `build`, `outcome_themes`, `score`, `why_text`, `StepCache`, `StepCache.__init__`, `StepCache.run`, `StepCache.write_manifest`, `hash_code`, `hash_frame`, `hash_obj`, `Context`, `Context.__init__`, `load_metadata`, `log`, `save_all`, `snapshot`, `is_log`, `path`, `add_story`
+**Calls:** `financial_value`, `all_features`, `candidate_forms`, `run`, `evaluate`, `horizon_summary`, `assess`, `skip`, `buckets`, `by_horizon`, `combine`, `describe`, `final_choice`, `scenarios`, `build`, `selection_info`, `wanted`, `has_formula`, `write`, `best_per_family`, `chart_family_bars`, `chart_horizon`, `chart_regimes`, `chart_scenarios`, `chart_stability`, `scenario_models`, `summary_md`, `write_tables`, `build`, `score`, `why_text`, `StepCache`, `StepCache.write_manifest`, `hash_code`, `hash_frame`, `hash_obj`, `Context`, `log`, `save_all`, `snapshot`, `add_story`
 
 **Called by:** `main`
 
@@ -579,7 +579,7 @@ sign_of() for a feature name.
 
 **Calls:** `parse_feature`, `sign_of`
 
-**Called by:** `run`, `all_model_responses`, `focus_table`, `_expected_sign`, `twin`, `build`, `screen`, `run`, `prepare`, `resolve_focus`, `_prepare`, `screen`, `best_forms`, `subset_search`
+**Called by:** `all_model_responses`, `focus_table`, `_expected_sign`, `twin`, `build`, `screen`, `run`, `prepare`, `resolve_focus`, `_prepare`, `screen`, `best_forms`, `subset_search`
 
 <sub>src/features/transforms.py:82</sub>
 
@@ -1450,7 +1450,7 @@ Variance inflation factors of the columns of F (multicollinearity check).
 
 **Returns:** array of k VIFs (1 when k < 2, inf if the correlation matrix is singular).
 
-**Called by:** `run`, `reliability`, `diagnostics`, `exhaustive_search`, `core_plus_addons`, `_check`, `build`, `search`, `main`
+**Called by:** `reliability`, `diagnostics`, `exhaustive_search`, `core_plus_addons`, `_check`, `build`, `search`, `main`
 
 <sub>src/modelling/ardl.py:37</sub>
 
@@ -1472,7 +1472,7 @@ Quarterly panel for one scenario: target, dummies and features (history + scenar
 
 **Calls:** `feature_matrix`
 
-**Called by:** `run`, `ARDL.panel`, `AutoARDL.panel`, `LevelsARDL.panel`, `_Levels.panel`, `ARIMAX.panel`, `DeepModel.panel`, `Theta.panel`, `ECM.panel`, `DirectFinancial.panel`, `FoundationModel.panel`, `MLModel.panel`, `_Regime.panel`, `SameGrowth.panel`, `ThetaOverlay.panel`, `main`
+**Called by:** `ARDL.panel`, `AutoARDL.panel`, `LevelsARDL.panel`, `_Levels.panel`, `ARIMAX.panel`, `DeepModel.panel`, `Theta.panel`, `ECM.panel`, `DirectFinancial.panel`, `FoundationModel.panel`, `MLModel.panel`, `_Regime.panel`, `SameGrowth.panel`, `ThetaOverlay.panel`, `holdout`, `main`
 
 <sub>src/modelling/ardl.py:54</sub>
 
@@ -1512,7 +1512,7 @@ Create an ARDL specification (nothing is estimated yet).
 | `family` | `''` | model family for the comparison. |
 | `note` | `''` | free text shown in the model list. |
 
-**Called by:** `AutoARDL.__init__`, `ECM.__init__`, `build`
+**Called by:** `AutoARDL.__init__`, `ECM.__init__`, `build`, `models_at`
 
 <sub>src/modelling/ardl.py:71</sub>
 
@@ -1533,7 +1533,7 @@ Part of the model interface (see src/models/zoo.py): build the model's data pane
 
 **Calls:** `make_panel`
 
-**Called by:** `run`, `Combination.panel`, `worked`, `write_calculator`
+**Called by:** `Combination.panel`, `worked`, `write_calculator`, `forecast_errors`, `holdout`
 
 <sub>src/modelling/ardl.py:82</sub>
 
@@ -1547,7 +1547,7 @@ Part of the model interface (see src/models/zoo.py): the settings that define th
 
 **Returns:** dict.
 
-**Called by:** `run`, `Combination.spec`, `ECM.spec`, `build`
+**Called by:** `Combination.spec`, `ECM.spec`, `build`
 
 <sub>src/modelling/ardl.py:93</sub>
 
@@ -1561,7 +1561,7 @@ Part of the model interface (see src/models/zoo.py): the model's drivers for tab
 
 **Returns:** list of feature names.
 
-**Called by:** `run`, `build`
+**Called by:** `build`, `holdout`, `run_oos`
 
 <sub>src/modelling/ardl.py:104</sub>
 
@@ -1598,7 +1598,9 @@ fast=True: plain least squares, no standard errors (used inside combinations' we
 | `end` |  | last quarter of the estimation window (Period). |
 | `fast` | `False` | plain least squares without standard errors. |
 
-**Calls:** `ARDL._X`
+**Calls:** `ARDL._X`, `AutoARDL._X`
+
+**Called by:** `AutoARDL.fit`, `forecast_errors`, `holdout`
 
 <sub>src/modelling/ardl.py:130</sub>
 
@@ -1620,7 +1622,7 @@ Lagged growth is replaced by the model's own forecast after the first quarter; d
 
 **Returns:** array of up to H forecasts of quarterly log growth.
 
-**Called by:** `run`, `Combination.forecast`, `worked`
+**Called by:** `Combination.forecast`, `worked`, `forecast_errors`, `holdout`
 
 <sub>src/modelling/ardl.py:148</sub>
 
@@ -2011,7 +2013,7 @@ Forecast origins: from sample.backtest_start to sample.backtest_end (default: th
 
 **Config:** `sample.backtest_end`, `sample.backtest_start`, `sample.backtest_step`
 
-**Called by:** `run`, `backtest`, `exhaustive_search`, `sample_sizes`, `core_plus_addons`, `backtest`, `quick_error`, `_model_steps`, `sur_backtest`, `vecm_backtest`, `run`, `bvarx_backtest`, `joint_backtest`, `backtest`
+**Called by:** `backtest`, `exhaustive_search`, `sample_sizes`, `core_plus_addons`, `backtest`, `quick_error`, `_model_steps`, `sur_backtest`, `vecm_backtest`, `run`, `bvarx_backtest`, `joint_backtest`, `backtest`
 
 <sub>src/modelling/search.py:13</sub>
 
@@ -2223,7 +2225,7 @@ Part of the model interface (see src/models/zoo.py): target, dummies and every c
 
 **Calls:** `make_panel`
 
-**Called by:** `run`
+**Called by:** `holdout`
 
 <sub>src/models/autoardl.py:116</sub>
 
@@ -2235,7 +2237,7 @@ spec()
 
 Part of the model interface (see src/models/zoo.py): settings that define the model (for the cache).
 
-**Called by:** `run`, `build`
+**Called by:** `build`
 
 <sub>src/models/autoardl.py:120</sub>
 
@@ -2247,7 +2249,7 @@ drivers()
 
 Part of the model interface (see src/models/zoo.py): the drivers with their chosen lags.
 
-**Called by:** `run`, `build`
+**Called by:** `build`, `holdout`, `run_oos`
 
 <sub>src/models/autoardl.py:124</sub>
 
@@ -2262,6 +2264,8 @@ Constant, the chosen lags of target growth, the chosen driver lags and the dummi
 | argument | default | meaning |
 |---|---|---|
 | `P` |  | the model's data panel (target y, drivers, D_ dummies), from model.panel(). |
+
+**Called by:** `ARDL.fit`
 
 <sub>src/models/autoardl.py:128</sub>
 
@@ -2282,7 +2286,9 @@ Choose the lags on start..end (unless frozen), then estimate by OLS with HAC sta
 
 **Returns:** self.
 
-**Calls:** `select_orders`
+**Calls:** `ARDL.fit`, `select_orders`
+
+**Called by:** `holdout`
 
 <sub>src/models/autoardl.py:139</sub>
 
@@ -2302,7 +2308,7 @@ Part of the model interface (see src/models/zoo.py): iterate the equation, own f
 
 **Returns:** array of up to H forecasts of quarterly log growth.
 
-**Called by:** `run`
+**Called by:** `holdout`
 
 <sub>src/models/autoardl.py:159</sub>
 
@@ -2329,8 +2335,6 @@ lag_summary()
 The chosen lags in EViews notation, e.g. ARDL(2, 1, 0, 3).
 
 **Returns:** str.
-
-**Called by:** `run`
 
 <sub>src/models/autoardl.py:193</sub>
 
@@ -2397,7 +2401,7 @@ Part of the model interface (see src/models/zoo.py): target, dummies, y* = ln(L*
 
 **Calls:** `make_panel`, `long_run_column`, `target_deflator`
 
-**Called by:** `run`
+**Called by:** `holdout`
 
 <sub>src/models/autoardl.py:225</sub>
 
@@ -2409,7 +2413,7 @@ spec()
 
 Part of the model interface (see src/models/zoo.py).
 
-**Called by:** `run`, `build`
+**Called by:** `build`
 
 <sub>src/models/autoardl.py:235</sub>
 
@@ -2421,7 +2425,7 @@ drivers()
 
 Part of the model interface (see src/models/zoo.py): the long-run variables with their chosen lags.
 
-**Called by:** `run`, `build`
+**Called by:** `build`, `holdout`, `run_oos`
 
 <sub>src/models/autoardl.py:240</sub>
 
@@ -2460,6 +2464,8 @@ Choose the lags (unless frozen), estimate by OLS (HAC), and run the bounds test.
 
 **Calls:** `LevelsARDL._design`, `bounds_test`, `select_orders`
 
+**Called by:** `holdout`
+
 <sub>src/models/autoardl.py:256</sub>
 
 ### `LevelsARDL.forecast`
@@ -2478,7 +2484,7 @@ Part of the model interface (see src/models/zoo.py): iterate y* forward; growth 
 
 **Returns:** array of up to H forecasts of quarterly log growth of the organic balance.
 
-**Called by:** `run`
+**Called by:** `holdout`
 
 <sub>src/models/autoardl.py:281</sub>
 
@@ -2518,7 +2524,7 @@ lag_summary()
 
 EViews notation of the chosen lags, e.g. ARDL(2, 0, 1, 1).
 
-**Called by:** `run`, `LevelsARDL.detail_rows`
+**Called by:** `LevelsARDL.detail_rows`
 
 <sub>src/models/autoardl.py:320</sub>
 
@@ -2875,7 +2881,7 @@ Part of the model interface (see src/models/zoo.py): settings of the combination
 
 **Calls:** `ARDL.spec`
 
-**Called by:** `run`, `build`
+**Called by:** `build`
 
 <sub>src/models/combination.py:46</sub>
 
@@ -2889,7 +2895,7 @@ Part of the model interface (see src/models/zoo.py): members with their current 
 
 **Returns:** list of str like "Screen first (40%)".
 
-**Called by:** `run`, `build`
+**Called by:** `build`
 
 <sub>src/models/combination.py:56</sub>
 
@@ -2909,8 +2915,6 @@ Part of the model interface (see src/models/zoo.py): one panel holding the colum
 **Returns:** DataFrame.
 
 **Calls:** `ARDL.panel`
-
-**Called by:** `run`
 
 <sub>src/models/combination.py:66</sub>
 
@@ -2971,8 +2975,6 @@ Part of the model interface (see src/models/zoo.py): weighted average of the mem
 **Returns:** array of forecasts.
 
 **Calls:** `ARDL.forecast`
-
-**Called by:** `run`
 
 <sub>src/models/combination.py:123</sub>
 
@@ -3408,7 +3410,7 @@ Part of the model interface (see src/models/zoo.py): features and order.
 
 **Returns:** dict.
 
-**Called by:** `run`, `build`
+**Called by:** `build`
 
 <sub>src/models/deep.py:342</sub>
 
@@ -3422,7 +3424,7 @@ Part of the model interface (see src/models/zoo.py): driver features.
 
 **Returns:** list of str.
 
-**Called by:** `run`, `build`
+**Called by:** `build`, `holdout`, `run_oos`
 
 <sub>src/models/deep.py:350</sub>
 
@@ -3443,7 +3445,7 @@ Part of the model interface (see src/models/zoo.py): panel with target, drivers 
 
 **Calls:** `make_panel`
 
-**Called by:** `run`
+**Called by:** `holdout`
 
 <sub>src/models/deep.py:358</sub>
 
@@ -3485,6 +3487,8 @@ Part of the model interface (see src/models/zoo.py): maximum-likelihood estimate
 
 **Calls:** `ARIMAX._exog`
 
+**Called by:** `holdout`
+
 <sub>src/models/deep.py:380</sub>
 
 ### `ARIMAX.detail_rows`
@@ -3520,7 +3524,7 @@ Part of the model interface (see src/models/zoo.py): run the Kalman filter with 
 
 **Returns:** array of forecasts.
 
-**Called by:** `run`
+**Called by:** `holdout`
 
 <sub>src/models/deep.py:423</sub>
 
@@ -3568,7 +3572,7 @@ Part of the model interface (see src/models/zoo.py): no settings.
 
 **Returns:** dict.
 
-**Called by:** `run`, `build`
+**Called by:** `build`
 
 <sub>src/models/deep.py:462</sub>
 
@@ -3582,7 +3586,7 @@ Part of the model interface (see src/models/zoo.py): "(own history only)".
 
 **Returns:** list of str.
 
-**Called by:** `run`, `build`
+**Called by:** `build`, `holdout`, `run_oos`
 
 <sub>src/models/deep.py:470</sub>
 
@@ -3603,7 +3607,7 @@ Part of the model interface (see src/models/zoo.py): panel with target and dummi
 
 **Calls:** `make_panel`
 
-**Called by:** `run`
+**Called by:** `holdout`
 
 <sub>src/models/deep.py:478</sub>
 
@@ -3642,6 +3646,8 @@ Part of the model interface (see src/models/zoo.py): remembers the start; the me
 
 **Returns:** self.
 
+**Called by:** `holdout`
+
 <sub>src/models/deep.py:511</sub>
 
 ### `Theta.forecast`
@@ -3662,7 +3668,7 @@ Part of the model interface (see src/models/zoo.py): fit Theta on start..origin 
 
 **Calls:** `_dummies`
 
-**Called by:** `run`
+**Called by:** `holdout`
 
 <sub>src/models/deep.py:523</sub>
 
@@ -3749,7 +3755,7 @@ Part of the model interface (see src/models/zoo.py): ARDL settings plus the long
 
 **Calls:** `ARDL.spec`
 
-**Called by:** `run`, `build`
+**Called by:** `build`
 
 <sub>src/models/ecm.py:57</sub>
 
@@ -3763,7 +3769,7 @@ Part of the model interface (see src/models/zoo.py): short-run drivers and the l
 
 **Returns:** list of str.
 
-**Called by:** `run`, `build`
+**Called by:** `build`
 
 <sub>src/models/ecm.py:65</sub>
 
@@ -3783,8 +3789,6 @@ Part of the model interface (see src/models/zoo.py): ARDL panel plus the log lev
 **Returns:** DataFrame.
 
 **Calls:** `make_panel`, `long_run_column`, `target_deflator`
-
-**Called by:** `run`
 
 <sub>src/models/ecm.py:73</sub>
 
@@ -3858,8 +3862,6 @@ Part of the model interface (see src/models/zoo.py): iterate growth forward, upd
 | `H` |  | quarters ahead. |
 
 **Returns:** array of forecasts.
-
-**Called by:** `run`
 
 <sub>src/models/ecm.py:148</sub>
 
@@ -4628,7 +4630,7 @@ concept_id -> series name (None if switched off or not mapped); anything else is
 | `token` |  | concept_id or a series name. |
 | `table` |  | the literature table. |
 
-**Called by:** `run`, `resolve_variable`, `resolve_feature`, `build`, `same_growth_models`
+**Called by:** `resolve_variable`, `resolve_feature`, `build`, `same_growth_models`
 
 <sub>src/models/literature.py:270</sub>
 
@@ -4797,7 +4799,7 @@ Part of the model interface (see src/models/zoo.py): kind, features and settings
 
 **Returns:** dict.
 
-**Called by:** `run`, `build`
+**Called by:** `build`
 
 <sub>src/models/ml.py:78</sub>
 
@@ -4811,7 +4813,7 @@ Part of the model interface (see src/models/zoo.py): driver features.
 
 **Returns:** list of str.
 
-**Called by:** `run`, `build`
+**Called by:** `build`, `holdout`, `run_oos`
 
 <sub>src/models/ml.py:87</sub>
 
@@ -4832,7 +4834,7 @@ Part of the model interface (see src/models/zoo.py): panel with target, drivers 
 
 **Calls:** `make_panel`
 
-**Called by:** `run`
+**Called by:** `holdout`
 
 <sub>src/models/ml.py:95</sub>
 
@@ -4873,6 +4875,8 @@ Part of the model interface (see src/models/zoo.py): train the estimator on comp
 
 **Calls:** `MLModel._X`, `make_estimator`
 
+**Called by:** `holdout`
+
 <sub>src/models/ml.py:122</sub>
 
 ### `MLModel.forecast`
@@ -4893,7 +4897,7 @@ Part of the model interface (see src/models/zoo.py): predict one quarter at a ti
 
 **Calls:** `MLModel._X`
 
-**Called by:** `run`
+**Called by:** `holdout`
 
 <sub>src/models/ml.py:140</sub>
 
@@ -4978,7 +4982,7 @@ Part of the model interface (see src/models/zoo.py): class, drivers and threshol
 
 **Returns:** dict.
 
-**Called by:** `run`, `build`
+**Called by:** `build`
 
 <sub>src/models/regime.py:66</sub>
 
@@ -4992,7 +4996,7 @@ Part of the model interface (see src/models/zoo.py): drivers, plus the regime va
 
 **Returns:** list of str.
 
-**Called by:** `run`, `build`
+**Called by:** `build`
 
 <sub>src/models/regime.py:75</sub>
 
@@ -5012,8 +5016,6 @@ Part of the model interface (see src/models/zoo.py): target, drivers, regime var
 **Returns:** DataFrame.
 
 **Calls:** `make_panel`
-
-**Called by:** `run`
 
 <sub>src/models/regime.py:83</sub>
 
@@ -5074,8 +5076,6 @@ Part of the model interface (see src/models/zoo.py): iterate growth forward, one
 **Returns:** array of forecasts.
 
 **Calls:** `MarkovSwitchingARDL._row`, `MarkovSwitchingARDL._start_state`, `MarkovSwitchingARDL._step`, `_Regime._row`, `_Regime._start_state`
-
-**Called by:** `run`
 
 <sub>src/models/regime.py:128</sub>
 
@@ -5955,8 +5955,6 @@ Part of the model interface (see src/models/zoo.py): target, dummies and the var
 
 **Calls:** `make_panel`
 
-**Called by:** `run`
-
 <sub>src/models/simple.py:34</sub>
 
 ### `SameGrowth.spec`
@@ -5969,7 +5967,7 @@ Part of the model interface (see src/models/zoo.py): settings that define the mo
 
 **Returns:** dict.
 
-**Called by:** `run`, `build`
+**Called by:** `build`
 
 <sub>src/models/simple.py:45</sub>
 
@@ -5983,7 +5981,7 @@ Part of the model interface (see src/models/zoo.py): the one variable.
 
 **Returns:** list with one feature name.
 
-**Called by:** `run`, `build`
+**Called by:** `build`
 
 <sub>src/models/simple.py:53</sub>
 
@@ -6023,8 +6021,6 @@ Part of the model interface (see src/models/zoo.py): g = const + x for each quar
 | `H` |  | quarters ahead. |
 
 **Returns:** array of up to H forecasts of quarterly log growth.
-
-**Called by:** `run`
 
 <sub>src/models/simple.py:83</sub>
 
@@ -6083,7 +6079,7 @@ Stability of the model's own-lag dynamics.
 
 **Calls:** `_coefs`
 
-**Called by:** `run`, `diagnostics`, `score`
+**Called by:** `diagnostics`, `score`
 
 <sub>src/models/stability.py:29</sub>
 
@@ -10386,7 +10382,7 @@ Bar chart of Elastic Net stability-selection frequencies.
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:211</sub>
+<sub>src/reporting/report.py:214</sub>
 
 ### `summary_md`
 
@@ -10411,7 +10407,7 @@ Write the run summary (summary.md): settings, chosen drivers, comparison and dia
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:231</sub>
+<sub>src/reporting/report.py:234</sub>
 
 ### `chart_oos`
 
@@ -10432,7 +10428,7 @@ Out-of-sample error by horizon: AR(1), the best model of each family, and the lo
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:260</sub>
+<sub>src/reporting/report.py:263</sub>
 
 ### `chart_driver_timeline`
 
@@ -10449,7 +10445,7 @@ Which drivers each approach picks at each out-of-sample origin (dot chart).
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:285</sub>
+<sub>src/reporting/report.py:288</sub>
 
 ### `chart_holdout`
 
@@ -10468,7 +10464,7 @@ Holdout chart: actual balance and each model's forecast of the last 12 quarters.
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:315</sub>
+<sub>src/reporting/report.py:318</sub>
 
 ### `chart_regimes`
 
@@ -10488,7 +10484,7 @@ Regimes over history: target growth on top, then each regime-switching model's r
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:346</sub>
+<sub>src/reporting/report.py:349</sub>
 
 
 ## src/reporting/story.py
@@ -11725,7 +11721,7 @@ Themes not allowed as controls because they are other outcomes of the same econo
 
 **Config:** `impact`
 
-**Called by:** `run`, `build`, `double_selection`, `_outcome_codes`, `Context.__init__`
+**Called by:** `build`, `double_selection`, `_outcome_codes`, `Context.__init__`, `truncated`
 
 <sub>src/selection/double_selection.py:189</sub>
 
@@ -11829,7 +11825,7 @@ Elastic Net on the full estimation sample, with lambda set so that target_n feat
 
 **Called by:** `run`, `main`
 
-<sub>src/selection/elastic_net.py:86</sub>
+<sub>src/selection/elastic_net.py:91</sub>
 
 ### `stability_selection`
 
@@ -11853,7 +11849,7 @@ Re-run the Elastic Net on many block subsamples and count how often each feature
 
 **Called by:** `run`, `main`
 
-<sub>src/selection/elastic_net.py:103</sub>
+<sub>src/selection/elastic_net.py:108</sub>
 
 
 ## src/selection/scorecard.py
@@ -14263,8 +14259,6 @@ Create the cache.
 | `force` | `False` | recompute every step. |
 | `force_steps` | `()` | step names to recompute. |
 
-**Called by:** `run`
-
 <sub>src/utils/cache.py:121</sub>
 
 ### `StepCache.run`
@@ -14284,7 +14278,7 @@ Return fn()'s result, from cache when the fingerprint is unchanged.
 
 **Calls:** `hash_obj`
 
-**Called by:** `run`
+**Called by:** `select_at`
 
 <sub>src/utils/cache.py:135</sub>
 
@@ -15239,7 +15233,7 @@ Load the variable metadata (description, geography, theme, expected sign) and re
 
 **Calls:** `_need`, `read_table`
 
-**Called by:** `run`, `_outcome_codes`, `Context.__init__`, `main`
+**Called by:** `_outcome_codes`, `Context.__init__`, `main`
 
 <sub>src/utils/io.py:114</sub>
 
@@ -15343,8 +15337,6 @@ Load and align everything a run needs: target, organic growth, scenarios, metada
 **Config:** `data.macro.base_scenario`, `features`, `form`, `literature`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.hist_end`, `transform`
 
 **Calls:** `attach`, `apply_signs`, `load`, `outcome_themes`, `add_constructed`, `drop_duplicates`, `load_bank`, `load_financial`, `load_macro`, `load_metadata`, `log`, `organic_growth`, `resolve`, `set_form`, `state`, `describe`, `info`
-
-**Called by:** `run`
 
 <sub>src/utils/io.py:210</sub>
 
@@ -16365,7 +16357,7 @@ is_log()
 
 True for dlog targets (levels in logs, errors in percent).
 
-**Called by:** `run`, `_u`, `effect`, `_unit`, `_driver_rows`, `LevelsARDL.target_label`, `build`, `aggregate`, `build_models`, `equation_text`, `terms_levels`, `write`, `write_calculator`, `_target_form`, `chart_regimes`, `build`, `annualised`, `change`, `describe`, `error`, `from_display`, `from_state`, `growth`, `growth_display`, `level_after`, `path`, `pct`, `per_year`, `state`, `target_deflator`, `units`
+**Called by:** `_u`, `effect`, `_unit`, `_driver_rows`, `LevelsARDL.target_label`, `build`, `aggregate`, `build_models`, `equation_text`, `terms_levels`, `write`, `write_calculator`, `_target_form`, `chart_regimes`, `build`, `annualised`, `change`, `describe`, `error`, `from_display`, `from_state`, `growth`, `growth_display`, `level_after`, `path`, `pct`, `per_year`, `state`, `target_deflator`, `units`
 
 <sub>src/utils/target.py:34</sub>
 
@@ -16472,7 +16464,7 @@ Level after each quarter, starting from L0 and adding up the changes.
 
 **Calls:** `is_log`
 
-**Called by:** `run`, `effect`, `scenario_forecasts`, `test_rows`, `_splice`, `scenarios`, `scenarios`, `chain_forecast`, `_bvarx_rows`, `joint_forecast`, `scenario_paths`
+**Called by:** `effect`, `scenario_forecasts`, `test_rows`, `_splice`, `scenarios`, `scenarios`, `chain_forecast`, `_bvarx_rows`, `joint_forecast`, `scenario_paths`
 
 <sub>src/utils/target.py:73</sub>
 
@@ -17241,7 +17233,7 @@ A copy of the context that only 'knows' data up to end_pos (and, for a rolling w
 
 **Config:** `oos.window`, `oos.window_length`
 
-**Calls:** `activate`, `attach`, `inner_window`
+**Calls:** `activate`, `attach`, `outcome_themes`, `inner_window`
 
 **Called by:** `models_at`, `run_oos`, `select_at`
 
@@ -17266,7 +17258,7 @@ Run one approach using data up to end_pos only. Cached by the truncated data + s
 
 **Config:** `factors`, `impact`, `literature`, `oos.window`, `oos.window_length`, `stability`
 
-**Calls:** `all_features`, `candidate_forms`, `selection_info`, `hash_code`, `hash_frame`, `hash_obj`, `truncated`
+**Calls:** `all_features`, `candidate_forms`, `selection_info`, `StepCache.run`, `hash_code`, `hash_frame`, `hash_obj`, `truncated`
 
 **Called by:** `run`, `models_at`
 
@@ -17290,11 +17282,11 @@ Every model, specified with data up to end_pos only (plus the look-ahead variant
 | `full_sample_drivers` | `None` | drivers chosen with all data, for the look-ahead variants (None = none). |
 | `info` | `None` | optional dict; receives "twins" (the tested-twin outcome of each model at this origin) and "not_run" (models that could not be built), so a model missing at some origins can be explained. |
 
-**Calls:** `ARDL`, `build`, `select_at`, `truncated`
+**Calls:** `ARDL`, `ARDL.__init__`, `build`, `select_at`, `truncated`
 
 **Called by:** `joint_oos`, `holdout`, `run_oos`
 
-<sub>src/validation/oos.py:107</sub>
+<sub>src/validation/oos.py:109</sub>
 
 ### `forecast_errors`
 
@@ -17316,11 +17308,11 @@ Fit on est_start..origin and forecast H quarters; return level % errors (organic
 
 **Returns:** errors (fractions), or (errors, forecast growth, actual growth) with detail=True.
 
-**Calls:** `error`
+**Calls:** `ARDL.fit`, `ARDL.forecast`, `ARDL.panel`, `error`
 
 **Called by:** `run_oos`
 
-<sub>src/validation/oos.py:132</sub>
+<sub>src/validation/oos.py:141</sub>
 
 ### `dm_test`
 
@@ -17338,7 +17330,7 @@ Diebold-Mariano on squared level errors, HAC variance with h-1 lags, HLN correct
 
 **Called by:** `tied_models`, `summarise`, `window_check`
 
-<sub>src/validation/oos.py:150</sub>
+<sub>src/validation/oos.py:159</sub>
 
 ### `forecast_with`
 
@@ -17360,7 +17352,7 @@ Forecast H quarters from the origin with an already fitted model and another mac
 
 **Called by:** `run_oos`
 
-<sub>src/validation/oos.py:172</sub>
+<sub>src/validation/oos.py:181</sub>
 
 ### `window_alternatives`
 
@@ -17381,7 +17373,7 @@ The estimation windows compared with the configured one in the window check.
 
 **Called by:** `run_oos`
 
-<sub>src/validation/oos.py:183</sub>
+<sub>src/validation/oos.py:192</sub>
 
 ### `base_window_label`
 
@@ -17399,7 +17391,7 @@ Name of the configured estimation window.
 
 **Called by:** `run`, `run_oos`, `window_check`
 
-<sub>src/validation/oos.py:199</sub>
+<sub>src/validation/oos.py:208</sub>
 
 ### `run_oos`
 
@@ -17424,11 +17416,11 @@ Out-of-sample test: at each origin, re-run selection and re-estimate every model
 
 **Config:** `oos.first_origin`, `oos.horizon`, `oos.step`, `oos.window`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.horizon`
 
-**Calls:** `freeze`, `log`, `growth_display`, `level_after`, `_with_base`, `base_window_label`, `forecast_errors`, `forecast_with`, `models_at`, `truncated`, `window_alternatives`, `coverage`, `frame_at`, `load`
+**Calls:** `ARDL.drivers`, `freeze`, `AutoARDL.drivers`, `LevelsARDL.drivers`, `ARIMAX.drivers`, `Theta.drivers`, `MLModel.drivers`, `log`, `growth_display`, `level_after`, `_with_base`, `base_window_label`, `forecast_errors`, `forecast_with`, `models_at`, `truncated`, `window_alternatives`, `coverage`, `frame_at`, `load`
 
 **Called by:** `run`, `main`
 
-<sub>src/validation/oos.py:205</sub>
+<sub>src/validation/oos.py:214</sub>
 
 ### `window_check`
 
@@ -17453,7 +17445,7 @@ Does the older history help or hurt? Compares, model by model, the errors with t
 
 **Called by:** `run`
 
-<sub>src/validation/oos.py:335</sub>
+<sub>src/validation/oos.py:344</sub>
 
 ### `_with_base`
 
@@ -17470,7 +17462,7 @@ A shallow copy of ctx with another base macro frame.
 
 **Called by:** `run_oos`
 
-<sub>src/validation/oos.py:394</sub>
+<sub>src/validation/oos.py:403</sub>
 
 ### `summarise`
 
@@ -17494,7 +17486,7 @@ Summarise out-of-sample errors: MAPE, RMSE, bias and Theil's U by horizon, and t
 
 **Called by:** `run`, `main`
 
-<sub>src/validation/oos.py:401</sub>
+<sub>src/validation/oos.py:410</sub>
 
 ### `holdout`
 
@@ -17513,11 +17505,11 @@ Select and estimate every model on data up to hist_end - holdout_quarters; forec
 
 **Config:** `oos.holdout_quarters`, `oos.window`, `sample.estimation_start`
 
-**Calls:** `log`, `error`, `level_after`, `models_at`
+**Calls:** `ARDL.drivers`, `ARDL.fit`, `ARDL.forecast`, `ARDL.panel`, `make_panel`, `AutoARDL.drivers`, `AutoARDL.fit`, `AutoARDL.forecast`, `AutoARDL.panel`, `LevelsARDL.drivers`, `LevelsARDL.fit`, `LevelsARDL.forecast`, `LevelsARDL.panel`, `ARIMAX.drivers`, `ARIMAX.fit`, `ARIMAX.forecast`, `ARIMAX.panel`, `Theta.drivers`, `Theta.fit`, `Theta.forecast`, `Theta.panel`, `MLModel.drivers`, `MLModel.fit`, `MLModel.forecast`, `MLModel.panel`, `log`, `error`, `level_after`, `models_at`
 
 **Called by:** `run`
 
-<sub>src/validation/oos.py:480</sub>
+<sub>src/validation/oos.py:489</sub>
 
 
 ## src/validation/vintages.py

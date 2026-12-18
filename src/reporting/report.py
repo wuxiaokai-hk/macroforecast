@@ -191,6 +191,9 @@ def chart_scenarios(path, scen, level, models):
     Args:
         path: PNG. scen: scenario forecasts. level: actual balance. models: models to show.
     """
+    models = [m for m in (models or []) if m]
+    if not models:                                    # nothing to show (e.g. every approach was skipped)
+        return None
     fig, axs = plt.subplots(1, len(models), figsize=(6.2 * len(models), 4.4), sharey=True, squeeze=False)
     hx = level.index[-16:].to_timestamp()
     cols = [PAL[0], PAL[2], PAL[3], PAL[7], PAL[6], PAL[4]]

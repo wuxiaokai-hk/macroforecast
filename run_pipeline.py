@@ -177,9 +177,12 @@ def run(cfg, args):
                   "config.final_model": cs["final_model"], "config.sample": cs["sample"],
                   "code": hash_code(*code_files[a])}
         try:
+            if F.shape[1] == 0:
+                raise RuntimeError("no candidate drivers with a complete history in the estimation window (a "
+                                   "candidate with a gap there is left out: check the macro data's start dates)")
             r = cache.run(a, comp_a, lambda a=a: APPROACHES[a].run(cfg, ctx, F, forms), log)
-        except RuntimeError as ex:                    # e.g. no combination passes the rules: skip this approach
-            log(f"  SKIPPED - {a}: {ex}")
+        except Exception as ex:                       # e.g. no combination passes the rules: skip this approach
+            log(f"  SKIPPED - {a}: {ex if isinstance(ex, RuntimeError) else f'{type(ex).__name__}: {ex}'}")
             skipped.append(a)
             continue
         log(f"  {a}: drivers {r['features']}")

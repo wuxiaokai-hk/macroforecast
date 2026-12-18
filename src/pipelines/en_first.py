@@ -24,6 +24,9 @@ def run(cfg, ctx, F, forms):
     e = cfg["en_first"]
     log(f"[en_first] Elastic Net on {F.shape[1]} features (target {e['target_n']}) ...")
     full = elastic_net_select(cfg, ctx, F)
+    if full.empty:                                    # no candidates left, or nothing to explain
+        raise RuntimeError(f"[en_first] the Elastic Net has nothing to choose from ({F.shape[1]} candidate features "
+                           "after screening): this approach has no drivers (the others and the benchmarks still run)")
     log(f"[en_first] full-sample selection: {list(full['feature'])}")
     tables = {"B1_en_full_sample": full}
     if e["stability"]["enabled"]:

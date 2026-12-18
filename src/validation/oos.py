@@ -99,6 +99,8 @@ def select_at(cfg, ctx, approach_mod, end_pos, cache, approach):
     def _work():
         forms = candidate_forms(cfg, ctx.hist.iloc[:end_pos + 1], ctx.meta)      # ADF on data up to the origin
         F = all_features(cfg, c, forms)
+        if F.shape[1] == 0:
+            raise RuntimeError("no candidate drivers with a complete history up to this origin")
         r = approach_mod.run(cfg, c, F, forms)
         return {**zoo.selection_info(approach, r), "est_start": str(ctx.idx[c.est0])}
     return cache.run(f"oos:{approach}:{ctx.idx[end_pos]}", comp, work, lambda *_: None)
@@ -112,7 +114,14 @@ def models_at(cfg, ctx, approaches, end_pos, cache, full_sample_drivers=None, in
         info: optional dict; receives "twins" (the tested-twin outcome of each model at this origin) and
             "not_run" (models that could not be built), so a model missing at some origins can be explained.
     """
-    sel = {ap: select_at(cfg, ctx, mod, end_pos, cache, ap) for ap, mod in approaches.items()}
+    sel, skipped = {}, []
+    for ap, mod in approaches.items():                 # an approach with nothing to select at this origin: left out
+        try:
+            sel[ap] = select_at(cfg, ctx, mod, end_pos, cache, ap)
+        except Exception as ex:
+            skipped.append(f"{ap} ({str(ex).split(':')[0] if isinstance(ex, RuntimeError) else type(ex).__name__})")
+    if info is not None and skipped:
+        info["approaches_skipped"] = skipped
     c = truncated(ctx, end_pos, cfg)
     with contextlib.redirect_stdout(io.StringIO()):
         models, notes, extra_ = zoo.build(cfg, c, {ap: {k: v for k, v in s.items() if k != "est_start"}
@@ -468,7 +477,7 @@ def summarise(E, picks, H, horizons, min_share=0.8):
     dm = pd.DataFrame(dm)
     # driver stability
     stab = []
-    for m, g in picks.groupby("model", sort=False):
+    for m, g in (picks.groupby("model", sort=False) if len(picks) and "model" in picks else []):
         sets = [set(x.split(", ")) - {""} for x in g["drivers"]]
         jac = [len(s1 & s2) / max(len(s1 | s2), 1) for s1, s2 in zip(sets[:-1], sets[1:])]
         stab.append({"model": m, "family": g["family"].iloc[0], "distinct_driver_sets": len({frozenset(s) for s in sets}),
