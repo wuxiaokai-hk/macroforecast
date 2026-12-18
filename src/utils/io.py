@@ -267,6 +267,10 @@ class Context:
                 "and its lag (the series starts later)")
             cfg["sample"]["estimation_start"] = str(self.idx[self.est0])
         self.end = int(np.where(self.idx == hist_end)[0][0]) if hist_end in self.idx else len(self.idx) - 1
+        if len(self.idx) and hist_end > self.idx[-1]:     # the latest quarter(s) not reported yet for this target
+            log(f"  history end {hist_end} moved to {self.idx[-1]}: the target's last reported quarter "
+                "(its forecasts start the quarter after)")
+            cfg["sample"]["hist_end"] = str(self.idx[-1])
         self.dummies = pd.DataFrame({f"D_{q}": (self.idx == pd.Period(q, freq="Q")).astype(float)
                                      for q in cfg["sample"]["dummy_quarters"]}, index=self.idx)
         from ..features import factors                  # theme factors: one index per theme (FAC.<THEME>)

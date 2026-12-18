@@ -7,6 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from ..features.transforms import split_drivers
 
 PAL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
 INK, INK2, GRID, SURF = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
@@ -292,14 +293,14 @@ def chart_driver_timeline(path, picks):
         path: PNG. picks: drivers by origin (model, origin, drivers).
     """
     aps = list(dict.fromkeys(picks["model"]))
-    drivers = sorted({d for x in picks["drivers"] for d in x.split(", ") if d})
+    drivers = sorted({d for x in picks["drivers"] for d in split_drivers(x) if d})
     origins = list(dict.fromkeys(picks["origin"]))
     fig, axs = plt.subplots(1, len(aps), figsize=(5.5 * len(aps) + 2, 0.35 * len(drivers) + 1.8), sharey=True,
                             squeeze=False)
     for ax, apn in zip(axs[0], aps):
         g = picks[picks["model"] == apn].set_index("origin")
         for j, o in enumerate(origins):
-            used = set(g.loc[o, "drivers"].split(", ")) if o in g.index else set()
+            used = set(split_drivers(g.loc[o, "drivers"])) if o in g.index else set()
             ys = [i for i, d in enumerate(drivers) if d in used]
             ax.scatter([j] * len(ys), ys, s=60, color=PAL[0])
         ax.set_xticks(range(len(origins)))

@@ -453,6 +453,9 @@ def levels_counterpart(features, mdf, deflator):
     """
     items, out, seen = [], [], set()
     for f in features:
+        if str(f).count("|") < 2:                          # a factor, a dummy or another derived column
+            out.append((f, "not a raw macro series (e.g. a factor)"))
+            continue
         code, tr, _ = parse_feature(f)
         form = LEVEL_FORM.get(tr, "level" if tr not in LEVEL_FORM else None)
         if code not in mdf.columns:

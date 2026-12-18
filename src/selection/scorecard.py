@@ -37,6 +37,7 @@ import numpy as np
 import pandas as pd
 
 from ..models import stability
+from ..features.transforms import split_drivers
 
 TRANSPARENCY = {"Benchmark": 1.0, "Literature": 1.0, "Data-driven": 1.0, "Explanatory": 1.0, "Auto ARDL": 1.0,
                 "Hybrid": 0.9, "Same growth as a driver": 0.9, "Statistical time series": 0.7,
@@ -74,7 +75,7 @@ def _n_drivers(model, drivers_text):
     s = str(drivers_text or "")
     if not s or s == "(none)" or s == "nan":
         return 0
-    return len({d.replace("long run: ", "").split("|")[0].split(":")[0].strip() for d in s.split(", ") if d.strip()})
+    return len({d.replace("long run: ", "").split("|")[0].split(":")[0].strip() for d in split_drivers(s) if d.strip()})
 
 
 def _outcome_codes(cfg):
@@ -101,7 +102,7 @@ def _codes(model, drivers_text):
     s = str(drivers_text or "")
     if not s or s in ("(none)", "nan"):
         return set()
-    return {d.replace("long run: ", "").split("|")[0].split(":")[0].strip() for d in s.split(", ") if "|" in d}
+    return {d.replace("long run: ", "").split("|")[0].split(":")[0].strip() for d in split_drivers(s) if "|" in d}
 
 
 def score(cfg, models, ranking, run_dir, basis, log=print):

@@ -35,6 +35,7 @@ from src.utils import docs, saved, trace  # noqa: E402
 from src.utils.preflight import preflight  # noqa: E402
 from src.models import horizon, zoo  # noqa: E402
 from src.validation import oos, vintages  # noqa: E402
+from src.features.transforms import split_drivers
 
 warnings.filterwarnings("ignore")
 APPROACHES = {"screen_first": screen_first, "en_first": en_first, "bayes_first": bayes_first,
@@ -148,7 +149,7 @@ def run(cfg, args):
         if cov is not None and len(cov) and (cov["drivers_from_vintage"] < 1).any():
             low = cov[cov["drivers_from_vintage"] < 1]
             log(f"  note: {low['model'].nunique()} model(s) use series missing from the vintages "
-                f"({', '.join(sorted(set(', '.join(low['drivers_not_in_vintage']).split(', ')) - {''})[:6])}); "
+                f"({', '.join(sorted(set(d for x in low['drivers_not_in_vintage'] for d in split_drivers(x)) - {''})[:6])}); "
                 f"those take their {vintages.settings(cfg)['missing']} path (see 13_vintage_coverage)")
     TB, FB = wout.get("twins_by_origin"), wout.get("failed_by_origin")
     if isinstance(TB, pd.DataFrame) and len(TB):   # why a tested twin exists at some origins and not at others

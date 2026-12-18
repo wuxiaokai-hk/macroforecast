@@ -184,8 +184,13 @@ class SURChain:
             shocks: optional array (H, n) added to the changes (fan charts).
         """
         out, paths = {}, {}
+        origin0 = origin
         for i, m in enumerate(self.members):
             base = base_of[m.name] if base_of else m.ctx.base
+            origin = origin0
+            lv0 = m.ctx.level.dropna()
+            if origin not in lv0.index and len(lv0) and origin > lv0.index[-1]:
+                origin = lv0.index[-1]                   # not reported up to the origin yet: from its last quarter
             if origin not in base.index or origin not in m.ctx.level.index:
                 continue
             if m.uses:
@@ -198,6 +203,8 @@ class SURChain:
                      if self.feats[m.name] else pd.DataFrame(index=base.index))
             p = F.index.get_loc(origin)
             h = min(H, len(F) - p - 1)
+            if shocks is not None:
+                h = min(h, len(shocks))
             if h <= 0:
                 continue
             c = self.coef[m.name]
@@ -323,7 +330,7 @@ class VECM:
     def _ect(self, L, macro, rel, beta=None):
         """Value of one relation over the quarters of L (levels) and macro (levels)."""
         if rel.get("numerator"):
-            return np.log(L[rel["numerator"]].sum(axis=1)) - np.log(L[rel["denominator"]].sum(axis=1)), None
+            return np.log(L[rel["numerator"]].sum(axis=1, skipna=False)) - np.log(L[rel["denominator"]].sum(axis=1, skipna=False)), None
         on = _against(rel)
         y = L[rel["target"]]
         Z = macro[on].reindex(L.index)
@@ -479,12 +486,15 @@ def vecm_backtest(members, relations, lam, H, covid, rows_fn, Y, X, exog, keep=N
 
 def vecm_scenarios(members, vm, Y):
     c0 = members[0]
-    hist_end = c0.ctx.idx[c0.ctx.end]
+    L = vm._levels()
+    both = Y.dropna().index.intersection(L.dropna().index)
+    hist_end = both[-1] if len(both) else c0.ctx.idx[c0.ctx.end]   # the last quarter every target has
+    own_end = {m.name: m.ctx.idx[m.ctx.end] for m in members}
     out = []
     for sc, mdf in c0.ctx.macro.items():
         Xs = feature_matrix(mdf, vm.exog, c0.cfg["features"].get("deflator")) if vm.exog else pd.DataFrame(index=mdf.index)
         res = vm.forecast(Y, Xs, mdf, hist_end, 10 ** 6)
         for nm, (g, lv) in res.items():
             out += [{"target": nm, "method": "VECM", "scenario": sc, "date": str(q), "level": float(v)}
-                    for q, v in lv.items()]
+                    for q, v in lv.items() if q > own_end[nm]]
     return pd.DataFrame(out)

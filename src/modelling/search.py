@@ -8,6 +8,7 @@ import pandas as pd
 
 from ..utils import target as tg
 from .ardl import ols_np, vif
+from ..features.transforms import split_drivers
 
 
 def backtest_origins(ctx):
@@ -191,6 +192,7 @@ def exhaustive_search(cfg, ctx, F, info, label):
         ["k", "min_abs_t"], ascending=[True, False]).index[0]
     R["selected"] = R.index == pick
     R = pd.concat([R.loc[[pick]], R.drop(index=pick)]).reset_index(drop=True)
+    chosen = list(R.loc[0, "features"])
     R["features"] = R["features"].apply(", ".join)
     R = R.drop(columns="combo")
     stats["backtested (best by BIC)"] = len(R)
@@ -198,4 +200,4 @@ def exhaustive_search(cfg, ctx, F, info, label):
     if relaxed:
         stats["rules relaxed to"] = relaxed
     R.attrs["rules"] = stats                      # how many combinations each rule removed (for the data story)
-    return R, R.loc[0, "features"].split(", ")
+    return R, chosen

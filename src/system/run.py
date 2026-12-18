@@ -681,7 +681,7 @@ def scenario_paths(members, outs, bv, Y, X, scfg):
                   "level": r.balance_forecast} for r in d.itertuples()]
     if bv is not None:
         c0 = members[0]
-        hist_end = c0.ctx.idx[c0.ctx.end]
+        hist_end = Y.dropna().index[-1]              # the last quarter every target has (the VAR's origin)
         for sc, mdf in c0.ctx.macro.items():
             Xs = feature_matrix(mdf, bv.exog, c0.cfg["features"].get("deflator")) if bv.exog else \
                 pd.DataFrame(index=mdf.index)
@@ -692,9 +692,34 @@ def scenario_paths(members, outs, bv, Y, X, scfg):
             for i, m in enumerate(members):
                 tg.set_form(m.form)
                 lv = tg.path(float(m.ctx.level.loc[hist_end]), F[:, i])
+                own_end = m.ctx.idx[m.ctx.end]           # a target reported later: only its quarters after that
                 rows += [{"target": m.name, "method": "BVARX", "scenario": sc, "date": str(q), "level": float(v)}
-                         for q, v in zip(fut, lv)]
+                         for q, v in zip(fut, lv) if q > own_end]
     return pd.DataFrame(rows)
+
+
+def ratio_units_warnings(table, members, ratios):
+    """Ratios whose history is implausibly large or small: most likely the targets are in different units
+    (e.g. one in $ thousands, the other in $ millions).
+
+    Returns:
+        list of messages.
+    """
+    if table is None or table.empty or "scenario" not in table:
+        return []
+    out = []
+    lv = {m.name: m.ctx.level.dropna() for m in members}
+    for r in ratios:
+        h = table[(table["ratio"] == r["name"]) & (table["scenario"] == "history")]["value"]
+        if h.empty:
+            continue
+        med = float(h.median())
+        if not (0.02 <= abs(med) <= 50):
+            size = ", ".join(f"{n} about {lv[n].iloc[-1]:,.0f}" for n in r["numerator"] + r["denominator"] if n in lv)
+            out.append(f"ratio {r['name']} is about {med:,.3g} in the history: are its targets in the same units? "
+                       f"(latest levels: {size}). Rescale a target in the data, or ignore this for a true ratio of "
+                       "that size")
+    return out
 
 
 def ratio_table(paths, members, ratios, method="Chain"):
@@ -714,7 +739,7 @@ def ratio_table(paths, members, ratios, method="Chain"):
                 w = g.pivot_table(index="date", columns="target", values="level")
                 if not set(r["numerator"] + r["denominator"]) <= set(w.columns):
                     continue
-                v = w[r["numerator"]].sum(axis=1) / w[r["denominator"]].sum(axis=1)
+                v = (w[r["numerator"]].sum(axis=1, skipna=False) / w[r["denominator"]].sum(axis=1, skipna=False)).dropna()
                 rows += [{"ratio": r["name"], "method": meth, "scenario": sc, "date": q, "value": float(x),
                           "hist_min": lo, "hist_max": hi, "outside_history": not (lo <= x <= hi)} for q, x in v.items()]
     return pd.DataFrame(rows)
@@ -814,6 +839,7 @@ def run(config_path, out_root=None, log=print, no_oos=False):
             if os.path.exists(q):
                 return os.path.abspath(q)
         return _abs(p)
+    out_root = out_root or raw.get("output_dir")      # the config's output_dir, as for a single target
     for t in scfg["targets"]:
         if str(t.get("literature")).strip().lower() in ("none", "no", "false"):   # no literature models
             t["literature"], t["_no_literature"] = None, True
@@ -929,6 +955,8 @@ def run(config_path, out_root=None, log=print, no_oos=False):
             E, rec, paths = r
     by_h, LB = leaderboard(E, hz)
     ratios = _stage("Ratios", lambda: ratio_table(paths, members, scfg.get("ratios") or []), log)[0]
+    for w_ in ratio_units_warnings(ratios, members, scfg.get("ratios") or []):
+        log(f"  WARNING - {w_}")
     ratios = ratios if ratios is not None else pd.DataFrame()
     links = links_table(members)
     tables = {"1_system_leaderboard": LB.round(4), "2_by_horizon": by_h.round(4), "3_forecast_paths": E.round(6),

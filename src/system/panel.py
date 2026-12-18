@@ -434,7 +434,7 @@ def run(config_path, out_root=None, log=print):
             w = P[(P["bank"] == b)].pivot_table(index=["scenario", "date"], columns="target", values="level")
             if not set(r["numerator"] + r["denominator"]) <= set(w.columns):
                 continue
-            v = w[r["numerator"]].sum(axis=1) / w[r["denominator"]].sum(axis=1)
+            v = (w[r["numerator"]].sum(axis=1, skipna=False) / w[r["denominator"]].sum(axis=1, skipna=False)).dropna()
             ratios += [{"ratio": r["name"], "bank": b, "scenario": sc, "date": d, "value": float(x), "hist_min": lo,
                         "hist_max": hi, "last_actual": float(hh.iloc[-1]), "outside_history": not (lo <= x <= hi)}
                        for (sc, d), x in v.items()]

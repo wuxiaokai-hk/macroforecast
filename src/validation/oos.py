@@ -35,6 +35,7 @@ from ..models import zoo
 from ..utils import target as tg
 from ..utils.cache import hash_code, hash_frame, hash_obj
 from ..utils.io import log
+from ..features.transforms import split_drivers
 
 CODE = ["features/transforms.py", "selection/screening.py", "selection/clustering.py", "selection/elastic_net.py",
         "modelling/search.py", "modelling/ardl.py", "pipelines/screen_first.py", "pipelines/en_first.py",
@@ -478,7 +479,7 @@ def summarise(E, picks, H, horizons, min_share=0.8):
     # driver stability
     stab = []
     for m, g in (picks.groupby("model", sort=False) if len(picks) and "model" in picks else []):
-        sets = [set(x.split(", ")) - {""} for x in g["drivers"]]
+        sets = [set(split_drivers(x)) - {""} for x in g["drivers"]]
         jac = [len(s1 & s2) / max(len(s1 | s2), 1) for s1, s2 in zip(sets[:-1], sets[1:])]
         stab.append({"model": m, "family": g["family"].iloc[0], "distinct_driver_sets": len({frozenset(s) for s in sets}),
                      "avg_overlap_with_previous_origin": float(np.mean(jac)) if jac else np.nan,

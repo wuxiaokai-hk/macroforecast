@@ -146,7 +146,14 @@ class SURStructure(joint.SURChain):
                   if self.feats[m.name] else pd.DataFrame(index=m.ctx.base.index) for m in members}
 
     def forecast(self, origin, H, base_of=None, shocks=None):
-        """Every target from `origin`, stepped forward together: {name: (changes, level path Series)}."""
+        """Every target from `origin`, stepped forward together: {name: (changes, level path Series)}.
+
+        A target not reported up to `origin` yet: all targets start at the last quarter every target has, and the
+        quarters a target already has use its actual change (only its later quarters are returned)."""
+        own_end = {m.name: m.ctx.level.dropna().index[-1] for m in self.members if len(m.ctx.level.dropna())}
+        given = origin
+        if own_end and origin > min(own_end.values()) and all(origin >= e for e in own_end.values()):
+            origin = min(own_end.values())
         ms = [m for m in self.members if origin in m.ctx.level.index
               and origin in (base_of[m.name] if base_of else m.ctx.base).index]
         if not ms:
@@ -172,6 +179,8 @@ class SURStructure(joint.SURChain):
                 v = c[0] + c[1] * yl[m.name] + (x @ c[2:2 + k] if k else 0.0)
                 if shocks is not None:
                     v += shocks[s, idx[m.name]]
+                if t <= given and t in m.ctx.y.index and np.isfinite(m.ctx.y.loc[t]):
+                    v = float(m.ctx.y.loc[t])     # already reported: its actual change
                 new[m.name] = (t, v)
             for m in ms:                          # all targets move together: update after everyone has stepped
                 t, v = new[m.name]
@@ -181,7 +190,8 @@ class SURStructure(joint.SURChain):
         out = {}
         for m in ms:
             dates = bases[m.name].index[p[m.name] + 1:p[m.name] + 1 + h]
-            out[m.name] = (g[m.name], levels[m.name].loc[dates])
+            keep = (dates > own_end.get(m.name, origin)) if given != origin else np.ones(len(dates), bool)
+            out[m.name] = (g[m.name][keep], levels[m.name].loc[dates[keep]])
         return out
 
     def equations(self):

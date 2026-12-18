@@ -27,6 +27,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from ..features.transforms import split_drivers
 
 # ------------------------------------------------------------------------------------------------- palette
 C = dict(ink="#1B2A41", navy="#0E3B4F", teal="#1F6F8B", gold="#E3A72F", green="#2E9E83", red="#C2553F",
@@ -276,7 +277,7 @@ class Story:
         self.AR = arsrc.set_index("model").loc["AR(1) benchmark"] if "AR(1) benchmark" in set(arsrc["model"]) else None
         self.basis = self.REC_BASIS or ("out of sample (drivers re-chosen at every origin)" if self.HAVE_OOS
                                         else "rolling backtest (drivers chosen on all the data)")
-        self.rec_drivers = [d for d in str(self.REC.get("drivers", "")).split(", ") if "|" in d]
+        self.rec_drivers = [d for d in split_drivers(self.REC.get("drivers", "")) if "|" in d]
         self.u = (lambda v: f"{v / self.SCALE:,.1f}") if self.form == "dlog" else (lambda v: f"{v / self.SCALE:,.2f}")
         self.ulab = self.UNITS
 
@@ -286,7 +287,7 @@ class Story:
             return 0
         if "%" in s:
             return np.nan
-        return len({d.replace("long run: ", "").split("|")[0].split(":")[0] for d in s.split(", ")})
+        return len({d.replace("long run: ", "").split("|")[0].split(":")[0] for d in split_drivers(s)})
 
     def err(self, v):
         return pct(v) if self.EU == "%" else num(v, 3)
@@ -620,7 +621,7 @@ class Story:
                      ("Shortlist", len(self.a4)),
                      ("Combinations tried", self._rule(self.a6, "combinations")),
                      ("Passed every rule", self._rule(self.a6, "passed every rule")),
-                     ("Chosen drivers", len(str(self.mlist.set_index("model").loc["Screen first", "drivers"]).split(", "))
+                     ("Chosen drivers", len(split_drivers(self.mlist.set_index("model").loc["Screen first", "drivers"]))
                       if "Screen first" in set(self.mlist["model"]) else None)]
         steps = [(a, b) for a, b in steps if b is not None]
         if not steps:
@@ -905,7 +906,7 @@ class Story:
         best = S.nsmallest(1, "oos_mape_pct").iloc[0]
         tol = (self.cfg.get("final_model") or {}).get("selection_tolerance", 0.05)
         top = S.nsmallest(8, "oos_mape_pct")
-        T = pd.DataFrame({"Drivers": ["; ".join(self.short(d, 40) for d in str(x).split(", ")) for x in top["features"]],
+        T = pd.DataFrame({"Drivers": ["; ".join(self.short(d, 40) for d in split_drivers(x)) for x in top["features"]],
                           "Error": [self.err(v) for v in top["oos_mape_pct"]], "Weakest |t|": [f"{v:.1f}" for v in top["min_abs_t"]],
                           "Chosen": ["yes" if v else "" for v in top["selected"]]})
         corr = S[["bic", "oos_mape_pct"]].corr().iloc[0, 1]
@@ -933,7 +934,7 @@ class Story:
                 continue
             r = sel.iloc[0]
             best = S["oos_mape_pct"].min()
-            rows.append({"Approach": name, "Chosen drivers": "; ".join(self.short(d, 70) for d in str(r["features"]).split(", ")),
+            rows.append({"Approach": name, "Chosen drivers": "; ".join(self.short(d, 70) for d in split_drivers(r["features"])),
                          "Error": self.err(r["oos_mape_pct"]), "Best error": self.err(best),
                          "Within tolerance": str(self._rule(R, "within the tolerance of the best error") or "")})
         if not rows:
@@ -1115,7 +1116,7 @@ class Story:
                                                  for _, r in R.assign(g=R['tested'] / R['original']).sort_values('g')
                                                  .head(3).iterrows()) + "."]
         Tt = pd.DataFrame({"Model": added["model"], "Drivers kept after the tests": [
-            ", ".join(self.short(d, 34) for d in str(x).split(", ") if "|" in d) for x in added["tested_drivers"]]})
+            ", ".join(self.short(d, 34) for d in split_drivers(x) if "|" in d) for x in added["tested_drivers"]]})
         if len(R):
             Tt["Original error"] = added["model"].map(dict(zip(R["model"], R["original"].map(self.err)))).fillna("")
             Tt["Tested error"] = added["model"].map(dict(zip(R["model"], R["tested"].map(self.err)))).fillna("")
@@ -1406,7 +1407,7 @@ class Story:
         fcol = "features" if "features" in P else [c for c in P.columns if "driver" in c or "feature" in c][0]
         rows = []
         for _, r in P.iterrows():
-            for d in str(r[fcol]).split(", "):
+            for d in split_drivers(r[fcol]):
                 if "|" in d:
                     rows.append({"model": r.get("model", ""), "origin": r["origin"], "var": d.split("|")[0]})
         D = pd.DataFrame(rows)
@@ -1923,7 +1924,7 @@ class Story:
 
     def _chosen(self, model):
         r = self.mlist[self.mlist["model"] == model] if not self.mlist.empty else self.mlist
-        return [d for d in str(r["drivers"].iloc[0]).split(", ") if "|" in d] if len(r) else []
+        return [d for d in split_drivers(r["drivers"].iloc[0]) if "|" in d] if len(r) else []
 
     def s_factors(self):
         E = self.e1

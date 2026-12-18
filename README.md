@@ -1108,6 +1108,26 @@ Runs the whole pipeline one function at a time on a small example (`config/mini_
 
 To walk through your own data, point it at a small config: `python tools/walkthrough.py --config config/my_small_config.yaml` (`--skip-oos` leaves out the slower out-of-sample step).
 
+## Tests on messy, real-looking data (`tests/`)
+
+```bash
+python -m pytest tests -q              # quick checks (seconds): one per bug found with messy data
+python -m pytest tests -q --messy      # also every end-to-end case below (several minutes)
+python tests/messy/run_cases.py        # the same cases with a summary table; add --oos for the out-of-sample test
+```
+
+`tests/messy/make_data.py` builds what a real user brings, not the tidy example files. The literature master
+uses different names than the data: most macro series have the provider's names (`your_name` filled), some keep
+the master's codes, some are not in the data, and two point to columns that do not exist. The user has also added
+targets (card charge-offs, HELOC), macro series (oil price, consumer confidence, a survey not in the data), and a
+concept and model row of their own. The macro files have late starts, gaps, empty series, a missing last quarter
+and extra columns. The bank file has quarter-end dates, a gap, a late start (deposits from 2006), a target one
+quarter behind (CRE loans), many zeros with leading zeros (charge-offs), zeros until a product launch (HELOC), and
+units that do not match (mortgage in $000). The cases run single targets, a four-target system and a three-bank
+panel through the same scripts the app uses. Each one must finish with a recommended model, use the master's rows
+for the right target, and pick up the user's additions. Run the suite after every change; add a case whenever
+real data breaks something.
+
 ## Folders
 
 ```

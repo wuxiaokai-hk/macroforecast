@@ -165,6 +165,11 @@ def check(cfg):
             elif v.index.duplicated().any():
                 rep.add(ERROR, "data.bank", "several rows per quarter", "set frequency: M for monthly data")
             level = v.dropna().sort_index()
+            from . import zeros as _zeros               # leading zeros are dropped by the run: check what it uses
+            level, nlead = _zeros.trim_leading(level, cfg)
+            if nlead:
+                rep.add(WARN, "data.bank", f"{nlead} zero quarters before the series starts are left out: it starts "
+                        f"{level.index[0]}", "set target.leading_zeros: keep if those zeros are real observations")
             gaps = pd.period_range(level.index[0], level.index[-1], freq="Q").difference(level.index)
             form_ = str((cfg.get("target") or {}).get("transform", "auto") or "auto").lower()
             if (level <= 0).any() and form_ == "dlog":
@@ -321,11 +326,19 @@ def check(cfg):
         first, last = level.index[0], level.index[-1]
         H = int(s["horizon"])
         he, es = _q(s["hist_end"]), _q(s["estimation_start"])
-        if he is None or he not in level.index:
+        if he is not None and he > last:                # not reported yet: the run ends the history at `last`
+            rep.add(WARN, "sample", f"hist_end {he} is after the target's last quarter ({last}): the history ends "
+                    f"at {last} and the forecasts start in {last + 1}", f"set hist_end: {last} to silence this")
+            he = last
+        elif he is None or he not in level.index:
             rep.add(ERROR, "sample", f"hist_end {s['hist_end']} is not a quarter of the target data ({first} to {last})",
                     f"set hist_end: {last}")
             he = last
-        if es is None or es not in level.index:
+        if es is not None and es < first + 2:          # the run moves it to the first change and its lag
+            rep.add(WARN, "sample", f"estimation_start {es} is before the target starts ({first}): the run starts "
+                    f"at {first + 2}", f"set estimation_start: {first + 9} or later to leave room for lags")
+            es = first + 2
+        elif es is None or es > last:
             rep.add(ERROR, "sample", f"estimation_start {s['estimation_start']} is not a quarter of the target data",
                     f"set estimation_start: {first + 9}")
         elif _gap(es, first) < 8:

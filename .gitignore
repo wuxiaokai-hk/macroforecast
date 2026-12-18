@@ -16,3 +16,9 @@ data/statcan/
 config/statcan.yaml
 config/statcan_literature.xlsx
 data/single_bank/
+
+# messy-data test runs (rebuilt by tests/messy/run_cases.py)
+tests/messy/data/
+tests/messy/outputs/
+tests/messy/configs/
+tests/messy/logs/

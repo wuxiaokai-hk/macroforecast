@@ -82,6 +82,28 @@ def _valid(ctx, features):
     return ok, [f for f in features if f not in ok]
 
 
+def _why_unusable(ctx, f):
+    """Why a feature cannot be used in the estimation window, in words (for the log)."""
+    from ..features.transforms import feature_matrix
+    code = parse_feature(f)[0]
+    if code not in ctx.hist.columns:
+        return "not in the macro data"
+    x = ctx.hist[code]
+    if x.notna().sum() == 0:
+        return "the series is empty"
+    w0, w1 = ctx.hist.index[ctx.est0], ctx.hist.index[ctx.end]
+    v = feature_matrix(ctx.hist, [f], ctx.cfg["features"].get("deflator"))[f].iloc[ctx.est0:ctx.end + 1]
+    bad = v.index[~np.isfinite(v.values)]
+    first = x.first_valid_index()
+    if first is not None and first > w0 and len(bad) and bad[0] == w0:
+        return f"starts {first}, after the estimation start {w0} (set sample.estimation_start later to use it)"
+    if len(bad) and (x.loc[w0:w1] <= 0).any():
+        return f"zero or negative values (no log growth) in {', '.join(str(q) for q in bad[:3])}"
+    if len(bad):
+        return f"missing in {len(bad)} quarter(s) of the estimation window, e.g. {', '.join(str(q) for q in bad[:3])}"
+    return "not usable"
+
+
 def literature_models(cfg, ctx, log, used=None):
     """Literature specifications with concepts resolved to series names through the literature table.
 
@@ -101,8 +123,9 @@ def literature_models(cfg, ctx, log, used=None):
         if dropped:
             log(f"  literature model '{spec['name']}': {dropped} switched off or not mapped in the literature table")
         if missing:
-            log(f"  literature model '{spec['name']}': {missing} not in the macro data, or with missing or invalid "
-                "values in the estimation window (e.g. the log growth of a zero or negative value) - left out")
+            why = "; ".join(f"{f}: {_why_unusable(ctx, f)}" for f in missing)
+            log(f"  literature model '{spec['name']}': driver(s) left out - {why}"
+                + (" (the model runs with the others)" if feats else " (no driver left: the model is not run)"))
         if used is not None:
             for f in spec["features"]:
                 used.setdefault(f.split("|")[0], []).append(spec["name"])

@@ -203,6 +203,40 @@ def describe(name, meta):
     return f"{d} ({tr_desc(tr)}, {'same quarter' if lag == 0 else f'lag {lag}Q'})"
 
 
+_FEATURE_END = re.compile(r"\|[A-Za-z0-9_]+\|L\d+$")
+
+
+def split_drivers(text):
+    """A driver list written as text ("a|dlog|L1, b|diff|L0") back into its drivers.
+
+    Series names may themselves hold ", " (e.g. "Average hourly wages, Canada"), so the text is split at ", "
+    only where a driver ends ("...|transform|L<lag>"); pieces without that ending (factors written plainly,
+    "(none)") are kept as they are.
+
+    Args:
+        text: drivers joined by ", " (or a list, returned as it is).
+
+    Returns:
+        list of driver names.
+    """
+    if isinstance(text, (list, tuple)):
+        return list(text)
+    if text is None or (isinstance(text, float) and text != text):
+        return []
+    parts, out, buf = str(text).split(", "), [], []
+    for p_ in parts:
+        buf.append(p_)
+        if _FEATURE_END.search(p_):
+            out.append(", ".join(buf))
+            buf = []
+        elif "|" in p_:                               # a driver with another ending: keep it whole
+            out.append(", ".join(buf))
+            buf = []
+    if buf:                                           # trailing pieces that are not drivers: as they were
+        out.extend(buf)
+    return [x for x in (o.strip() for o in out) if x]
+
+
 def as_list(v):
     """A setting that should be a list (e.g. allowed_geographies): a list whatever form it arrives in (None, one
     string, a tuple, a pandas Series or array)."""

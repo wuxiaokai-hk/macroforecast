@@ -13,6 +13,7 @@ import pandas as pd
 
 from ..features.transforms import feature_sign
 from .double_selection import _window, single_t
+from ..features.transforms import split_drivers
 
 
 def best_forms(ctx, F, variables, t_min=1.0):
@@ -61,5 +62,5 @@ def subset_search(ctx, F, feats, max_vars=4, top=20):
         return [], pd.DataFrame()
     T = pd.DataFrame(rows).sort_values("bic")
     good = T[T["signs_ok"]]
-    best = good.iloc[0]["features"].split(", ") if len(good) else T[T["n"] == 1].iloc[0]["features"].split(", ")
+    best = split_drivers(good.iloc[0]["features"]) if len(good) else split_drivers(T[T["n"] == 1].iloc[0]["features"])
     return best, T.head(top).reset_index(drop=True)
