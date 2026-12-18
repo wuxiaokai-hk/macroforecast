@@ -363,7 +363,7 @@ def check(cfg):
                     rep.add(WARN, "data.macro", f"scenario '{name}' ends {df.index[-1]}: forecasts stop before {need} (hist_end + horizon)",
                             "extend the scenario files, or shorten sample.horizon")
         o = cfg.get("oos") or {}
-        fo = _q(o.get("first_origin"))
+        fo = _q(o.get("first_origin")) if o.get("enabled", True) is not False else None   # not run: not checked
         if fo is not None and es is not None:
             if fo <= es + 20 or fo >= he:
                 rep.add(ERROR if fo >= he else WARN, "oos", f"first_origin {fo}: the first re-selection has "

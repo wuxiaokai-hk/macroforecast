@@ -323,11 +323,46 @@ def run_script(script, cfg_path, extra=()):
         box.update(label=f"{script} {'finished' if code == 0 else 'stopped with an error'} ({time.time() - t0:.0f} s)",
                    state="complete" if code == 0 else "error", expanded=code != 0)
     S["last_log"] = "\n".join(lines)
+    if code != 0:
+        where = error_where(lines)
+        if where:
+            st.error(where)
+    skipped = [ln.strip()[len("SKIPPED - "):] for ln in lines if ln.strip().startswith("SKIPPED - ")]
+    if skipped:                                   # system stages that failed and were left out
+        st.warning("Some steps failed and were left out (the rest ran):\n\n" +
+                   "\n".join(f"- {x}" for x in dict.fromkeys(skipped)))
     not_run = [ln.strip()[len("NOT RUN - "):] for ln in lines if ln.strip().startswith("NOT RUN - ")]
     if not_run:                                   # ticked models that could not run: say so where it is seen
         st.warning("Some models you ticked did **not** run:\n\n" + "\n".join(f"- {x}" for x in dict.fromkeys(not_run)) +
                    f"\n\nInstall into the Python that runs this app (`{sys.executable}`), then run again.")
     return code
+
+
+def error_where(lines):
+    """The error of a failed run and where in this project's code it happened, from the run's log.
+
+    Args:
+        lines: the run's output lines.
+
+    Returns:
+        A message ('Error: ... - raised at src/x.py line N in f, called from ...'), or '' without a traceback.
+    """
+    import re
+    if not any(ln.startswith("Traceback") for ln in lines):
+        return ""
+    start = max(i for i, ln in enumerate(lines) if ln.startswith("Traceback"))
+    tb = lines[start:]
+    here = os.path.dirname(os.path.abspath(__file__))
+    frames = []
+    for ln in tb:
+        m = re.match(r'\s*File "(.+)", line (\d+), in (.+)', ln)
+        if m and os.path.abspath(m.group(1)).startswith(here) and "site-packages" not in m.group(1):
+            frames.append(f"{os.path.relpath(m.group(1), here)} line {m.group(2)} in {m.group(3)}")
+    msg = next((ln for ln in reversed(tb) if ln.strip() and not ln.startswith(" ")), tb[-1])
+    out = f"**{msg}**"
+    if frames:
+        out += f"\n\nRaised at `{frames[-1]}`" + (f", called from `{frames[-2]}`" if len(frames) > 1 else "")
+    return out + "\n\nThe full log is in the box above."
 
 
 def is_panel(cfg):

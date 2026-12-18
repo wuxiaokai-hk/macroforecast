@@ -154,7 +154,7 @@ def infer_dates(cfg):
     est = first + lag + 5                                   # 4 for year-on-year changes, 1 for the growth rate
     bt = max(end - 31, est + 40)
     if bt >= end - 4:
-        raise ValueError(f"only {end - first} quarters of data ({first}-{end}): too short for a backtest; "
+        raise ValueError(f"only {(end - first).n + 1} quarters of data ({first}-{end}): too short for a backtest; "
                          "set sample.estimation_start and sample.backtest_start in options")
     return {"hist_end": str(end), "estimation_start": str(est), "backtest_start": str(bt)}
 
@@ -424,6 +424,8 @@ def run(target, metadata, literature=None, *, target_column=None, date_column=No
         mod = _script(mod_name)
         c = load_config(cfg_file)
         c["trace"]["folder"] = folder
+        if not oos:                                    # no out-of-sample test in this run: its dates are not checked
+            c.setdefault("oos", {})["enabled"] = False
         preflight(c, log, strict=check)
         tracer = tr.start(c, script, vars(mod), enabled=trace)
         try:

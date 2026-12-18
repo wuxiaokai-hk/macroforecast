@@ -84,6 +84,45 @@ def target_options(scfg, t, preset_opts, first=None, log=print):
     return mf.api._merge(opts, mf.parse_options(t.get("hyperparameters")))
 
 
+def _known_relations(rels, names):
+    """Keep the VECM relations whose targets are all in the system.
+
+    Args:
+        rels: relations from system.vecm.relations. names: target names of this system.
+
+    Returns:
+        (kept relations, [(relation name, [missing targets])]).
+    """
+    keep, dropped = [], []
+    for r in rels:
+        need = (list(r.get("numerator") or []) + list(r.get("denominator") or [])) if r.get("numerator") \
+            else [r.get("target")]
+        miss = [str(t) for t in need if t not in names]
+        (dropped.append((r.get("name", "?"), miss)) if miss else keep.append(r))
+    return keep, dropped
+
+
+def _stage(name, fn, log=print):
+    """Run one system stage; if it fails, say where (file and line) and go on without it.
+
+    Returns:
+        (fn's result, None) or (None, the error message).
+    """
+    import traceback
+    try:
+        return fn(), None
+    except Exception as ex:
+        tb = traceback.extract_tb(ex.__traceback__)
+        here = next((f for f in reversed(tb) if "/src/" in f.filename or "/macroforecast/" in f.filename), tb[-1])
+        lib = tb[-1]
+        where = f"{os.path.basename(here.filename)}:{here.lineno} in {here.name}"
+        if lib is not here:
+            where += f" (in {os.path.basename(lib.filename)}:{lib.lineno})"
+        msg = f"{type(ex).__name__}: {ex} - at {where}"
+        log(f"  SKIPPED - {name}: {msg}. The other system models and the Chain still run.")
+        return None, msg
+
+
 def _log_samples(model, log=print):
     """Each equation's estimation sample, and whether the equations were estimated jointly or one by one."""
     sm = getattr(model, "samples", None)
@@ -813,11 +852,13 @@ def run(config_path, out_root=None, log=print, no_oos=False):
     bv, Y, X, bkeep = None, None, None, {}
     if (scfg.get("bvarx") or {}).get("enabled", True):
         log("System: BVARX challenger ...")
-        Eb, bv, Y, X = bvarx_backtest(members, scfg["bvarx"].get("lambda", 0.2), H, bkeep)
-        if len(getattr(bv, "rows", [])):
-            log(f"  BVARX: a VAR needs every target in every quarter: {len(bv.rows)} shared quarters "
-                f"({bv.rows[0]}-{bv.rows[-1]})")
-        E = pd.concat([E, Eb], ignore_index=True)
+        r, _ = _stage("BVARX", lambda: bvarx_backtest(members, scfg["bvarx"].get("lambda", 0.2), H, bkeep), log)
+        if r is not None:
+            Eb, bv, Y, X = r
+            if len(getattr(bv, "rows", [])):
+                log(f"  BVARX: a VAR needs every target in every quarter: {len(bv.rows)} shared quarters "
+                    f"({bv.rows[0]}-{bv.rows[-1]})")
+            E = pd.concat([E, Eb], ignore_index=True)
     from . import joint
     covid = covid_checker(members[0].cfg)
     start0 = pd.Period(members[0].cfg["sample"]["estimation_start"], freq="Q")
@@ -826,44 +867,69 @@ def run(config_path, out_root=None, log=print, no_oos=False):
     if (scfg.get("sur") or {}).get("enabled", True):
         log("System: SUR estimation of the chain (equations estimated jointly) ...")
         joint.SURChain.min_overlap = float(scfg["sur"].get("min_overlap", 0.8))
-        Es, sur = joint.sur_backtest(members, H, covid, _rows, skeep)
-        _log_samples(sur, log)
-        E = pd.concat([E, Es], ignore_index=True)
-        sur_pts, fan = joint.sur_scenarios(members, sur, int(scfg["sur"].get("simulations", 300)))
+
+        def _sur():
+            Es_, sur_ = joint.sur_backtest(members, H, covid, _rows, skeep)
+            _log_samples(sur_, log)
+            return Es_, sur_, joint.sur_scenarios(members, sur_, int(scfg["sur"].get("simulations", 300)))
+        r, _ = _stage("SUR chain", _sur, log)
+        if r is not None:
+            Es, sur, (sur_pts, fan) = r
+            E = pd.concat([E, Es], ignore_index=True)
     stm, st_eq, st_pts = None, pd.DataFrame(), pd.DataFrame()
     if (scfg.get("structure") or {}).get("enabled", True) and len(members) > 1:
         from . import structure
         log("System: selected structure (each target selects from macro drivers and the other targets' past "
             "values; the chosen equations estimated jointly by SUR and forecast together) ...")
-        st_feats, st_eq = structure.select_all(members, scfg, log)
-        Est, stm = structure.backtest(members, st_feats, H, covid, _rows)
-        _log_samples(stm, log)
-        E = pd.concat([E, Est], ignore_index=True)
-        st_pts, _ = joint.sur_scenarios(members, stm, 0)
+
+        def _struct():
+            f_, eq_ = structure.select_all(members, scfg, log)
+            Est_, stm_ = structure.backtest(members, f_, H, covid, _rows)
+            _log_samples(stm_, log)
+            return eq_, Est_, stm_, joint.sur_scenarios(members, stm_, 0)[0]
+        r, _ = _stage("Selected structure", _struct, log)
+        if r is not None:
+            st_eq, Est, stm, st_pts = r
+            E = pd.concat([E, Est], ignore_index=True)
     vm, vkeep, coint, vec_pts = None, {}, pd.DataFrame(), pd.DataFrame()
     rels = (scfg.get("vecm") or {}).get("relations") or []
+    names_ = {m.name for m in members}
+    rels, dropped = _known_relations(rels, names_)
+    for nm_, miss in dropped:
+        log(f"  VECM relation '{nm_}' left out: {', '.join(miss)} not a target of this system")
     if (scfg.get("vecm") or {}).get("enabled", True) and rels:
         log("System: VECM challenger (long-run relations between targets) ...")
-        if Y is None:
-            Y, X, _ = bvarx_inputs(members)
-        exog = list(X.columns)
-        Ev, vm = joint.vecm_backtest(members, rels, scfg["vecm"].get("lambda", 0.2), H, covid, _rows, Y, X, exog, vkeep)
-        E = pd.concat([E, Ev], ignore_index=True)
-        coint = joint.cointegration_tests(vm, members[0].ctx.base, start0, end0)
-        vec_pts = joint.vecm_scenarios(members, vm, Y)
+
+        def _vecm():
+            Y_, X_ = (Y, X) if Y is not None else bvarx_inputs(members)[:2]
+            Ev_, vm_ = joint.vecm_backtest(members, rels, scfg["vecm"].get("lambda", 0.2), H, covid, _rows, Y_, X_,
+                                           list(X_.columns), vkeep)
+            return Ev_, vm_, joint.cointegration_tests(vm_, members[0].ctx.base, start0, end0), \
+                joint.vecm_scenarios(members, vm_, Y_)
+        r, _ = _stage("VECM", _vecm, log)
+        if r is not None:
+            Ev, vm, coint, vec_pts = r
+            E = pd.concat([E, Ev], ignore_index=True)
     picks = pd.DataFrame()
     if scfg.get("oos"):
         log("System: out-of-sample test (re-selection at every origin, chained) ...")
-        Eo, picks = joint_oos(members, scfg, H, log)
-        E = pd.concat([E, Eo], ignore_index=True)
+        r, _ = _stage("Out-of-sample test", lambda: joint_oos(members, scfg, H, log), log)
+        if r is not None:
+            Eo, picks = r
+            E = pd.concat([E, Eo], ignore_index=True)
     rec = pd.DataFrame()
-    paths = scenario_paths(members, outs, bv, Y, X, scfg)
+    paths = _stage("Scenario paths", lambda: scenario_paths(members, outs, bv, Y, X, scfg), log)[0]
+    paths = paths if paths is not None else pd.DataFrame(columns=["target", "method", "scenario", "date", "level"])
     paths = pd.concat([paths, sur_pts, st_pts, vec_pts], ignore_index=True)
     if scfg.get("reconcile") and scfg.get("identities"):
         log("System: reconciliation to identities ...")
-        E, rec, paths = reconcile_all(scfg, base_cfg, data, members, outs, E, paths, out_dir, H, log)
+        r, _ = _stage("Reconciliation", lambda: reconcile_all(scfg, base_cfg, data, members, outs, E, paths,
+                                                              out_dir, H, log), log)
+        if r is not None:
+            E, rec, paths = r
     by_h, LB = leaderboard(E, hz)
-    ratios = ratio_table(paths, members, scfg.get("ratios") or [])
+    ratios = _stage("Ratios", lambda: ratio_table(paths, members, scfg.get("ratios") or []), log)[0]
+    ratios = ratios if ratios is not None else pd.DataFrame()
     links = links_table(members)
     tables = {"1_system_leaderboard": LB.round(4), "2_by_horizon": by_h.round(4), "3_forecast_paths": E.round(6),
               "4_scenario_paths": paths, "5_ratios": ratios, "6_links": links,
@@ -906,9 +972,9 @@ def run(config_path, out_root=None, log=print, no_oos=False):
     if vm is not None:
         with open(os.path.join(fd, "vecm.pkl"), "wb") as f:
             pickle.dump({"final": pickle.dumps(vm), "by_origin": vkeep}, f)
-    _chart(sd, paths, members)
+    _stage("Scenario chart", lambda: _chart(sd, paths, members), log)
     if len(fan):
-        _fan_chart(sd, fan, members)
+        _stage("Fan charts", lambda: _fan_chart(sd, fan, members), log)
     from . import recommend as _rec
     _rt, _ri = _rec.write(sd, LB, [m.name for m in members], scfg, log)
     _summary(sd, run_name, tables, LB, rec=(_rt, _ri))

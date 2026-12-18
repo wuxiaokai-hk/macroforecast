@@ -1760,9 +1760,9 @@
   "changed": "2026-10-27"
  },
  "src.utils.preflight.check": {
-  "hash": "88850640b88e",
+  "hash": "d62597220998",
   "added": "2026-10-27",
-  "changed": "2026-12-16"
+  "changed": "2026-12-18"
  },
  "src.utils.preflight.preflight": {
   "hash": "b7ec2dcc9b15",
@@ -2905,9 +2905,9 @@
   "changed": "2026-11-04"
  },
  "src.system.run.run": {
-  "hash": "019b53482cde",
+  "hash": "d7741a2e09d6",
   "added": "2026-11-04",
-  "changed": "2026-12-16"
+  "changed": "2026-12-18"
  },
  "src.system.run.reconcile_all": {
   "hash": "4fcc4e1c3881",
@@ -5309,32 +5309,17 @@
   "added": "2026-12-18",
   "changed": "2026-12-18"
  },
+ "src.system.run._stage": {
+  "hash": "0884752745e4",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
+ "src.system.run._known_relations": {
+  "hash": "f8c71be3e9df",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
  "_log": [
-  {
-   "date": "2026-11-25",
-   "id": "src.validation.vintages.frame_at",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.validation.vintages.coverage",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.process_story.Story",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.process_story.Story.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.reporting.process_story.Story.s_oos_vintages",
-   "what": "added"
-  },
   {
    "date": "2026-11-25",
    "id": "src.validation.oos.run_oos",
@@ -6808,6 +6793,31 @@
   {
    "date": "2026-12-18",
    "id": "run_oos.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.system.run._stage",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.system.run.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.utils.preflight.check",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.system.run._known_relations",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.system.run.run",
    "what": "changed"
   }
  ]
