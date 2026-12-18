@@ -30,6 +30,7 @@ The searchable version with examples from the last run is `docs/reference.html`.
 - [src/models/simple.py](#srcmodelssimplepy)
 - [src/models/stability.py](#srcmodelsstabilitypy)
 - [src/models/tested.py](#srcmodelstestedpy)
+- [src/models/theta_overlay.py](#srcmodelsthetaoverlaypy)
 - [src/models/zoo.py](#srcmodelszoopy)
 - [src/panel/__init__.py](#srcpanelinitpy)
 - [src/panel/compare.py](#srcpanelcomparepy)
@@ -156,7 +157,7 @@ The full pipeline: data -> features -> both selection approaches -> model zoo ->
 
 **Config:** `approaches`, `cache.dir`, `cache.enabled`, `data.bank.target_column`, `en_first.stability.threshold`, `factors`, `features.deflator`, `impact`, `literature`, `models.horizon_combination`, `out_dir`, `run_name`, `sample.horizon`, `sample.report_horizons`, `save`, `stability`
 
-**Calls:** `financial_value`, `all_features`, `candidate_forms`, `run`, `evaluate`, `horizon_summary`, `assess`, `skip`, `buckets`, `by_horizon`, `combine`, `describe`, `final_choice`, `scenarios`, `build`, `selection_info`, `wanted`, `has_formula`, `write`, `best_per_family`, `chart_family_bars`, `chart_horizon`, `chart_regimes`, `chart_scenarios`, `chart_stability`, `scenario_models`, `summary_md`, `write_tables`, `build`, `score`, `why_text`, `StepCache`, `StepCache.write_manifest`, `hash_code`, `hash_frame`, `hash_obj`, `Context`, `log`, `save_all`, `snapshot`, `add_story`
+**Calls:** `financial_value`, `all_features`, `candidate_forms`, `feature_sign`, `run`, `ARDL.drivers`, `ARDL.forecast`, `ARDL.panel`, `ARDL.spec`, `make_panel`, `vif`, `evaluate`, `horizon_summary`, `backtest_origins`, `AutoARDL.drivers`, `AutoARDL.forecast`, `AutoARDL.lag_summary`, `AutoARDL.panel`, `AutoARDL.spec`, `LevelsARDL.drivers`, `LevelsARDL.forecast`, `LevelsARDL.lag_summary`, `LevelsARDL.panel`, `LevelsARDL.spec`, `Combination.drivers`, `Combination.forecast`, `Combination.panel`, `Combination.spec`, `assess`, `skip`, `ARIMAX.drivers`, `ARIMAX.forecast`, `ARIMAX.panel`, `ARIMAX.spec`, `Theta.drivers`, `Theta.forecast`, `Theta.panel`, `Theta.spec`, `ECM.drivers`, `ECM.forecast`, `ECM.panel`, `ECM.spec`, `buckets`, `by_horizon`, `combine`, `describe`, `final_choice`, `scenarios`, `resolve`, `MLModel.drivers`, `MLModel.forecast`, `MLModel.panel`, `MLModel.spec`, `_Regime.drivers`, `_Regime.forecast`, `_Regime.panel`, `_Regime.spec`, `SameGrowth.drivers`, `SameGrowth.forecast`, `SameGrowth.panel`, `SameGrowth.spec`, `check`, `build`, `selection_info`, `wanted`, `has_formula`, `write`, `best_per_family`, `chart_family_bars`, `chart_horizon`, `chart_regimes`, `chart_scenarios`, `chart_stability`, `scenario_models`, `summary_md`, `write_tables`, `build`, `outcome_themes`, `score`, `why_text`, `StepCache`, `StepCache.__init__`, `StepCache.run`, `StepCache.write_manifest`, `hash_code`, `hash_frame`, `hash_obj`, `Context`, `Context.__init__`, `load_metadata`, `log`, `save_all`, `snapshot`, `is_log`, `path`, `add_story`
 
 **Called by:** `main`
 
@@ -578,7 +579,7 @@ sign_of() for a feature name.
 
 **Calls:** `parse_feature`, `sign_of`
 
-**Called by:** `all_model_responses`, `focus_table`, `_expected_sign`, `twin`, `build`, `screen`, `run`, `prepare`, `resolve_focus`, `_prepare`, `screen`, `best_forms`, `subset_search`
+**Called by:** `run`, `all_model_responses`, `focus_table`, `_expected_sign`, `twin`, `build`, `screen`, `run`, `prepare`, `resolve_focus`, `_prepare`, `screen`, `best_forms`, `subset_search`
 
 <sub>src/features/transforms.py:82</sub>
 
@@ -1449,7 +1450,7 @@ Variance inflation factors of the columns of F (multicollinearity check).
 
 **Returns:** array of k VIFs (1 when k < 2, inf if the correlation matrix is singular).
 
-**Called by:** `reliability`, `diagnostics`, `exhaustive_search`, `core_plus_addons`, `_check`, `build`, `search`, `main`
+**Called by:** `run`, `reliability`, `diagnostics`, `exhaustive_search`, `core_plus_addons`, `_check`, `build`, `search`, `main`
 
 <sub>src/modelling/ardl.py:37</sub>
 
@@ -1471,7 +1472,7 @@ Quarterly panel for one scenario: target, dummies and features (history + scenar
 
 **Calls:** `feature_matrix`
 
-**Called by:** `ARDL.panel`, `AutoARDL.panel`, `LevelsARDL.panel`, `_Levels.panel`, `ARIMAX.panel`, `DeepModel.panel`, `Theta.panel`, `ECM.panel`, `DirectFinancial.panel`, `FoundationModel.panel`, `MLModel.panel`, `_Regime.panel`, `SameGrowth.panel`, `main`
+**Called by:** `run`, `ARDL.panel`, `AutoARDL.panel`, `LevelsARDL.panel`, `_Levels.panel`, `ARIMAX.panel`, `DeepModel.panel`, `Theta.panel`, `ECM.panel`, `DirectFinancial.panel`, `FoundationModel.panel`, `MLModel.panel`, `_Regime.panel`, `SameGrowth.panel`, `ThetaOverlay.panel`, `main`
 
 <sub>src/modelling/ardl.py:54</sub>
 
@@ -1532,7 +1533,7 @@ Part of the model interface (see src/models/zoo.py): build the model's data pane
 
 **Calls:** `make_panel`
 
-**Called by:** `Combination.panel`, `worked`, `write_calculator`
+**Called by:** `run`, `Combination.panel`, `worked`, `write_calculator`
 
 <sub>src/modelling/ardl.py:82</sub>
 
@@ -1546,7 +1547,7 @@ Part of the model interface (see src/models/zoo.py): the settings that define th
 
 **Returns:** dict.
 
-**Called by:** `Combination.spec`, `ECM.spec`, `build`
+**Called by:** `run`, `Combination.spec`, `ECM.spec`, `build`
 
 <sub>src/modelling/ardl.py:93</sub>
 
@@ -1560,7 +1561,7 @@ Part of the model interface (see src/models/zoo.py): the model's drivers for tab
 
 **Returns:** list of feature names.
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/modelling/ardl.py:104</sub>
 
@@ -1619,7 +1620,7 @@ Lagged growth is replaced by the model's own forecast after the first quarter; d
 
 **Returns:** array of up to H forecasts of quarterly log growth.
 
-**Called by:** `Combination.forecast`, `worked`
+**Called by:** `run`, `Combination.forecast`, `worked`
 
 <sub>src/modelling/ardl.py:148</sub>
 
@@ -2010,7 +2011,7 @@ Forecast origins: from sample.backtest_start to sample.backtest_end (default: th
 
 **Config:** `sample.backtest_end`, `sample.backtest_start`, `sample.backtest_step`
 
-**Called by:** `backtest`, `exhaustive_search`, `sample_sizes`, `core_plus_addons`, `backtest`, `quick_error`, `_model_steps`, `sur_backtest`, `vecm_backtest`, `run`, `bvarx_backtest`, `joint_backtest`, `backtest`
+**Called by:** `run`, `backtest`, `exhaustive_search`, `sample_sizes`, `core_plus_addons`, `backtest`, `quick_error`, `_model_steps`, `sur_backtest`, `vecm_backtest`, `run`, `bvarx_backtest`, `joint_backtest`, `backtest`
 
 <sub>src/modelling/search.py:13</sub>
 
@@ -2222,6 +2223,8 @@ Part of the model interface (see src/models/zoo.py): target, dummies and every c
 
 **Calls:** `make_panel`
 
+**Called by:** `run`
+
 <sub>src/models/autoardl.py:116</sub>
 
 ### `AutoARDL.spec`
@@ -2232,7 +2235,7 @@ spec()
 
 Part of the model interface (see src/models/zoo.py): settings that define the model (for the cache).
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/autoardl.py:120</sub>
 
@@ -2244,7 +2247,7 @@ drivers()
 
 Part of the model interface (see src/models/zoo.py): the drivers with their chosen lags.
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/autoardl.py:124</sub>
 
@@ -2299,6 +2302,8 @@ Part of the model interface (see src/models/zoo.py): iterate the equation, own f
 
 **Returns:** array of up to H forecasts of quarterly log growth.
 
+**Called by:** `run`
+
 <sub>src/models/autoardl.py:159</sub>
 
 ### `AutoARDL.long_run`
@@ -2324,6 +2329,8 @@ lag_summary()
 The chosen lags in EViews notation, e.g. ARDL(2, 1, 0, 3).
 
 **Returns:** str.
+
+**Called by:** `run`
 
 <sub>src/models/autoardl.py:193</sub>
 
@@ -2390,6 +2397,8 @@ Part of the model interface (see src/models/zoo.py): target, dummies, y* = ln(L*
 
 **Calls:** `make_panel`, `long_run_column`, `target_deflator`
 
+**Called by:** `run`
+
 <sub>src/models/autoardl.py:225</sub>
 
 ### `LevelsARDL.spec`
@@ -2400,7 +2409,7 @@ spec()
 
 Part of the model interface (see src/models/zoo.py).
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/autoardl.py:235</sub>
 
@@ -2412,7 +2421,7 @@ drivers()
 
 Part of the model interface (see src/models/zoo.py): the long-run variables with their chosen lags.
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/autoardl.py:240</sub>
 
@@ -2469,6 +2478,8 @@ Part of the model interface (see src/models/zoo.py): iterate y* forward; growth 
 
 **Returns:** array of up to H forecasts of quarterly log growth of the organic balance.
 
+**Called by:** `run`
+
 <sub>src/models/autoardl.py:281</sub>
 
 ### `LevelsARDL.long_run_coefs`
@@ -2507,7 +2518,7 @@ lag_summary()
 
 EViews notation of the chosen lags, e.g. ARDL(2, 0, 1, 1).
 
-**Called by:** `LevelsARDL.detail_rows`
+**Called by:** `run`, `LevelsARDL.detail_rows`
 
 <sub>src/models/autoardl.py:320</sub>
 
@@ -2864,7 +2875,7 @@ Part of the model interface (see src/models/zoo.py): settings of the combination
 
 **Calls:** `ARDL.spec`
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/combination.py:46</sub>
 
@@ -2878,7 +2889,7 @@ Part of the model interface (see src/models/zoo.py): members with their current 
 
 **Returns:** list of str like "Screen first (40%)".
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/combination.py:56</sub>
 
@@ -2898,6 +2909,8 @@ Part of the model interface (see src/models/zoo.py): one panel holding the colum
 **Returns:** DataFrame.
 
 **Calls:** `ARDL.panel`
+
+**Called by:** `run`
 
 <sub>src/models/combination.py:66</sub>
 
@@ -2958,6 +2971,8 @@ Part of the model interface (see src/models/zoo.py): weighted average of the mem
 **Returns:** array of forecasts.
 
 **Calls:** `ARDL.forecast`
+
+**Called by:** `run`
 
 <sub>src/models/combination.py:123</sub>
 
@@ -3393,7 +3408,7 @@ Part of the model interface (see src/models/zoo.py): features and order.
 
 **Returns:** dict.
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/deep.py:342</sub>
 
@@ -3407,7 +3422,7 @@ Part of the model interface (see src/models/zoo.py): driver features.
 
 **Returns:** list of str.
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/deep.py:350</sub>
 
@@ -3427,6 +3442,8 @@ Part of the model interface (see src/models/zoo.py): panel with target, drivers 
 **Returns:** DataFrame.
 
 **Calls:** `make_panel`
+
+**Called by:** `run`
 
 <sub>src/models/deep.py:358</sub>
 
@@ -3503,6 +3520,8 @@ Part of the model interface (see src/models/zoo.py): run the Kalman filter with 
 
 **Returns:** array of forecasts.
 
+**Called by:** `run`
+
 <sub>src/models/deep.py:423</sub>
 
 ### `Theta`
@@ -3549,7 +3568,7 @@ Part of the model interface (see src/models/zoo.py): no settings.
 
 **Returns:** dict.
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/deep.py:462</sub>
 
@@ -3563,7 +3582,7 @@ Part of the model interface (see src/models/zoo.py): "(own history only)".
 
 **Returns:** list of str.
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/deep.py:470</sub>
 
@@ -3583,6 +3602,8 @@ Part of the model interface (see src/models/zoo.py): panel with target and dummi
 **Returns:** DataFrame.
 
 **Calls:** `make_panel`
+
+**Called by:** `run`
 
 <sub>src/models/deep.py:478</sub>
 
@@ -3640,6 +3661,8 @@ Part of the model interface (see src/models/zoo.py): fit Theta on start..origin 
 **Returns:** array of forecasts.
 
 **Calls:** `_dummies`
+
+**Called by:** `run`
 
 <sub>src/models/deep.py:523</sub>
 
@@ -3726,7 +3749,7 @@ Part of the model interface (see src/models/zoo.py): ARDL settings plus the long
 
 **Calls:** `ARDL.spec`
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/ecm.py:57</sub>
 
@@ -3740,7 +3763,7 @@ Part of the model interface (see src/models/zoo.py): short-run drivers and the l
 
 **Returns:** list of str.
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/ecm.py:65</sub>
 
@@ -3760,6 +3783,8 @@ Part of the model interface (see src/models/zoo.py): ARDL panel plus the log lev
 **Returns:** DataFrame.
 
 **Calls:** `make_panel`, `long_run_column`, `target_deflator`
+
+**Called by:** `run`
 
 <sub>src/models/ecm.py:73</sub>
 
@@ -3833,6 +3858,8 @@ Part of the model interface (see src/models/zoo.py): iterate growth forward, upd
 | `H` |  | quarters ahead. |
 
 **Returns:** array of forecasts.
+
+**Called by:** `run`
 
 <sub>src/models/ecm.py:148</sub>
 
@@ -4601,7 +4628,7 @@ concept_id -> series name (None if switched off or not mapped); anything else is
 | `token` |  | concept_id or a series name. |
 | `table` |  | the literature table. |
 
-**Called by:** `resolve_variable`, `resolve_feature`, `build`, `same_growth_models`
+**Called by:** `run`, `resolve_variable`, `resolve_feature`, `build`, `same_growth_models`
 
 <sub>src/models/literature.py:270</sub>
 
@@ -4770,7 +4797,7 @@ Part of the model interface (see src/models/zoo.py): kind, features and settings
 
 **Returns:** dict.
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/ml.py:78</sub>
 
@@ -4784,7 +4811,7 @@ Part of the model interface (see src/models/zoo.py): driver features.
 
 **Returns:** list of str.
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/ml.py:87</sub>
 
@@ -4804,6 +4831,8 @@ Part of the model interface (see src/models/zoo.py): panel with target, drivers 
 **Returns:** DataFrame.
 
 **Calls:** `make_panel`
+
+**Called by:** `run`
 
 <sub>src/models/ml.py:95</sub>
 
@@ -4863,6 +4892,8 @@ Part of the model interface (see src/models/zoo.py): predict one quarter at a ti
 **Returns:** array of forecasts.
 
 **Calls:** `MLModel._X`
+
+**Called by:** `run`
 
 <sub>src/models/ml.py:140</sub>
 
@@ -4947,7 +4978,7 @@ Part of the model interface (see src/models/zoo.py): class, drivers and threshol
 
 **Returns:** dict.
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/regime.py:66</sub>
 
@@ -4961,7 +4992,7 @@ Part of the model interface (see src/models/zoo.py): drivers, plus the regime va
 
 **Returns:** list of str.
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/regime.py:75</sub>
 
@@ -4981,6 +5012,8 @@ Part of the model interface (see src/models/zoo.py): target, drivers, regime var
 **Returns:** DataFrame.
 
 **Calls:** `make_panel`
+
+**Called by:** `run`
 
 <sub>src/models/regime.py:83</sub>
 
@@ -5041,6 +5074,8 @@ Part of the model interface (see src/models/zoo.py): iterate growth forward, one
 **Returns:** array of forecasts.
 
 **Calls:** `MarkovSwitchingARDL._row`, `MarkovSwitchingARDL._start_state`, `MarkovSwitchingARDL._step`, `_Regime._row`, `_Regime._start_state`
+
+**Called by:** `run`
 
 <sub>src/models/regime.py:128</sub>
 
@@ -5920,6 +5955,8 @@ Part of the model interface (see src/models/zoo.py): target, dummies and the var
 
 **Calls:** `make_panel`
 
+**Called by:** `run`
+
 <sub>src/models/simple.py:34</sub>
 
 ### `SameGrowth.spec`
@@ -5932,7 +5969,7 @@ Part of the model interface (see src/models/zoo.py): settings that define the mo
 
 **Returns:** dict.
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/simple.py:45</sub>
 
@@ -5946,7 +5983,7 @@ Part of the model interface (see src/models/zoo.py): the one variable.
 
 **Returns:** list with one feature name.
 
-**Called by:** `build`
+**Called by:** `run`, `build`
 
 <sub>src/models/simple.py:53</sub>
 
@@ -5986,6 +6023,8 @@ Part of the model interface (see src/models/zoo.py): g = const + x for each quar
 | `H` |  | quarters ahead. |
 
 **Returns:** array of up to H forecasts of quarterly log growth.
+
+**Called by:** `run`
 
 <sub>src/models/simple.py:83</sub>
 
@@ -6044,7 +6083,7 @@ Stability of the model's own-lag dynamics.
 
 **Calls:** `_coefs`
 
-**Called by:** `diagnostics`, `score`
+**Called by:** `run`, `diagnostics`, `score`
 
 <sub>src/models/stability.py:29</sub>
 
@@ -6157,6 +6196,291 @@ Tested twins of a list of models: [(twin, how)] plus a table of what happened to
 **Called by:** `build`
 
 <sub>src/models/tested.py:162</sub>
+
+
+## src/models/theta_overlay.py
+
+Theta baseline + macro overlay.
+
+### `_dummies`
+
+```python
+_dummies(P)
+```
+
+Dummy columns of a panel.
+
+| argument | default | meaning |
+|---|---|---|
+| `P` |  | the model's data panel (target y, drivers, D_ dummies), from model.panel(). |
+
+**Called by:** `ThetaOverlay._target`
+
+<sub>src/models/theta_overlay.py:40</sub>
+
+### `theta_params`
+
+```python
+theta_params(y)
+```
+
+Smoothing weight alpha and drift b0 of the standard Theta method (statsmodels ThetaModel, theta = 2).
+
+| argument | default | meaning |
+|---|---|---|
+| `y` |  | 1-d array without missing values. |
+
+**Returns:** (alpha, b0), or None when the series is too short or constant.
+
+**Called by:** `ThetaOverlay._surprises`, `ThetaOverlay.detail_rows`, `theta_forecast`
+
+<sub>src/models/theta_overlay.py:45</sub>
+
+### `theta_forecast`
+
+```python
+theta_forecast(y, H)
+```
+
+Theta forecasts 1..H quarters after the end of y (theta = 2, no seasonality).
+
+| argument | default | meaning |
+|---|---|---|
+| `y` |  | 1-d array without missing values. |
+| `H` |  | quarters ahead. |
+
+**Returns:** array of H forecasts (the last value repeated if Theta cannot be fitted).
+
+**Calls:** `theta_params`
+
+**Called by:** `ThetaOverlay.parts`
+
+<sub>src/models/theta_overlay.py:70</sub>
+
+### `one_step`
+
+```python
+one_step(y, alpha, warm)
+```
+
+One-quarter-ahead Theta forecasts f[t] of y[t], using y[0..t-1] only (alpha fixed, drift re-estimated).
+
+| argument | default | meaning |
+|---|---|---|
+| `y` |  | 1-d array without missing values. |
+| `alpha` |  | smoothing weight. |
+| `warm` |  | first t with a forecast. |
+
+**Returns:** array like y, NaN before warm.
+
+**Called by:** `ThetaOverlay._surprises`
+
+<sub>src/models/theta_overlay.py:92</sub>
+
+### `ThetaOverlay`
+
+```python
+ThetaOverlay(name, features, constant=False, drop_wrong_sign=True, warm=12, family='Statistical time series', note='')
+```
+
+Theta baseline for target growth plus a macro overlay: beta x (driver - driver's own Theta path).
+
+| argument | default | meaning |
+|---|---|---|
+| `name` |  | display name. |
+| `features` |  | driver feature names. |
+| `constant` | `False` | add a constant to the overlay (a fixed correction to Theta's growth). |
+| `drop_wrong_sign` | `True` | drop drivers whose beta has the wrong sign. |
+| `warm` | `12` | quarters at the start of the window used only to start the one-step Theta forecasts. |
+| `family` | `'Statistical time series'` | as for ARDL. |
+| `note` | `''` | as for ARDL. |
+
+**Called by:** `build`
+
+<sub>src/models/theta_overlay.py:115</sub>
+
+### `ThetaOverlay.__init__`
+
+```python
+__init__(name, features, constant=False, drop_wrong_sign=True, warm=12, family='Statistical time series', note='')
+```
+
+Create the model (nothing is estimated yet).
+
+| argument | default | meaning |
+|---|---|---|
+| `name` |  | display name. |
+| `features` |  | driver feature names. |
+| `constant` | `False` | add a constant to the overlay (a fixed correction to Theta's growth). |
+| `drop_wrong_sign` | `True` | drop drivers whose beta has the wrong sign. |
+| `warm` | `12` | quarters at the start of the window used only to start the one-step Theta forecasts. |
+| `family` | `'Statistical time series'` | as for ARDL. |
+| `note` | `''` | as for ARDL. |
+
+<sub>src/models/theta_overlay.py:120</sub>
+
+### `ThetaOverlay.spec`
+
+```python
+spec()
+```
+
+Part of the model interface (see src/models/zoo.py): the settings that define the model.
+
+**Returns:** dict.
+
+<sub>src/models/theta_overlay.py:138</sub>
+
+### `ThetaOverlay.drivers`
+
+```python
+drivers()
+```
+
+Part of the model interface (see src/models/zoo.py): the overlay drivers.
+
+**Returns:** list of feature names.
+
+<sub>src/models/theta_overlay.py:147</sub>
+
+### `ThetaOverlay.panel`
+
+```python
+panel(ctx, mdf)
+```
+
+Part of the model interface (see src/models/zoo.py): target, dummies and drivers for one scenario.
+
+| argument | default | meaning |
+|---|---|---|
+| `ctx` |  | Context. |
+| `mdf` |  | macro DataFrame (history or a scenario). |
+
+**Returns:** DataFrame.
+
+**Calls:** `make_panel`
+
+<sub>src/models/theta_overlay.py:155</sub>
+
+### `ThetaOverlay._target`
+
+```python
+_target(W)
+```
+
+Target growth with dummy quarters replaced by the average of the others, and the dummy mask.
+
+| argument | default | meaning |
+|---|---|---|
+| `W` |  |  |
+
+**Calls:** `_dummies`
+
+**Called by:** `ThetaOverlay._surprises`, `ThetaOverlay.detail_rows`, `ThetaOverlay.parts`
+
+<sub>src/models/theta_overlay.py:167</sub>
+
+### `ThetaOverlay._surprises`
+
+```python
+_surprises(W)
+```
+
+Target surprise e and driver surprises U (one-step Theta errors) on the window W.
+
+| argument | default | meaning |
+|---|---|---|
+| `W` |  |  |
+
+**Returns:** (e array, U DataFrame, usable-row mask).
+
+**Calls:** `ThetaOverlay._target`, `one_step`, `theta_params`
+
+**Called by:** `ThetaOverlay.fit`
+
+<sub>src/models/theta_overlay.py:176</sub>
+
+### `ThetaOverlay.fit`
+
+```python
+fit(P, start, end, fast=False)
+```
+
+Part of the model interface (see src/models/zoo.py): estimate beta on Theta surprises in [start, end].
+
+| argument | default | meaning |
+|---|---|---|
+| `P` |  | panel. |
+| `start` |  | estimation window (Periods). |
+| `end` |  | estimation window (Periods). |
+| `fast` | `False` | plain least squares, no standard errors. |
+
+**Returns:** self.
+
+**Calls:** `ThetaOverlay._surprises`
+
+<sub>src/models/theta_overlay.py:204</sub>
+
+### `ThetaOverlay.parts`
+
+```python
+parts(P, origin, H)
+```
+
+The forecast from an origin as named pieces: the Theta baseline, an optional constant, one overlay term per driver. Their sum is forecast(P, origin, H).
+
+| argument | default | meaning |
+|---|---|---|
+| `P` |  | panel (actual drivers in the backtest, the scenario path in scenario forecasts). |
+| `origin` |  | last known quarter (Period). |
+| `H` |  | quarters ahead. |
+
+**Returns:** DataFrame with H rows (forecast quarters) and one column per piece.
+
+**Calls:** `ThetaOverlay._target`, `theta_forecast`
+
+**Called by:** `ThetaOverlay.forecast`
+
+<sub>src/models/theta_overlay.py:249</sub>
+
+### `ThetaOverlay.forecast`
+
+```python
+forecast(P, origin, H)
+```
+
+Part of the model interface (see src/models/zoo.py): Theta baseline + overlay, H quarterly log changes.
+
+| argument | default | meaning |
+|---|---|---|
+| `P` |  | panel. |
+| `origin` |  | last known quarter. |
+| `H` |  | quarters ahead. |
+
+**Returns:** array of up to H forecasts.
+
+**Calls:** `ThetaOverlay.parts`
+
+<sub>src/models/theta_overlay.py:288</sub>
+
+### `ThetaOverlay.detail_rows`
+
+```python
+detail_rows(ctx, P)
+```
+
+Driver table rows: Theta's alpha and drift for the target, then beta of every driver (Newey-West t), its expected sign, and drivers dropped for a wrong sign or no variation.
+
+| argument | default | meaning |
+|---|---|---|
+| `ctx` |  | Context. |
+| `P` |  | panel. |
+
+**Returns:** list of dict rows.
+
+**Calls:** `ThetaOverlay._target`, `theta_params`
+
+<sub>src/models/theta_overlay.py:300</sub>
 
 
 ## src/models/zoo.py
@@ -6314,9 +6638,9 @@ sel: {approach: selection_info(...)}. Returns (models, notes table, extra tables
 | `sel` |  | selection results per approach. |
 | `log` | `print` | function used to print progress messages. |
 
-**Config:** `bayes_first`, `criterion`, `deflator`, `device`, `enabled`, `features.deflator`, `levels`, `levels_counterpart`, `literature`, `long_run`, `max_p`, `max_q`, `models.auto_ardl`, `models.benchmarks`, `models.censored`, `models.channel_prune_t`, `models.deep`, `models.foundation`, `models.hybrid_max_add`, `models.hybrids`, `models.literature`, `models.machine_learning`, `models.machine_learning_settings`, `models.regime`, `models.statistical`, `models.tested`, `name`, `on`, `sample.horizon`, `settings`, `short_run`, `source`, `threshold`
+**Config:** `bayes_first`, `constant`, `criterion`, `deflator`, `device`, `drop_wrong_sign`, `enabled`, `features.deflator`, `levels`, `levels_counterpart`, `literature`, `long_run`, `max_p`, `max_q`, `models.auto_ardl`, `models.benchmarks`, `models.censored`, `models.channel_prune_t`, `models.deep`, `models.foundation`, `models.hybrid_max_add`, `models.hybrids`, `models.literature`, `models.machine_learning`, `models.machine_learning_settings`, `models.regime`, `models.statistical`, `models.tested`, `models.theta_overlay`, `name`, `on`, `sample.horizon`, `settings`, `short_run`, `source`, `threshold`, `warm`
 
-**Calls:** `feature_matrix`, `feature_sign`, `parse_feature`, `all`, `ARDL`, `ARDL.__init__`, `ARDL.drivers`, `ARDL.spec`, `ols_np`, `vif`, `AutoARDL`, `AutoARDL.__init__`, `AutoARDL.drivers`, `AutoARDL.spec`, `LevelsARDL`, `LevelsARDL.__init__`, `LevelsARDL.drivers`, `LevelsARDL.spec`, `base_of`, `levels_counterpart`, `TobitARDL`, `TwoPart`, `Combination`, `Combination.__init__`, `Combination.drivers`, `Combination.spec`, `ARIMAX`, `ARIMAX.__init__`, `ARIMAX.drivers`, `ARIMAX.spec`, `DeepModel`, `Theta`, `Theta.__init__`, `Theta.drivers`, `Theta.spec`, `deep_available`, `ECM`, `ECM.__init__`, `ECM.drivers`, `ECM.spec`, `DirectFinancial`, `FoundationModel`, `available`, `load`, `load_error`, `channels_data_measures`, `core_plus_addons`, `channels`, `long_run`, `resolve`, `resolve_feature`, `status`, `MLModel`, `MLModel.__init__`, `MLModel.drivers`, `MLModel.spec`, `_Regime.drivers`, `_Regime.spec`, `build`, `SameGrowth.drivers`, `SameGrowth.spec`, `twins`, `_screen_tables`, `_valid`, `literature_models`, `same_growth_models`, `wanted`, `is_log`
+**Calls:** `feature_matrix`, `feature_sign`, `parse_feature`, `all`, `ARDL`, `ARDL.__init__`, `ARDL.drivers`, `ARDL.spec`, `ols_np`, `vif`, `AutoARDL`, `AutoARDL.__init__`, `AutoARDL.drivers`, `AutoARDL.spec`, `LevelsARDL`, `LevelsARDL.__init__`, `LevelsARDL.drivers`, `LevelsARDL.spec`, `base_of`, `levels_counterpart`, `TobitARDL`, `TwoPart`, `Combination`, `Combination.__init__`, `Combination.drivers`, `Combination.spec`, `ARIMAX`, `ARIMAX.__init__`, `ARIMAX.drivers`, `ARIMAX.spec`, `DeepModel`, `Theta`, `Theta.__init__`, `Theta.drivers`, `Theta.spec`, `deep_available`, `ECM`, `ECM.__init__`, `ECM.drivers`, `ECM.spec`, `DirectFinancial`, `FoundationModel`, `available`, `load`, `load_error`, `channels_data_measures`, `core_plus_addons`, `channels`, `long_run`, `resolve`, `resolve_feature`, `status`, `MLModel`, `MLModel.__init__`, `MLModel.drivers`, `MLModel.spec`, `_Regime.drivers`, `_Regime.spec`, `build`, `SameGrowth.drivers`, `SameGrowth.spec`, `twins`, `ThetaOverlay`, `_screen_tables`, `_valid`, `literature_models`, `same_growth_models`, `wanted`, `is_log`
 
 **Called by:** `run`, `models_at`
 
@@ -11401,7 +11725,7 @@ Themes not allowed as controls because they are other outcomes of the same econo
 
 **Config:** `impact`
 
-**Called by:** `build`, `double_selection`, `_outcome_codes`, `Context.__init__`
+**Called by:** `run`, `build`, `double_selection`, `_outcome_codes`, `Context.__init__`
 
 <sub>src/selection/double_selection.py:189</sub>
 
@@ -13939,6 +14263,8 @@ Create the cache.
 | `force` | `False` | recompute every step. |
 | `force_steps` | `()` | step names to recompute. |
 
+**Called by:** `run`
+
 <sub>src/utils/cache.py:121</sub>
 
 ### `StepCache.run`
@@ -13957,6 +14283,8 @@ Return fn()'s result, from cache when the fingerprint is unchanged.
 | `log` | `print` | function used to print progress messages. |
 
 **Calls:** `hash_obj`
+
+**Called by:** `run`
 
 <sub>src/utils/cache.py:135</sub>
 
@@ -14002,7 +14330,7 @@ YAML turns the words true, yes, on (and ON, the Ontario code) into True, and fal
 
 **Called by:** `load_config`
 
-<sub>src/utils/config.py:99</sub>
+<sub>src/utils/config.py:100</sub>
 
 ### `_merge`
 
@@ -14021,7 +14349,7 @@ Recursively merge a user config over the defaults (user values win).
 
 **Called by:** `load_config`
 
-<sub>src/utils/config.py:133</sub>
+<sub>src/utils/config.py:134</sub>
 
 ### `_path`
 
@@ -14039,7 +14367,7 @@ Resolve a path relative to the project folder.
 
 **Called by:** `load_config`
 
-<sub>src/utils/config.py:148</sub>
+<sub>src/utils/config.py:149</sub>
 
 ### `load_config`
 
@@ -14061,7 +14389,7 @@ Read a YAML config, fill defaults, check required keys and normalise values.
 
 **Called by:** `main`, `main`, `_target_cfg`, `Member.__init__`, `main`, `make`, `main`, `build_deck`, `main`, `make`, `main`
 
-<sub>src/utils/config.py:162</sub>
+<sub>src/utils/config.py:163</sub>
 
 
 ## src/utils/docs.py
@@ -14911,7 +15239,7 @@ Load the variable metadata (description, geography, theme, expected sign) and re
 
 **Calls:** `_need`, `read_table`
 
-**Called by:** `_outcome_codes`, `Context.__init__`, `main`
+**Called by:** `run`, `_outcome_codes`, `Context.__init__`, `main`
 
 <sub>src/utils/io.py:114</sub>
 
@@ -15015,6 +15343,8 @@ Load and align everything a run needs: target, organic growth, scenarios, metada
 **Config:** `data.macro.base_scenario`, `features`, `form`, `literature`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.hist_end`, `transform`
 
 **Calls:** `attach`, `apply_signs`, `load`, `outcome_themes`, `add_constructed`, `drop_duplicates`, `load_bank`, `load_financial`, `load_macro`, `load_metadata`, `log`, `organic_growth`, `resolve`, `set_form`, `state`, `describe`, `info`
+
+**Called by:** `run`
 
 <sub>src/utils/io.py:210</sub>
 
@@ -16035,7 +16365,7 @@ is_log()
 
 True for dlog targets (levels in logs, errors in percent).
 
-**Called by:** `_u`, `effect`, `_unit`, `_driver_rows`, `LevelsARDL.target_label`, `build`, `aggregate`, `build_models`, `equation_text`, `terms_levels`, `write`, `write_calculator`, `_target_form`, `chart_regimes`, `build`, `annualised`, `change`, `describe`, `error`, `from_display`, `from_state`, `growth`, `growth_display`, `level_after`, `path`, `pct`, `per_year`, `state`, `target_deflator`, `units`
+**Called by:** `run`, `_u`, `effect`, `_unit`, `_driver_rows`, `LevelsARDL.target_label`, `build`, `aggregate`, `build_models`, `equation_text`, `terms_levels`, `write`, `write_calculator`, `_target_form`, `chart_regimes`, `build`, `annualised`, `change`, `describe`, `error`, `from_display`, `from_state`, `growth`, `growth_display`, `level_after`, `path`, `pct`, `per_year`, `state`, `target_deflator`, `units`
 
 <sub>src/utils/target.py:34</sub>
 
@@ -16142,7 +16472,7 @@ Level after each quarter, starting from L0 and adding up the changes.
 
 **Calls:** `is_log`
 
-**Called by:** `effect`, `scenario_forecasts`, `test_rows`, `_splice`, `scenarios`, `scenarios`, `chain_forecast`, `_bvarx_rows`, `joint_forecast`, `scenario_paths`
+**Called by:** `run`, `effect`, `scenario_forecasts`, `test_rows`, `_splice`, `scenarios`, `scenarios`, `chain_forecast`, `_bvarx_rows`, `joint_forecast`, `scenario_paths`
 
 <sub>src/utils/target.py:73</sub>
 

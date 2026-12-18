@@ -967,7 +967,7 @@ class Story:
                 "Same growth as a driver": "The target simply grows like one driver (e.g. like income), a common rule of thumb.",
                 "Horizon combination": "A different model for each block of quarters ahead, chosen on past accuracy.",
                 "Regime switching": "Relations that change with the cycle: Markov switching, thresholds, time-varying coefficients.",
-                "Statistical time series": "ARIMAX and Theta: time-series models with or without drivers.",
+                "Statistical time series": "ARIMAX, Theta and Theta + macro overlay (Theta baseline moved by the drivers' gaps from their own Theta paths): time-series models with or without drivers.",
                 "Machine learning": "Ridge, random forest, gradient boosting, neural network on the same drivers.",
                 "Deep learning": "Neural forecasting models (TiDE, N-HiTS, TFT).",
                 "AI foundation model": "Pre-trained time-series models (e.g. Chronos) used without training on our data."}

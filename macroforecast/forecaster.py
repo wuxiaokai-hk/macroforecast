@@ -39,7 +39,7 @@ PRESETS = {
              "en_first": {"stability": {"n_subsamples": 30}}, "bayes_first": {"iterations": 8000, "burn_in": 1000},
              "oos": {"step": 8}},
     "medium": {"models": {"machine_learning": ["ridge", "random_forest", "gradient_boosting"],
-                          "statistical": ["arimax", "theta"], "regime": {"models": ["markov", "threshold"]},
+                          "statistical": ["arimax", "theta", "theta_overlay"], "regime": {"models": ["markov", "threshold"]},
                           **copy.deepcopy(_OFF)}},
     "best": {"models": {"deep": {"enabled": "auto"}, "foundation": {"enabled": "auto"}},
              "features": {"moving_average": [8], "volatility": [4, 8]}},

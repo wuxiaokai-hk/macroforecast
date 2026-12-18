@@ -33,7 +33,7 @@ S = st.session_state
 
 ML = ["ridge", "random_forest", "gradient_boosting", "neural_net"]
 REGIME = ["markov", "threshold", "smooth_transition", "tvp", "break_adaptive"]
-STAT = ["arimax", "theta"]
+STAT = ["arimax", "theta", "theta_overlay"]
 DEEP = ["tide", "nhits", "tft", "nbeats", "tsmixer"]
 
 

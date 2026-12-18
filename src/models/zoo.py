@@ -408,6 +408,32 @@ def build(cfg, ctx, sel, log=print):
         elif kind == "theta":
             add(deep.Theta("Theta (own history)"),
                 "Theta method (M3 competition winner); target growth alone, same forecast in every scenario")
+        elif kind == "theta_overlay":
+            from .theta_overlay import ThetaOverlay
+            from ..features.transforms import feature_sign
+            tcfg = mc.get("theta_overlay") or {}
+            sets = {"core": ("Theta + macro overlay: literature core", core, (core_spec or {}).get("signs") or {}),
+                    "screen_first": ("Theta + macro overlay: screen first drivers",
+                                     sel.get("screen_first", {}).get("features", []), {}),
+                    "en_first": ("Theta + macro overlay: Elastic Net drivers",
+                                 sel.get("en_first", {}).get("features", []), {})}
+            done = []
+            for key in tcfg.get("on", ["core", "screen_first"]):
+                if key not in sets or not sets[key][1] or sorted(sets[key][1]) in done:
+                    continue
+                nm, feats, sg = sets[key]
+                done.append(sorted(feats))
+                m_ = ThetaOverlay(nm, feats, constant=tcfg.get("constant", False),
+                                  drop_wrong_sign=tcfg.get("drop_wrong_sign", True), warm=tcfg.get("warm", 12))
+                for f in feats:
+                    try:
+                        m_.signs[f] = int(sg.get(f, feature_sign(ctx.meta, f)))
+                    except (ValueError, KeyError):
+                        m_.signs[f] = 0
+                add(m_, "Theta baseline for target growth + beta x (driver - its own Theta path); beta estimated on "
+                        "one-quarter-ahead Theta surprises" + ("; wrong-signed drivers dropped"
+                                                               if m_.drop_wrong_sign else ""),
+                    "Assimakopoulos & Nikolopoulos (2000) baseline; macro overlay")
 
     rcfg = mc.get("regime") or {}
     if rcfg.get("models") and core:

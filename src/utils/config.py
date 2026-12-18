@@ -55,7 +55,8 @@ DEFAULTS = {
                "foundation": {"enabled": "auto", "device": "cpu", "models": [
                    {"name": "Chronos-Bolt (own history)", "id": "amazon/chronos-bolt-small"},
                    {"name": "Chronos-2 (with drivers)", "id": "amazon/chronos-2", "covariates": "core"}]},
-               "statistical": ["arimax", "theta"],
+               "statistical": ["arimax", "theta", "theta_overlay"],
+               "theta_overlay": {"on": ["core", "screen_first"], "constant": False, "drop_wrong_sign": True, "warm": 12},
                "regime": {"models": ["markov", "threshold", "smooth_transition", "tvp", "break_adaptive"],
                           "threshold": "house_prices|dlog|L1", "settings": {}},
                "deep": {"enabled": "auto", "models": ["tide", "nhits", "tft"], "settings": {}}},

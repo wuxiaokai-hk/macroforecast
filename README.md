@@ -731,7 +731,7 @@ After the two approaches have chosen their drivers, `src/models/zoo.py` builds e
 | Hybrid | Theory core + data add-ons; theory long run + data short run; theory channels, data measures; 50/50 data + theory; performance-weighted | Theory sets the structure and data fills it in, or both are averaged |
 | Machine learning | Ridge; random forest; gradient boosting; neural network (5 small nets, averaged) | Lagged growth, dummies and the pooled drivers (literature core + data-chosen); forecasts iterated with the macro path |
 | Regime switching | Markov switching (Hamilton); threshold ARDL; smooth transition (LSTAR); time-varying parameters (Kalman); break-adaptive ARDL | The literature core drivers, with relations that change with the state of the economy (see below) |
-| Statistical time series | ARIMAX (literature core drivers with ARMA(1,1) errors); Theta (M3 winner, own history) | statsmodels; coefficients kept between re-estimations |
+| Statistical time series | ARIMAX (literature core drivers with ARMA(1,1) errors); Theta (M3 winner, own history); Theta + macro overlay (literature core; screen-first drivers) | statsmodels; coefficients kept between re-estimations. The overlay keeps Theta as the baseline and adds beta × (driver − its own Theta path), with beta estimated on one-quarter-ahead Theta surprises (`models.theta_overlay`, `src/models/theta_overlay.py`) |
 | Deep learning | TiDE (Google, 2023); N-HiTS (2023); TFT, temporal fusion transformer (2021); optional N-BEATS, TSMixer | Small networks trained on this data (darts), average of several random seeds; TiDE and TFT take the drivers' scenario paths as known future inputs |
 | AI foundation model | Chronos-Bolt (own history); Chronos-2 (with the literature drivers and their scenario paths) | Pretrained, zero-shot |
 
@@ -1131,7 +1131,8 @@ src/modelling/           ardl.py (final model), search.py (shared final search),
 src/pipelines/           screen_first.py (A), en_first.py (B), bayes_first.py (C)
 src/validation/oos.py    out-of-sample test
 src/models/              competing models: zoo.py (builds them all), ecm.py, ml.py, combination.py, foundation.py,
-                         hybrid.py, deep.py (TiDE, N-HiTS, TFT, ARIMAX, Theta), regime.py (regime switching)
+                         hybrid.py, deep.py (TiDE, N-HiTS, TFT, ARIMAX, Theta), theta_overlay.py (Theta baseline +
+                         macro overlay), regime.py (regime switching)
 report/                  forecast_deck.qmd (Quarto deck), style_deck.py (design pass), reference.pptx, icons/
 config/literature_workbook.xlsx  everything on the literature: models with expected signs, concepts, settings,
                          references (literature_references.csv is the source of the template's references sheet)

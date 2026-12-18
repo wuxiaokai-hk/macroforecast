@@ -585,9 +585,9 @@
   "changed": ""
  },
  "src.models.zoo.build": {
-  "hash": "a015428e5ad3",
+  "hash": "04578cc8e720",
   "added": "",
-  "changed": "2026-12-17"
+  "changed": "2026-12-18"
  },
  "src.pipelines.en_first.run": {
   "hash": "681327439870",
@@ -3285,9 +3285,9 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story": {
-  "hash": "1371a9afc780",
+  "hash": "c9f199b6eca7",
   "added": "2026-11-18",
-  "changed": "2026-12-17"
+  "changed": "2026-12-18"
  },
  "src.reporting.process_story.Story.__init__": {
   "hash": "c145cee124cb",
@@ -3455,9 +3455,9 @@
   "changed": "2026-11-26"
  },
  "src.reporting.process_story.Story.s_families": {
-  "hash": "61685070dfa9",
+  "hash": "a15804b64d2d",
   "added": "2026-11-18",
-  "changed": "2026-11-26"
+  "changed": "2026-12-18"
  },
  "src.reporting.process_story.Story.s_backtest_design": {
   "hash": "a1558ad404a6",
@@ -5234,97 +5234,82 @@
   "added": "2026-12-17",
   "changed": "2026-12-17"
  },
+ "src.models.theta_overlay._dummies": {
+  "hash": "692742a06079",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
+ "src.models.theta_overlay.theta_params": {
+  "hash": "5dfafcd2e703",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
+ "src.models.theta_overlay.theta_forecast": {
+  "hash": "abbf9dcc4ebd",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
+ "src.models.theta_overlay.one_step": {
+  "hash": "9556221c5213",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
+ "src.models.theta_overlay.ThetaOverlay": {
+  "hash": "d84019dbefe6",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
+ "src.models.theta_overlay.ThetaOverlay.__init__": {
+  "hash": "8277f020136e",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
+ "src.models.theta_overlay.ThetaOverlay.spec": {
+  "hash": "9294a1273333",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
+ "src.models.theta_overlay.ThetaOverlay.drivers": {
+  "hash": "b2763120114b",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
+ "src.models.theta_overlay.ThetaOverlay.panel": {
+  "hash": "f71b219b142b",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
+ "src.models.theta_overlay.ThetaOverlay._target": {
+  "hash": "a9123c3405fc",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
+ "src.models.theta_overlay.ThetaOverlay._surprises": {
+  "hash": "1cb42297b0f7",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
+ "src.models.theta_overlay.ThetaOverlay.fit": {
+  "hash": "496aea2da791",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
+ "src.models.theta_overlay.ThetaOverlay.parts": {
+  "hash": "fe2795cd5672",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
+ "src.models.theta_overlay.ThetaOverlay.forecast": {
+  "hash": "1d035237cdee",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
+ "src.models.theta_overlay.ThetaOverlay.detail_rows": {
+  "hash": "c32dc718bb6c",
+  "added": "2026-12-18",
+  "changed": "2026-12-18"
+ },
  "_log": [
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.double_selection._window",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.double_selection._partial",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.double_selection.single_t",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.small_search.subset_search",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.selection.stability.select",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.modelling.ardl.ols_np",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.models.zoo._valid",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.models.zoo.literature_models",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.utils.preflight.check",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.modelling.ardl.make_panel",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.models.autoardl.LevelsARDL",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.models.autoardl.LevelsARDL.panel",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.models.ecm.ECM",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.models.ecm.ECM.panel",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "src.models.ecm.ECM.fit",
-   "what": "changed"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "tools.new_data_setup.single_bank",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "tools.new_data_setup.extract_single_bank",
-   "what": "added"
-  },
-  {
-   "date": "2026-11-25",
-   "id": "tools.new_data_setup.write_config",
-   "what": "changed"
-  },
   {
    "date": "2026-11-25",
    "id": "run_oos.run",
@@ -6733,6 +6718,96 @@
   {
    "date": "2026-12-17",
    "id": "src.panel.run._summary",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.theta_overlay._dummies",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.theta_overlay.theta_params",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.theta_overlay.theta_forecast",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.theta_overlay.one_step",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.theta_overlay.ThetaOverlay",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.theta_overlay.ThetaOverlay.__init__",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.theta_overlay.ThetaOverlay.spec",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.theta_overlay.ThetaOverlay.drivers",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.theta_overlay.ThetaOverlay.panel",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.theta_overlay.ThetaOverlay._target",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.theta_overlay.ThetaOverlay._surprises",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.theta_overlay.ThetaOverlay.fit",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.theta_overlay.ThetaOverlay.parts",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.theta_overlay.ThetaOverlay.forecast",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.theta_overlay.ThetaOverlay.detail_rows",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.models.zoo.build",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.reporting.process_story.Story",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-18",
+   "id": "src.reporting.process_story.Story.s_families",
    "what": "changed"
   }
  ]
