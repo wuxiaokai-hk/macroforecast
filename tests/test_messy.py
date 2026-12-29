@@ -9,7 +9,9 @@ import sys
 import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CASES = ["single_mortgage", "single_deposits", "single_chargeoffs", "single_heloc", "system", "panel"]
+CASES = ["single_mortgage", "single_deposits", "single_chargeoffs", "single_heloc", "single_delinquency_probit",
+         "single_delinquency_logit", "single_delinquency_diff", "single_loss_rate", "system", "panel",
+         "panel_rate_probit"]
 
 
 @pytest.mark.parametrize("case", CASES)

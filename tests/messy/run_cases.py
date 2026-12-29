@@ -74,6 +74,17 @@ def cases(info, oos):
         {"master_target": "card_chargeoffs", "log_has": ["zero"]})
     C["single_heloc"] = ("run_pipeline.py", write("single_heloc", base_config(
         info, "messy_heloc", "HELOC Balance", oos)), [], {"master_target": "heloc", "log_has": ["zero"]})
+    C["single_delinquency_probit"] = ("run_pipeline.py", write("single_delinquency_probit", base_config(
+        info, "messy_delinquency_probit", "Card Delinquency Rate (%)", oos)), [],
+        {"master_target": "card_delinquency", "log_has": ["probit (inverse normal)"], "rate_bounds": 100})
+    C["single_delinquency_logit"] = ("run_pipeline.py", write("single_delinquency_logit", base_config(
+        info, "messy_delinquency_logit", "Card Delinquency Rate (%)", oos, target={"transform": "logit"})), [],
+        {"log_has": ["logit (inverse logistic)"], "rate_bounds": 100})
+    C["single_delinquency_diff"] = ("run_pipeline.py", write("single_delinquency_diff", base_config(
+        info, "messy_delinquency_diff", "Card Delinquency Rate (%)", oos, target={"transform": "diff"})), [], {})
+    C["single_loss_rate"] = ("run_pipeline.py", write("single_loss_rate", base_config(
+        info, "messy_loss_rate", "Card Loss Rate", oos)), [],
+        {"master_target": "card_loss_rate", "log_has": ["moved inside"], "rate_bounds": 1})
     base = write("system_base", base_config(info, "messy_system_base", "Residential Mortgage Balance", False))
     sysc = {"run_name": "messy_system", "output_dir": OUT,
             "system": {"data": info["bank"], "date_column": "Quarter End", "base": base, "links": "both",
@@ -86,7 +97,9 @@ def cases(info, oos):
                             "uses": [{"target": "mortgage", "sign": 1}]},
                            {"name": "cre", "column": "CRE Loans", "transform": "dlog"},
                            {"name": "chargeoffs", "column": "Card Charge-offs", "transform": "diff",
-                            "uses": [{"target": "cre", "sign": 0}]}],
+                            "uses": [{"target": "cre", "sign": 0}]},
+                           {"name": "delinquency", "column": "Card Delinquency Rate (%)", "transform": "probit",
+                            "uses": [{"target": "mortgage", "sign": 0}]}],
                        "ratios": [{"name": "loans_to_deposits", "numerator": ["mortgage", "cre"],
                                    "denominator": ["deposits"]}],
                        "vecm": {"enabled": True, "relations": [
@@ -98,6 +111,11 @@ def cases(info, oos):
     pc["data"]["bank"].update({"file": info["panel"], "panel_column": "Institution"})
     pc["financial"] = {"columns": ["NIM (%)"]}
     C["panel"] = ("run_panel.py", write("panel", pc), [], {"panel": True})
+    pr = base_config(info, "messy_panel_rate", "NIM (%)", oos, target={"transform": "probit"})
+    pr["data"]["bank"].update({"file": info["panel"], "panel_column": "Institution"})
+    pr["literature"]["target"] = "card_delinquency"               # NIM is not in the master: borrow a rate's
+    C["panel_rate_probit"] = ("run_panel.py", write("panel_rate_probit", pr), [],
+                              {"panel": True, "log_has": ["probit"]})
     return C
 
 
@@ -119,6 +137,13 @@ def check(name, out_dir, log, want):
         f = os.path.join(out_dir, "fitted", "coefficients.csv")
         if not (os.path.exists(f) and txt in open(f, encoding="utf-8").read()):
             bad.append(f"{txt} not in any fitted model")
+    if want.get("rate_bounds"):                  # every scenario forecast of a rate stays inside its range
+        for f in glob.glob(os.path.join(out_dir, "**", "*scenario*forecast*.csv"), recursive=True) + \
+                glob.glob(os.path.join(out_dir, "forecasts", "*.csv")):
+            d = pd.read_csv(f)
+            num = d[[c for c in d.columns if c in ("balance_forecast", "forecast_level", "level", "forecast")]]
+            if len(num.columns) and ((num.values < 0) | (num.values > want["rate_bounds"])).any():
+                bad.append(f"forecast outside 0-{want['rate_bounds']} in {os.path.basename(f)}")
     if want.get("system"):
         if not os.path.exists(os.path.join(out_dir, "system", "recommendation.csv")) and \
                 not glob.glob(os.path.join(out_dir, "system", "*recommend*")):

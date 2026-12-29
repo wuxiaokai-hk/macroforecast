@@ -63,13 +63,13 @@ def covid_mask(ctx, origins, H):
     return M
 
 
-def fast_backtest(F, y, D, est0, origins, H, refit=None):
+def fast_backtest(F, y, D, est0, origins, H, refit=None, s0=None):
     """Level % errors of iterated ARDL forecasts. F: features (T x k), y: target, D: dummies (T x d).
     refit: boolean per origin (see refit_flags); False keeps the previous coefficients.
 
     Args:
         y: target vector. D: dummies matrix. est0: position of the first estimation quarter. refit: bool per
-        origin (None = every origin).
+        origin (None = every origin). s0: the target's state at each quarter (ctx.logL; probit/logit errors).
     """
     T = len(y)
     E = np.full((len(origins), H), np.nan)
@@ -88,7 +88,7 @@ def fast_backtest(F, y, D, est0, origins, H, refit=None):
             yh = c + rho * yprev + F[t] @ beta
             cp += yh
             ca += y[t]
-            E[i, h - 1] = tg.error(cp, ca)
+            E[i, h - 1] = tg.error(cp, ca, s0=None if s0 is None else s0[o])
             yprev = yh
     return E
 
@@ -182,7 +182,7 @@ def exhaustive_search(cfg, ctx, F, info, label):
     M = covid_mask(ctx, origins, H)
     err = []
     for c in R["combo"]:
-        E = fast_backtest(Fv[:, list(c)], y, D, ctx.est0, origins, H, flags)
+        E = fast_backtest(Fv[:, list(c)], y, D, ctx.est0, origins, H, flags, s0=ctx.logL.values)
         err.append(np.nanmean(np.abs(np.where(M, np.nan, E))) * 100)
     R["oos_mape_pct"] = err
     R["features"] = R["combo"].apply(lambda c: [feats[i] for i in c])

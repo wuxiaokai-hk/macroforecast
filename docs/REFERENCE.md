@@ -1492,7 +1492,7 @@ Quarterly panel for one scenario: target, dummies and features (history + scenar
 
 **Calls:** `feature_matrix`
 
-**Called by:** `ARDL.panel`, `AutoARDL.panel`, `LevelsARDL.panel`, `_Levels.panel`, `ARIMAX.panel`, `DeepModel.panel`, `Theta.panel`, `ECM.panel`, `DirectFinancial.panel`, `FoundationModel.panel`, `MLModel.panel`, `_Regime.panel`, `SameGrowth.panel`, `ThetaOverlay.panel`, `holdout`, `main`
+**Called by:** `ARDL.panel`, `AutoARDL.panel`, `LevelsARDL.panel`, `FractionalResponse.panel`, `_Levels.panel`, `ARIMAX.panel`, `DeepModel.panel`, `Theta.panel`, `ECM.panel`, `DirectFinancial.panel`, `FoundationModel.panel`, `MLModel.panel`, `_Regime.panel`, `SameGrowth.panel`, `ThetaOverlay.panel`, `holdout`, `main`
 
 <sub>src/modelling/ardl.py:54</sub>
 
@@ -2084,7 +2084,7 @@ Mark backtest errors whose forecast window touches the COVID dummy quarters.
 ### `fast_backtest`
 
 ```python
-fast_backtest(F, y, D, est0, origins, H, refit=None)
+fast_backtest(F, y, D, est0, origins, H, refit=None, s0=None)
 ```
 
 Level % errors of iterated ARDL forecasts. F: features (T x k), y: target, D: dummies (T x d). refit: boolean per origin (see refit_flags); False keeps the previous coefficients.
@@ -2098,6 +2098,7 @@ Level % errors of iterated ARDL forecasts. F: features (T x k), y: target, D: du
 | `origins` |  | positions of the forecast origins in ctx.idx. |
 | `H` |  | forecast horizon in quarters. |
 | `refit` | `None` | bool per origin (None = every origin). |
+| `s0` | `None` | the target's state at each quarter (ctx.logL; probit/logit errors). |
 
 **Calls:** `error`
 
@@ -2530,7 +2531,7 @@ target_label()
 
 What y* is, in words.
 
-**Calls:** `is_log`
+**Calls:** `is_log`, `state_name`
 
 **Called by:** `LevelsARDL.detail_rows`, `terms_levels`
 
@@ -2674,7 +2675,7 @@ Shared parts: the level panel and the design.
 | `family` | `FAMILY` | model family used in the comparison. |
 | `note` | `''` | free text shown in the model list. |
 
-<sub>src/models/censored.py:27</sub>
+<sub>src/models/censored.py:34</sub>
 
 ### `_Levels.__init__`
 
@@ -2689,7 +2690,9 @@ __init__(name, features, family=FAMILY, note='')
 | `family` | `FAMILY` | model family used in the comparison. |
 | `note` | `''` | free text shown in the model list. |
 
-<sub>src/models/censored.py:31</sub>
+**Called by:** `FractionalResponse.__init__`
+
+<sub>src/models/censored.py:38</sub>
 
 ### `_Levels.panel`
 
@@ -2706,7 +2709,7 @@ Part of the model interface (see src/models/zoo.py): target, dummies, drivers an
 
 **Calls:** `make_panel`
 
-<sub>src/models/censored.py:35</sub>
+<sub>src/models/censored.py:42</sub>
 
 ### `_Levels.drivers`
 
@@ -2714,7 +2717,7 @@ Part of the model interface (see src/models/zoo.py): target, dummies, drivers an
 drivers()
 ```
 
-<sub>src/models/censored.py:41</sub>
+<sub>src/models/censored.py:48</sub>
 
 ### `_Levels.spec`
 
@@ -2722,7 +2725,9 @@ drivers()
 spec()
 ```
 
-<sub>src/models/censored.py:44</sub>
+**Called by:** `FractionalResponse.spec`
+
+<sub>src/models/censored.py:51</sub>
 
 ### `_Levels._X`
 
@@ -2736,7 +2741,7 @@ _X(P, lagged, dummies=True)
 | `lagged` |  |  |
 | `dummies` | `True` |  |
 
-<sub>src/models/censored.py:47</sub>
+<sub>src/models/censored.py:54</sub>
 
 ### `TobitARDL`
 
@@ -2748,7 +2753,7 @@ Censored-at-zero regression of the level on its lag and the drivers (see the mod
 
 **Called by:** `build`
 
-<sub>src/models/censored.py:58</sub>
+<sub>src/models/censored.py:65</sub>
 
 ### `TobitARDL.fit`
 
@@ -2763,7 +2768,7 @@ fit(P, start, end, fast=False)
 | `end` |  | last quarter of the estimation window (Period). |
 | `fast` | `False` |  |
 
-<sub>src/models/censored.py:62</sub>
+<sub>src/models/censored.py:69</sub>
 
 ### `TobitARDL.forecast`
 
@@ -2779,7 +2784,7 @@ Expected level path from origin (never below zero); returns its quarterly change
 | `origin` |  | last known quarter of a forecast (Period). |
 | `H` |  | forecast horizon in quarters. |
 
-<sub>src/models/censored.py:93</sub>
+<sub>src/models/censored.py:100</sub>
 
 ### `TwoPart`
 
@@ -2791,7 +2796,7 @@ Logit for 'positive or zero' times least squares for the positive level (see the
 
 **Called by:** `build`
 
-<sub>src/models/censored.py:114</sub>
+<sub>src/models/censored.py:121</sub>
 
 ### `TwoPart.fit`
 
@@ -2806,7 +2811,7 @@ fit(P, start, end, fast=False)
 | `end` |  | last quarter of the estimation window (Period). |
 | `fast` | `False` |  |
 
-<sub>src/models/censored.py:118</sub>
+<sub>src/models/censored.py:125</sub>
 
 ### `TwoPart.forecast`
 
@@ -2820,7 +2825,121 @@ forecast(P, origin, H)
 | `origin` |  | last known quarter of a forecast (Period). |
 | `H` |  | forecast horizon in quarters. |
 
-<sub>src/models/censored.py:147</sub>
+<sub>src/models/censored.py:154</sub>
+
+### `FractionalResponse`
+
+```python
+FractionalResponse(name, features, link='probit', scale=1.0, family='Fractional response (rate)', note='')
+```
+
+Fractional probit / logit of the rate on its lag and the drivers (see the module docstring).
+
+| argument | default | meaning |
+|---|---|---|
+| `name` |  | display name. |
+| `features` |  | driver feature names ("code\|transform\|Llag"). |
+| `link` | `'probit'` |  |
+| `scale` | `1.0` |  |
+| `family` | `'Fractional response (rate)'` | model family used in the comparison. |
+| `note` | `''` | free text shown in the model list. |
+
+**Called by:** `build`
+
+<sub>src/models/censored.py:177</sub>
+
+### `FractionalResponse.__init__`
+
+```python
+__init__(name, features, link='probit', scale=1.0, family='Fractional response (rate)', note='')
+```
+
+| argument | default | meaning |
+|---|---|---|
+| `name` |  | display name. |
+| `features` |  | driver feature names ("code\|transform\|Llag"). |
+| `link` | `'probit'` |  |
+| `scale` | `1.0` |  |
+| `family` | `'Fractional response (rate)'` | model family used in the comparison. |
+| `note` | `''` | free text shown in the model list. |
+
+**Calls:** `_Levels.__init__`
+
+<sub>src/models/censored.py:181</sub>
+
+### `FractionalResponse.spec`
+
+```python
+spec()
+```
+
+**Calls:** `_Levels.spec`
+
+<sub>src/models/censored.py:185</sub>
+
+### `FractionalResponse.panel`
+
+```python
+panel(ctx, mdf)
+```
+
+The usual panel plus the rate p in 0-1 (organic level in the data's units / scale).
+
+| argument | default | meaning |
+|---|---|---|
+| `ctx` |  | the Context: loaded data, organic growth, scenarios, metadata and the estimation window. |
+| `mdf` |  | macro DataFrame (quarters x macro mnemonics): the history or one scenario. |
+
+**Calls:** `make_panel`, `from_state`
+
+<sub>src/models/censored.py:188</sub>
+
+### `FractionalResponse._G`
+
+```python
+_G(z)
+```
+
+| argument | default | meaning |
+|---|---|---|
+| `z` |  |  |
+
+**Called by:** `FractionalResponse.forecast`
+
+<sub>src/models/censored.py:197</sub>
+
+### `FractionalResponse.fit`
+
+```python
+fit(P, start, end, fast=False)
+```
+
+| argument | default | meaning |
+|---|---|---|
+| `P` |  | the model's data panel (target y, drivers, D_ dummies), from model.panel(). |
+| `start` |  | first quarter of the estimation window (Period). |
+| `end` |  | last quarter of the estimation window (Period). |
+| `fast` | `False` |  |
+
+<sub>src/models/censored.py:200</sub>
+
+### `FractionalResponse.forecast`
+
+```python
+forecast(P, origin, H)
+```
+
+Rate path from origin (inside 0-1); returns its quarterly changes in the target's form.
+
+| argument | default | meaning |
+|---|---|---|
+| `P` |  | the model's data panel (target y, drivers, D_ dummies), from model.panel(). |
+| `origin` |  | last known quarter of a forecast (Period). |
+| `H` |  | forecast horizon in quarters. |
+
+**Calls:** `FractionalResponse._G`, `change`
+
+<sub>src/models/censored.py:219</sub>
 
 
 ## src/models/combination.py
@@ -4286,7 +4405,7 @@ One origin's combined growth path.
 
 **Returns:** DataFrame (one row per horizon) with the combined growth and the actual growth, or None.
 
-**Calls:** `_bucket`, `error`, `from_display`, `path`
+**Calls:** `_bucket`, `error`, `from_display`, `path`, `state`
 
 **Called by:** `combine`
 
@@ -6675,9 +6794,9 @@ sel: {approach: selection_info(...)}. Returns (models, notes table, extra tables
 | `sel` |  | selection results per approach. |
 | `log` | `print` | function used to print progress messages. |
 
-**Config:** `bayes_first`, `constant`, `criterion`, `deflator`, `device`, `drop_wrong_sign`, `enabled`, `features.deflator`, `levels`, `levels_counterpart`, `literature`, `long_run`, `max_p`, `max_q`, `models.auto_ardl`, `models.benchmarks`, `models.censored`, `models.channel_prune_t`, `models.deep`, `models.foundation`, `models.hybrid_max_add`, `models.hybrids`, `models.literature`, `models.machine_learning`, `models.machine_learning_settings`, `models.regime`, `models.statistical`, `models.tested`, `models.theta_overlay`, `name`, `on`, `sample.horizon`, `settings`, `short_run`, `source`, `threshold`, `warm`
+**Config:** `bayes_first`, `constant`, `criterion`, `deflator`, `device`, `drop_wrong_sign`, `enabled`, `features.deflator`, `levels`, `levels_counterpart`, `literature`, `long_run`, `max_p`, `max_q`, `models.auto_ardl`, `models.benchmarks`, `models.censored`, `models.channel_prune_t`, `models.deep`, `models.foundation`, `models.fractional`, `models.hybrid_max_add`, `models.hybrids`, `models.literature`, `models.machine_learning`, `models.machine_learning_settings`, `models.regime`, `models.statistical`, `models.tested`, `models.theta_overlay`, `name`, `on`, `sample.horizon`, `settings`, `short_run`, `source`, `threshold`, `warm`
 
-**Calls:** `feature_matrix`, `feature_sign`, `parse_feature`, `all`, `ARDL`, `ARDL.__init__`, `ARDL.drivers`, `ARDL.spec`, `ols_np`, `vif`, `AutoARDL`, `AutoARDL.__init__`, `AutoARDL.drivers`, `AutoARDL.spec`, `LevelsARDL`, `LevelsARDL.__init__`, `LevelsARDL.drivers`, `LevelsARDL.spec`, `base_of`, `levels_counterpart`, `TobitARDL`, `TwoPart`, `Combination`, `Combination.__init__`, `Combination.drivers`, `Combination.spec`, `ARIMAX`, `ARIMAX.__init__`, `ARIMAX.drivers`, `ARIMAX.spec`, `DeepModel`, `Theta`, `Theta.__init__`, `Theta.drivers`, `Theta.spec`, `deep_available`, `ECM`, `ECM.__init__`, `ECM.drivers`, `ECM.spec`, `DirectFinancial`, `FoundationModel`, `available`, `load`, `load_error`, `channels_data_measures`, `core_plus_addons`, `channels`, `long_run`, `resolve`, `resolve_feature`, `status`, `MLModel`, `MLModel.__init__`, `MLModel.drivers`, `MLModel.spec`, `_Regime.drivers`, `_Regime.spec`, `build`, `SameGrowth.drivers`, `SameGrowth.spec`, `twins`, `ThetaOverlay`, `_screen_tables`, `_valid`, `literature_models`, `same_growth_models`, `wanted`, `is_log`
+**Calls:** `feature_matrix`, `feature_sign`, `parse_feature`, `all`, `ARDL`, `ARDL.__init__`, `ARDL.drivers`, `ARDL.spec`, `ols_np`, `vif`, `AutoARDL`, `AutoARDL.__init__`, `AutoARDL.drivers`, `AutoARDL.spec`, `LevelsARDL`, `LevelsARDL.__init__`, `LevelsARDL.drivers`, `LevelsARDL.spec`, `base_of`, `levels_counterpart`, `FractionalResponse`, `TobitARDL`, `TwoPart`, `Combination`, `Combination.__init__`, `Combination.drivers`, `Combination.spec`, `ARIMAX`, `ARIMAX.__init__`, `ARIMAX.drivers`, `ARIMAX.spec`, `DeepModel`, `Theta`, `Theta.__init__`, `Theta.drivers`, `Theta.spec`, `deep_available`, `ECM`, `ECM.__init__`, `ECM.drivers`, `ECM.spec`, `DirectFinancial`, `FoundationModel`, `available`, `load`, `load_error`, `channels_data_measures`, `core_plus_addons`, `channels`, `long_run`, `resolve`, `resolve_feature`, `status`, `MLModel`, `MLModel.__init__`, `MLModel.drivers`, `MLModel.spec`, `_Regime.drivers`, `_Regime.spec`, `build`, `SameGrowth.drivers`, `SameGrowth.spec`, `twins`, `ThetaOverlay`, `_screen_tables`, `_valid`, `literature_models`, `same_growth_models`, `wanted`, `is_log`, `rate_scale`, `state_name`
 
 **Called by:** `run`, `models_at`
 
@@ -6975,7 +7094,7 @@ Attributes: cfg, banks (names), levels / ys (per bank), base (Context of the tot
 | `out_dir` |  |  |
 | `log` | `print` | function used to print progress messages. |
 
-**Config:** `form`, `sample.estimation_start`, `sample.hist_end`, `transform`
+**Config:** `bound_eps`, `form`, `sample.estimation_start`, `sample.hist_end`, `transform`
 
 **Called by:** `run`, `choose`, `build_node`
 
@@ -6993,9 +7112,9 @@ __init__(cfg, out_dir, log=print)
 | `out_dir` |  |  |
 | `log` | `print` | function used to print progress messages. |
 
-**Config:** `form`, `transform`
+**Config:** `bound_eps`, `form`, `transform`
 
-**Calls:** `Panel._bank_ctx`, `aggregate`, `bank_events`, `load_financial_long`, `load_long`, `organic`, `BankFeatures.array`, `Context`, `form`, `resolve`, `set_form`, `state`
+**Calls:** `Panel._bank_ctx`, `aggregate`, `bank_events`, `load_financial_long`, `load_long`, `organic`, `BankFeatures.array`, `Context`, `form`, `set_form`, `spec`, `state`
 
 <sub>src/panel/data.py:196</sub>
 
@@ -7017,7 +7136,7 @@ A Context for one bank: the total's macro data and settings, the bank's own leve
 
 **Called by:** `Panel.__init__`
 
-<sub>src/panel/data.py:253</sub>
+<sub>src/panel/data.py:254</sub>
 
 ### `Panel.pos`
 
@@ -7033,7 +7152,7 @@ Position of a quarter in self.dates.
 
 **Called by:** `Panel.window`, `PanelModel._topdown`, `PanelDirect.fit`, `PanelDirect.forecast`, `fitted_values`, `run_oos`, `quick_error`, `chain_forecast`
 
-<sub>src/panel/data.py:269</sub>
+<sub>src/panel/data.py:270</sub>
 
 ### `Panel.window`
 
@@ -7053,7 +7172,7 @@ Mask of stacked rows inside [start, end] (labels or positions) with complete fea
 
 **Called by:** `PanelModel.fit`, `_FastPooled.__init__`, `pooled_fit`, `screen`
 
-<sub>src/panel/data.py:273</sub>
+<sub>src/panel/data.py:274</sub>
 
 ### `Panel.active`
 
@@ -7069,7 +7188,7 @@ Banks with data at a quarter (to forecast from it).
 
 **Called by:** `forecast_rows`, `scenarios`, `quick_error`, `chain_forecast`
 
-<sub>src/panel/data.py:282</sub>
+<sub>src/panel/data.py:283</sub>
 
 
 ## src/panel/estimate.py
@@ -7858,7 +7977,7 @@ Forecast every active bank from position o and append error rows.
 | `store_rows` |  |  |
 | `label` | `'backtest'` |  |
 
-**Calls:** `Panel.active`, `_covid`, `_hist`, `error`, `growth_display`, `level_after`
+**Calls:** `Panel.active`, `_covid`, `_hist`, `error`, `growth_display`, `level_after`, `state`
 
 **Called by:** `_oos_origin`, `backtest`
 
@@ -8632,7 +8751,7 @@ Average absolute level error over 1..H quarters, all banks and backtest origins 
 
 **Config:** `panel`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.horizon`
 
-**Calls:** `backtest_origins`, `refit_flags`, `_one`, `Panel.active`, `Panel.pos`, `PanelModel`, `BankFeatures.array`, `_fs`, `error`
+**Calls:** `backtest_origins`, `refit_flags`, `_one`, `Panel.active`, `Panel.pos`, `PanelModel`, `BankFeatures.array`, `_fs`, `error`, `state`
 
 **Called by:** `choose`, `search`
 
@@ -9042,7 +9161,7 @@ The equation in one line plus the balance identity.
 
 **Returns:** str (several lines).
 
-**Calls:** `num`, `is_log`
+**Calls:** `num`, `is_log`, `state_name`, `step_formula`
 
 **Called by:** `write`, `write_calculator`
 
@@ -9152,7 +9271,7 @@ Blue cells are data (history and the scenario's future values); yellow cells are
 
 **Config:** `features`
 
-**Calls:** `lookback`, `parse_feature`, `ARDL.panel`, `_excel_feature`, `equation_text`, `n_ylags`, `is_log`
+**Calls:** `lookback`, `parse_feature`, `ARDL.panel`, `_excel_feature`, `equation_text`, `n_ylags`, `form`, `g_definition`, `is_bounded`, `is_log`, `scale`, `state_name`, `step_formula`
 
 **Called by:** `write`
 
@@ -9181,11 +9300,11 @@ Pick the recommended formula model, write the equation, the next quarters and th
 
 **Config:** `out_dir`, `sample.estimation_start`, `save`
 
-**Calls:** `remove`, `choose`, `equation_text`, `terms`, `worked`, `write_calculator`, `annualised`, `is_log`, `pct`
+**Calls:** `remove`, `choose`, `equation_text`, `terms`, `worked`, `write_calculator`, `annualised`, `g_definition`, `is_log`, `pct`, `step_formula`
 
 **Called by:** `run`, `run`
 
-<sub>src/reporting/formula.py:667</sub>
+<sub>src/reporting/formula.py:673</sub>
 
 
 ## src/reporting/process_story.py
@@ -10255,7 +10374,7 @@ _target_form()
 
 How the target is modelled, for the report: log change or change (from src.utils.target).
 
-**Calls:** `is_log`
+**Calls:** `form`, `is_bounded`, `is_log`
 
 **Called by:** `summary_md`
 
@@ -12250,15 +12369,19 @@ Joint estimators for the system: SUR estimation of the chain, and a VECM challen
 _step(form, L, g)
 ```
 
+The level one quarter on, after a change g in the target's form.
+
 | argument | default | meaning |
 |---|---|---|
 | `form` |  |  |
 | `L` |  |  |
 | `g` |  |  |
 
+**Calls:** `level_after`, `set_form`
+
 **Called by:** `VECM.forecast`, `SURStructure.forecast`
 
-<sub>src/system/joint.py:28</sub>
+<sub>src/system/joint.py:29</sub>
 
 ### `_path`
 
@@ -12266,15 +12389,19 @@ _step(form, L, g)
 _path(form, L0, g)
 ```
 
+The level path from L0 after the changes g.
+
 | argument | default | meaning |
 |---|---|---|
 | `form` |  |  |
 | `L0` |  |  |
 | `g` |  |  |
 
+**Calls:** `path`, `set_form`
+
 **Called by:** `SURChain.forecast`, `VECM.forecast`
 
-<sub>src/system/joint.py:32</sub>
+<sub>src/system/joint.py:35</sub>
 
 ### `mdf_with`
 
@@ -12295,7 +12422,7 @@ A member's macro data with the earlier targets replaced by `upstream` level path
 
 **Called by:** `SURChain.forecast`
 
-<sub>src/system/joint.py:37</sub>
+<sub>src/system/joint.py:41</sub>
 
 ### `drivers_of`
 
@@ -12313,7 +12440,7 @@ The drivers of a member's chosen model; for a model without drivers, those of 'S
 
 **Called by:** `SURChain.__init__`
 
-<sub>src/system/joint.py:50</sub>
+<sub>src/system/joint.py:54</sub>
 
 ### `SURChain`
 
@@ -12329,7 +12456,7 @@ SURChain(members)
 
 **Called by:** `sur_backtest`
 
-<sub>src/system/joint.py:67</sub>
+<sub>src/system/joint.py:71</sub>
 
 ### `SURChain.__init__`
 
@@ -12345,7 +12472,7 @@ __init__(members)
 
 **Calls:** `feature_matrix`, `drivers_of`
 
-<sub>src/system/joint.py:70</sub>
+<sub>src/system/joint.py:74</sub>
 
 ### `SURChain._design`
 
@@ -12360,7 +12487,7 @@ _design(m, rows)
 
 **Called by:** `SURChain.fit`
 
-<sub>src/system/joint.py:76</sub>
+<sub>src/system/joint.py:80</sub>
 
 ### `SURChain.fit`
 
@@ -12379,7 +12506,7 @@ When the targets' histories differ a lot (they start at different dates), the qu
 
 **Calls:** `BankFeatures.array`, `SURChain._design`
 
-<sub>src/system/joint.py:85</sub>
+<sub>src/system/joint.py:89</sub>
 
 ### `SURChain.forecast`
 
@@ -12400,7 +12527,7 @@ The chain from `origin`: {name: (changes, level path Series)}.
 
 **Calls:** `feature_matrix`, `_path`, `mdf_with`
 
-<sub>src/system/joint.py:179</sub>
+<sub>src/system/joint.py:183</sub>
 
 ### `SURChain.table`
 
@@ -12408,7 +12535,7 @@ The chain from `origin`: {name: (changes, level path Series)}.
 table()
 ```
 
-<sub>src/system/joint.py:226</sub>
+<sub>src/system/joint.py:230</sub>
 
 ### `SURChain.correlation`
 
@@ -12418,7 +12545,7 @@ correlation()
 
 **Called by:** `run`
 
-<sub>src/system/joint.py:238</sub>
+<sub>src/system/joint.py:242</sub>
 
 ### `_res_rows`
 
@@ -12438,7 +12565,7 @@ _res_rows(members, out, origin, method, test, covid, rows_fn)
 
 **Called by:** `sur_backtest`, `vecm_backtest`, `backtest`
 
-<sub>src/system/joint.py:245</sub>
+<sub>src/system/joint.py:249</sub>
 
 ### `sur_backtest`
 
@@ -12460,7 +12587,7 @@ sur_backtest(members, H, covid, rows_fn, keep=None)
 
 **Called by:** `run`
 
-<sub>src/system/joint.py:260</sub>
+<sub>src/system/joint.py:264</sub>
 
 ### `sur_scenarios`
 
@@ -12481,7 +12608,7 @@ Point paths and fan-chart percentiles of every target under every scenario.
 
 **Called by:** `run`
 
-<sub>src/system/joint.py:277</sub>
+<sub>src/system/joint.py:281</sub>
 
 ### `_against`
 
@@ -12497,7 +12624,7 @@ Macro series a target is regressed on in a relation ('against'; YAML reads a bar
 
 **Called by:** `VECM.__init__`, `VECM._ect`, `VECM.forecast`, `VECM.table`, `cointegration_tests`
 
-<sub>src/system/joint.py:312</sub>
+<sub>src/system/joint.py:316</sub>
 
 ### `VECM`
 
@@ -12514,7 +12641,7 @@ VECM(members, relations, exog, lam=0.2)
 
 **Called by:** `vecm_backtest`
 
-<sub>src/system/joint.py:318</sub>
+<sub>src/system/joint.py:322</sub>
 
 ### `VECM.__init__`
 
@@ -12531,7 +12658,7 @@ __init__(members, relations, exog, lam=0.2)
 
 **Calls:** `_against`
 
-<sub>src/system/joint.py:321</sub>
+<sub>src/system/joint.py:325</sub>
 
 ### `VECM._levels`
 
@@ -12545,7 +12672,7 @@ _levels(base=None)
 
 **Called by:** `VECM.fit`, `VECM.forecast`, `cointegration_tests`, `vecm_scenarios`
 
-<sub>src/system/joint.py:327</sub>
+<sub>src/system/joint.py:331</sub>
 
 ### `VECM._ect`
 
@@ -12566,7 +12693,7 @@ Value of one relation over the quarters of L (levels) and macro (levels).
 
 **Called by:** `VECM.fit`, `cointegration_tests`
 
-<sub>src/system/joint.py:330</sub>
+<sub>src/system/joint.py:334</sub>
 
 ### `VECM.fit`
 
@@ -12584,7 +12711,7 @@ fit(Y, X, macro, start, end)
 
 **Calls:** `BankFeatures.array`, `VECM._ect`, `VECM._levels`
 
-<sub>src/system/joint.py:343</sub>
+<sub>src/system/joint.py:347</sub>
 
 ### `VECM.forecast`
 
@@ -12604,7 +12731,7 @@ forecast(Y, X, macro, origin, H)
 
 **Calls:** `BankFeatures.array`, `VECM._levels`, `_against`, `_path`, `_step`
 
-<sub>src/system/joint.py:376</sub>
+<sub>src/system/joint.py:380</sub>
 
 ### `VECM.table`
 
@@ -12614,7 +12741,7 @@ table()
 
 **Calls:** `_against`
 
-<sub>src/system/joint.py:412</sub>
+<sub>src/system/joint.py:416</sub>
 
 ### `cointegration_tests`
 
@@ -12635,7 +12762,7 @@ ADF on each relation (Engle-Granger critical values when the relation is estimat
 
 **Called by:** `run`
 
-<sub>src/system/joint.py:430</sub>
+<sub>src/system/joint.py:434</sub>
 
 ### `vecm_backtest`
 
@@ -12662,7 +12789,7 @@ vecm_backtest(members, relations, lam, H, covid, rows_fn, Y, X, exog, keep=None)
 
 **Called by:** `run`
 
-<sub>src/system/joint.py:468</sub>
+<sub>src/system/joint.py:472</sub>
 
 ### `vecm_scenarios`
 
@@ -12682,7 +12809,7 @@ vecm_scenarios(members, vm, Y)
 
 **Called by:** `run`
 
-<sub>src/system/joint.py:487</sub>
+<sub>src/system/joint.py:491</sub>
 
 
 ## src/system/links.py
@@ -12703,7 +12830,7 @@ _changes(data, targets, date_col)
 | `targets` |  |  |
 | `date_col` |  |  |
 
-**Calls:** `resolve`
+**Calls:** `growth`, `set_form`, `spec`
 
 **Called by:** `resolve`
 
@@ -13033,7 +13160,7 @@ _err_rows(nodes, res, origin, method, covid)
 | `method` |  |  |
 | `covid` |  |  |
 
-**Calls:** `BankFeatures.array`, `error`, `level_after`, `set_form`
+**Calls:** `BankFeatures.array`, `error`, `level_after`, `set_form`, `state`
 
 **Called by:** `run`
 
@@ -13432,9 +13559,9 @@ Every target through the single-target project, in order. Returns {name: info}.
 | `out_dir` |  |  |
 | `log` | `print` | function used to print progress messages. |
 
-**Config:** `base`, `data`, `presets`, `sample`, `target_oos`, `targets`
+**Config:** `base`, `data`, `presets`, `sample`, `target`, `target_oos`, `targets`
 
-**Calls:** `resolve`, `_augment`, `order`, `series_level`, `target_options`, `resolve`
+**Calls:** `resolve`, `_augment`, `order`, `series_level`, `target_options`, `spec`
 
 **Called by:** `run`
 
@@ -13452,7 +13579,7 @@ series_level(s)
 
 **Called by:** `run_chain`
 
-<sub>src/system/run.py:345</sub>
+<sub>src/system/run.py:346</sub>
 
 ### `Member`
 
@@ -13469,7 +13596,7 @@ One target inside the joint backtest: its Context, chosen model and the targets 
 
 **Called by:** `run`
 
-<sub>src/system/run.py:352</sub>
+<sub>src/system/run.py:353</sub>
 
 ### `Member.__init__`
 
@@ -13484,7 +13611,7 @@ __init__(t, info)
 
 **Calls:** `load_config`, `Context`, `load_models`, `set_form`
 
-<sub>src/system/run.py:355</sub>
+<sub>src/system/run.py:356</sub>
 
 ### `Member.panel_with`
 
@@ -13502,7 +13629,7 @@ The model's panel with the earlier targets replaced by their forecasts after the
 
 **Called by:** `joint_forecast`
 
-<sub>src/system/run.py:374</sub>
+<sub>src/system/run.py:375</sub>
 
 ### `joint_forecast`
 
@@ -13525,7 +13652,7 @@ Forecast the chain from one origin. Returns {name: (forecast changes, actual cha
 
 **Called by:** `joint_backtest`, `joint_oos`
 
-<sub>src/system/run.py:388</sub>
+<sub>src/system/run.py:389</sub>
 
 ### `_panel_with`
 
@@ -13543,7 +13670,7 @@ _panel_with(m, mod, upstream)
 
 **Called by:** `joint_forecast`
 
-<sub>src/system/run.py:419</sub>
+<sub>src/system/run.py:420</sub>
 
 ### `_rows`
 
@@ -13559,11 +13686,11 @@ _rows(res, origin, method, test, covid)
 | `test` |  |  |
 | `covid` |  |  |
 
-**Calls:** `error`, `level_after`, `set_form`
+**Calls:** `error`, `level_after`, `set_form`, `state`
 
 **Called by:** `_bvarx_rows`, `joint_backtest`, `joint_oos`
 
-<sub>src/system/run.py:430</sub>
+<sub>src/system/run.py:431</sub>
 
 ### `covid_checker`
 
@@ -13579,7 +13706,7 @@ covid_checker(cfg)
 
 **Called by:** `run`, `bvarx_backtest`, `joint_backtest`, `joint_oos`, `run`
 
-<sub>src/system/run.py:446</sub>
+<sub>src/system/run.py:447</sub>
 
 ### `joint_backtest`
 
@@ -13602,7 +13729,7 @@ Rolling joint backtest at the first target's origins and re-estimation schedule.
 
 **Called by:** `run`
 
-<sub>src/system/run.py:457</sub>
+<sub>src/system/run.py:458</sub>
 
 ### `members_by`
 
@@ -13616,7 +13743,7 @@ members_by(members)
 
 **Called by:** `joint_backtest`, `joint_oos`, `reconcile_all`
 
-<sub>src/system/run.py:477</sub>
+<sub>src/system/run.py:478</sub>
 
 ### `joint_oos`
 
@@ -13639,7 +13766,7 @@ Out-of-sample: at each origin every target's drivers are re-selected with data u
 
 **Called by:** `run`
 
-<sub>src/system/run.py:481</sub>
+<sub>src/system/run.py:482</sub>
 
 ### `BVARX`
 
@@ -13660,7 +13787,7 @@ Equation i: y_i,t = c_i + sum_j a_ij y_j,t-1 + b_i' x_t + e_i,t. Prior: a_ij ~ N
 
 **Called by:** `bvarx_backtest`
 
-<sub>src/system/run.py:521</sub>
+<sub>src/system/run.py:522</sub>
 
 ### `BVARX.__init__`
 
@@ -13675,7 +13802,7 @@ __init__(names, forms, exog, lam=0.2)
 | `exog` |  |  |
 | `lam` | `0.2` |  |
 
-<sub>src/system/run.py:529</sub>
+<sub>src/system/run.py:530</sub>
 
 ### `BVARX.fit`
 
@@ -13693,7 +13820,7 @@ Y: DataFrame of changes (columns = targets), X: DataFrame of exogenous features;
 
 **Calls:** `BankFeatures.array`
 
-<sub>src/system/run.py:533</sub>
+<sub>src/system/run.py:534</sub>
 
 ### `BVARX.forecast`
 
@@ -13710,7 +13837,7 @@ y0: last actual changes (n), Xf: exogenous values for the forecast quarters (H x
 
 **Calls:** `BankFeatures.array`
 
-<sub>src/system/run.py:554</sub>
+<sub>src/system/run.py:555</sub>
 
 ### `BVARX.table`
 
@@ -13718,7 +13845,7 @@ y0: last actual changes (n), Xf: exogenous values for the forecast quarters (H x
 table()
 ```
 
-<sub>src/system/run.py:562</sub>
+<sub>src/system/run.py:563</sub>
 
 ### `bvarx_inputs`
 
@@ -13738,7 +13865,7 @@ Changes of every target and the exogenous macro drivers (non-system) of the chai
 
 **Called by:** `bvarx_backtest`, `run`
 
-<sub>src/system/run.py:572</sub>
+<sub>src/system/run.py:573</sub>
 
 ### `bvarx_backtest`
 
@@ -13759,7 +13886,7 @@ bvarx_backtest(members, lam, H, keep=None)
 
 **Called by:** `run`
 
-<sub>src/system/run.py:590</sub>
+<sub>src/system/run.py:591</sub>
 
 ### `_bvarx_rows`
 
@@ -13782,7 +13909,7 @@ _bvarx_rows(bv, members, Y, X, o, H, covid, test)
 
 **Called by:** `bvarx_backtest`
 
-<sub>src/system/run.py:610</sub>
+<sub>src/system/run.py:611</sub>
 
 ### `reconcile_levels`
 
@@ -13803,7 +13930,7 @@ WLS (MinT with a diagonal error covariance) for total = sum(parts) at one horizo
 
 **Called by:** `reconcile_all`
 
-<sub>src/system/run.py:630</sub>
+<sub>src/system/run.py:631</sub>
 
 ### `leaderboard`
 
@@ -13818,7 +13945,7 @@ leaderboard(E, hz)
 
 **Called by:** `run`
 
-<sub>src/system/run.py:650</sub>
+<sub>src/system/run.py:651</sub>
 
 ### `scenario_paths`
 
@@ -13843,7 +13970,7 @@ Every target under every scenario: the chain (each target's best model with the 
 
 **Called by:** `run`
 
-<sub>src/system/run.py:672</sub>
+<sub>src/system/run.py:673</sub>
 
 ### `ratio_units_warnings`
 
@@ -13863,7 +13990,7 @@ Ratios whose history is implausibly large or small: most likely the targets are 
 
 **Called by:** `run`
 
-<sub>src/system/run.py:701</sub>
+<sub>src/system/run.py:702</sub>
 
 ### `ratio_table`
 
@@ -13882,7 +14009,7 @@ Ratios such as loan-to-deposit, history and every scenario, with the historical 
 
 **Called by:** `run`
 
-<sub>src/system/run.py:725</sub>
+<sub>src/system/run.py:726</sub>
 
 ### `_fan_chart`
 
@@ -13900,7 +14027,7 @@ SUR fan charts: 5-95% and 25-75% bands of every target, baseline and the most se
 
 **Called by:** `run`
 
-<sub>src/system/run.py:748</sub>
+<sub>src/system/run.py:749</sub>
 
 ### `links_table`
 
@@ -13918,7 +14045,7 @@ How each target responds to the earlier targets in its chosen model (from its dr
 
 **Called by:** `run`
 
-<sub>src/system/run.py:776</sub>
+<sub>src/system/run.py:777</sub>
 
 ### `_chart`
 
@@ -13934,7 +14061,7 @@ _chart(out, paths, members)
 
 **Called by:** `run`
 
-<sub>src/system/run.py:792</sub>
+<sub>src/system/run.py:793</sub>
 
 ### `run`
 
@@ -13955,7 +14082,7 @@ The whole system analysis from a system config (see config/system_example.yaml).
 
 **Calls:** `SURChain.correlation`, `cointegration_tests`, `sur_backtest`, `sur_scenarios`, `vecm_backtest`, `vecm_scenarios`, `run`, `write`, `Member`, `_chart`, `_fan_chart`, `_known_relations`, `_log_samples`, `_stage`, `_summary`, `apply_names`, `bvarx_backtest`, `bvarx_inputs`, `covid_checker`, `joint_backtest`, `joint_oos`, `leaderboard`, `links_table`, `ratio_table`, `ratio_units_warnings`, `reconcile_all`, `resolve_master`, `run_chain`, `scenario_paths`, `settings`, `SURStructure.equations`, `backtest`, `select_all`, `read_table`, `to_quarters`
 
-<sub>src/system/run.py:818</sub>
+<sub>src/system/run.py:819</sub>
 
 ### `reconcile_all`
 
@@ -13984,7 +14111,7 @@ For each identity (total = sum of parts): forecast the total on its own (single-
 
 **Called by:** `run`
 
-<sub>src/system/run.py:1016</sub>
+<sub>src/system/run.py:1017</sub>
 
 ### `_summary`
 
@@ -14002,7 +14129,7 @@ _summary(sd, run_name, tables, LB, rec=None)
 
 **Called by:** `run`
 
-<sub>src/system/run.py:1098</sub>
+<sub>src/system/run.py:1099</sub>
 
 
 ## src/system/structure.py
@@ -14022,7 +14149,7 @@ sysname(name)
 
 **Called by:** `_aug`, `select_one`
 
-<sub>src/system/structure.py:43</sub>
+<sub>src/system/structure.py:44</sub>
 
 ### `approach_of`
 
@@ -14038,7 +14165,7 @@ The selection approach behind a chain model's name, e.g. 'Auto-ARDL: screen firs
 
 **Called by:** `select_one`
 
-<sub>src/system/structure.py:47</sub>
+<sub>src/system/structure.py:48</sub>
 
 ### `_pipelines`
 
@@ -14048,7 +14175,7 @@ _pipelines()
 
 **Called by:** `select_one`
 
-<sub>src/system/structure.py:56</sub>
+<sub>src/system/structure.py:57</sub>
 
 ### `_aug`
 
@@ -14069,7 +14196,7 @@ A macro frame with every other target's level as SYS.<NAME> (history, or `levels
 
 **Called by:** `SURStructure.__init__`, `SURStructure.forecast`, `select_one`
 
-<sub>src/system/structure.py:62</sub>
+<sub>src/system/structure.py:63</sub>
 
 ### `_changes`
 
@@ -14081,9 +14208,11 @@ _changes(m)
 |---|---|---|
 | `m` |  |  |
 
+**Calls:** `growth`, `set_form`
+
 **Called by:** `select_one`
 
-<sub>src/system/structure.py:73</sub>
+<sub>src/system/structure.py:74</sub>
 
 ### `select_one`
 
@@ -14108,7 +14237,7 @@ Choose one target's drivers from its macro pool plus the other targets' past val
 
 **Called by:** `select_all`
 
-<sub>src/system/structure.py:77</sub>
+<sub>src/system/structure.py:79</sub>
 
 ### `select_all`
 
@@ -14128,7 +14257,7 @@ Every target's drivers. Returns ({name: features}, equations table).
 
 **Called by:** `run`
 
-<sub>src/system/structure.py:128</sub>
+<sub>src/system/structure.py:130</sub>
 
 ### `SURStructure`
 
@@ -14147,7 +14276,7 @@ The selected equations, estimated jointly and forecast together (see the module 
 
 **Called by:** `backtest`
 
-<sub>src/system/structure.py:137</sub>
+<sub>src/system/structure.py:139</sub>
 
 ### `SURStructure.__init__`
 
@@ -14164,7 +14293,7 @@ __init__(members, feats)
 
 **Calls:** `feature_matrix`, `_aug`
 
-<sub>src/system/structure.py:141</sub>
+<sub>src/system/structure.py:143</sub>
 
 ### `SURStructure.forecast`
 
@@ -14185,7 +14314,7 @@ A target not reported up to `origin` yet: all targets start at the last quarter 
 
 **Calls:** `feature_matrix`, `all`, `_step`, `_aug`
 
-<sub>src/system/structure.py:148</sub>
+<sub>src/system/structure.py:150</sub>
 
 ### `SURStructure.equations`
 
@@ -14197,7 +14326,7 @@ The cross-target part of each equation: which other targets, at which lag, with 
 
 **Called by:** `run`
 
-<sub>src/system/structure.py:197</sub>
+<sub>src/system/structure.py:199</sub>
 
 ### `backtest`
 
@@ -14222,7 +14351,7 @@ The structure's backtest: drivers fixed, coefficients re-estimated (jointly) at 
 
 **Called by:** `run`
 
-<sub>src/system/structure.py:203</sub>
+<sub>src/system/structure.py:205</sub>
 
 
 ## src/utils/cache.py
@@ -15428,7 +15557,7 @@ Everything both approaches need: target, macro data, metadata, sample indices.
 |---|---|---|
 | `cfg` |  | configuration from load_config. |
 
-**Config:** `data.macro.base_scenario`, `features`, `form`, `literature`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.hist_end`, `transform`
+**Config:** `bound_eps`, `data.macro.base_scenario`, `features`, `form`, `literature`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.hist_end`, `transform`
 
 **Called by:** `run`, `run`, `Panel.__init__`, `Story.load`, `Member.__init__`, `make`, `main`
 
@@ -15446,9 +15575,9 @@ Load and align everything a run needs: target, organic growth, scenarios, metada
 |---|---|---|
 | `cfg` |  | configuration from load_config. |
 
-**Config:** `data.macro.base_scenario`, `features`, `form`, `literature`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.hist_end`, `transform`
+**Config:** `bound_eps`, `data.macro.base_scenario`, `features`, `form`, `literature`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.hist_end`, `transform`
 
-**Calls:** `attach`, `apply_signs`, `load`, `outcome_themes`, `add_constructed`, `drop_duplicates`, `load_bank`, `load_financial`, `load_macro`, `load_metadata`, `log`, `organic_growth`, `resolve`, `set_form`, `state`, `describe`, `info`
+**Calls:** `attach`, `apply_signs`, `load`, `outcome_themes`, `add_constructed`, `drop_duplicates`, `load_bank`, `load_financial`, `load_macro`, `load_metadata`, `log`, `organic_growth`, `form`, `rate_scale`, `resolve`, `set_form`, `set_reference`, `state`, `state_name`, `describe`, `info`
 
 <sub>src/utils/io.py:210</sub>
 
@@ -16175,7 +16304,7 @@ Check a loaded config and its input files.
 
 **Config:** `data.backtest_end`, `data.backtest_start`, `data.dummy_quarters`, `data.estimation_start`, `data.hist_end`, `data.horizon`, `features.allowed_geographies`, `features.deflator`, `features.excluded_themes`, `features.require_sign_prior`, `features.transforms_level`, `features.transforms_rate`, `final_model`, `literature`, `models`, `only`, `oos`, `same_growth`, `sample`, `target`
 
-**Calls:** `window`, `clean_settings`, `load`, `read_workbook`, `Report`, `_dates`, `_gap`, `_q`, `_read`, `trim_leading`
+**Calls:** `window`, `clean_settings`, `load`, `read_workbook`, `Report`, `_dates`, `_gap`, `_q`, `_read`, `rate_scale`, `trim_leading`
 
 **Called by:** `preflight`, `main`, `main`
 
@@ -16201,7 +16330,7 @@ Run the check at the start of a run: print problems and stop on errors.
 
 **Called by:** `main`, `main`
 
-<sub>src/utils/preflight.py:515</sub>
+<sub>src/utils/preflight.py:528</sub>
 
 
 ## src/utils/saved.py
@@ -16433,21 +16562,57 @@ Saved runs of one run name, newest first.
 
 How the target series is modelled: one place for the transform, the rebuilt level and the error measure.
 
-### `set_form`
+### `Form`
 
 ```python
-set_form(form)
+Form()
 ```
 
-Set the target form for this run ('dlog' or 'diff').
+A target form ('dlog', 'probit', ...) that also carries a rate's units and its 0/1 adjustment, so that switching between targets (a system, a panel) restores everything with set_form(form). Compares as a string.
+
+**Called by:** `form`, `spec`
+
+<sub>src/utils/target.py:32</sub>
+
+### `Form.__new__`
+
+```python
+__new__(form, scale=1.0, eps=0.0001)
+```
 
 | argument | default | meaning |
 |---|---|---|
 | `form` |  |  |
+| `scale` | `1.0` |  |
+| `eps` | `0.0001` |  |
 
-**Called by:** `Panel.__init__`, `_oos_origin`, `_err_rows`, `chain_forecast`, `run`, `Member.__init__`, `_bvarx_rows`, `_rows`, `joint_forecast`, `joint_oos`, `scenario_paths`, `Context.__init__`
+<sub>src/utils/target.py:36</sub>
 
-<sub>src/utils/target.py:22</sub>
+### `Form.__reduce__`
+
+```python
+__reduce__()
+```
+
+<sub>src/utils/target.py:41</sub>
+
+### `set_form`
+
+```python
+set_form(form, scale=None, eps=None)
+```
+
+Set the target form for this run.
+
+| argument | default | meaning |
+|---|---|---|
+| `form` |  | one of FORMS (a Form also sets its scale and eps). |
+| `scale` | `None` | probit/logit only - 100 when the data is in percent, 1 for fractions. |
+| `eps` | `None` | probit/logit only - how far exact 0 and 1 are moved inside (a fraction). |
+
+**Called by:** `Panel.__init__`, `_oos_origin`, `_path`, `_step`, `_changes`, `_err_rows`, `chain_forecast`, `run`, `Member.__init__`, `_bvarx_rows`, `_rows`, `joint_forecast`, `joint_oos`, `scenario_paths`, `_changes`, `Context.__init__`
+
+<sub>src/utils/target.py:53</sub>
 
 ### `form`
 
@@ -16455,11 +16620,33 @@ Set the target form for this run ('dlog' or 'diff').
 form()
 ```
 
-The current target form.
+The current target form (a Form: a string that also carries the rate's scale and eps).
 
-**Called by:** `Panel.__init__`, `run`, `run_oos`, `Node.__init__`, `build_node`, `save_all`
+**Calls:** `Form`
 
-<sub>src/utils/target.py:29</sub>
+**Called by:** `Panel.__init__`, `run`, `run_oos`, `write_calculator`, `_target_form`, `Node.__init__`, `build_node`, `Context.__init__`, `save_all`, `describe`
+
+<sub>src/utils/target.py:71</sub>
+
+### `spec`
+
+```python
+spec(requested, level, eps=0.0001)
+```
+
+resolve() plus the settings a probit/logit target needs, as one Form (use it wherever a target's form is stored for later, e.g. in a system or a panel).
+
+| argument | default | meaning |
+|---|---|---|
+| `requested` |  |  |
+| `level` |  | actual target series (Series). |
+| `eps` | `0.0001` |  |
+
+**Calls:** `Form`, `rate_scale`, `resolve`
+
+**Called by:** `Panel.__init__`, `_changes`, `run_chain`
+
+<sub>src/utils/target.py:76</sub>
 
 ### `is_log`
 
@@ -16471,7 +16658,47 @@ True for dlog targets (levels in logs, errors in percent).
 
 **Called by:** `_u`, `effect`, `_unit`, `_driver_rows`, `LevelsARDL.target_label`, `build`, `aggregate`, `build_models`, `equation_text`, `terms_levels`, `write`, `write_calculator`, `_target_form`, `chart_regimes`, `build`, `annualised`, `change`, `describe`, `error`, `from_display`, `from_state`, `growth`, `growth_display`, `level_after`, `path`, `pct`, `per_year`, `state`, `target_deflator`, `units`
 
-<sub>src/utils/target.py:34</sub>
+<sub>src/utils/target.py:83</sub>
+
+### `is_bounded`
+
+```python
+is_bounded()
+```
+
+True for probit and logit targets (a rate between 0 and 1, modelled on the z scale).
+
+**Called by:** `write_calculator`, `_target_form`, `change`, `describe`, `error`, `from_state`, `growth`, `level_after`, `path`, `state`, `units`
+
+<sub>src/utils/target.py:88</sub>
+
+### `scale`
+
+```python
+scale()
+```
+
+100 when a probit/logit target is in percent, else 1.
+
+**Called by:** `write_calculator`, `describe`
+
+<sub>src/utils/target.py:93</sub>
+
+### `rate_scale`
+
+```python
+rate_scale(level)
+```
+
+The units of a rate: 1 when every value is within 0-1, 100 when within 0-100 (percent).
+
+| argument | default | meaning |
+|---|---|---|
+| `level` |  | actual target series (Series). |
+
+**Called by:** `build`, `Context.__init__`, `check`, `resolve`, `spec`
+
+<sub>src/utils/target.py:98</sub>
 
 ### `resolve`
 
@@ -16479,16 +16706,50 @@ True for dlog targets (levels in logs, errors in percent).
 resolve(requested, level)
 ```
 
-The form to use: 'dlog', 'diff', or auto (dlog if every value is positive).
+The form to use: 'dlog', 'diff', 'probit', 'logit', or auto (dlog if every value is positive).
 
 | argument | default | meaning |
 |---|---|---|
-| `requested` |  | config value (dlog, diff, auto or None). |
+| `requested` |  | config value (dlog, diff, probit, logit, auto or None). |
 | `level` |  | the target series. |
 
-**Called by:** `Panel.__init__`, `_changes`, `run_chain`, `Context.__init__`
+**Calls:** `rate_scale`
 
-<sub>src/utils/target.py:39</sub>
+**Called by:** `Context.__init__`, `spec`
+
+<sub>src/utils/target.py:113</sub>
+
+### `_z`
+
+```python
+_z(p)
+```
+
+Rate (fraction) -> z, with exact 0 and 1 moved inside by eps.
+
+| argument | default | meaning |
+|---|---|---|
+| `p` |  |  |
+
+**Called by:** `state`
+
+<sub>src/utils/target.py:130</sub>
+
+### `_p`
+
+```python
+_p(z)
+```
+
+z -> rate (fraction).
+
+| argument | default | meaning |
+|---|---|---|
+| `z` |  |  |
+
+**Called by:** `error`, `from_state`
+
+<sub>src/utils/target.py:140</sub>
 
 ### `growth`
 
@@ -16502,11 +16763,11 @@ Quarterly change of the target in the model's form (pandas Series in, Series out
 |---|---|---|
 | `level` |  | actual target series (Series). |
 
-**Calls:** `is_log`
+**Calls:** `is_bounded`, `is_log`, `state`
 
-**Called by:** `organic`, `chart_regimes`, `build`, `organic_growth`
+**Called by:** `organic`, `chart_regimes`, `build`, `_changes`, `_changes`, `organic_growth`
 
-<sub>src/utils/target.py:53</sub>
+<sub>src/utils/target.py:148</sub>
 
 ### `change`
 
@@ -16521,11 +16782,11 @@ One quarter's change from old to new (used to remove inorganic events).
 | `new` |  |  |
 | `old` |  |  |
 
-**Calls:** `is_log`
+**Calls:** `is_bounded`, `is_log`, `state`
 
-**Called by:** `organic`, `organic_growth`
+**Called by:** `FractionalResponse.forecast`, `organic`, `organic_growth`
 
-<sub>src/utils/target.py:58</sub>
+<sub>src/utils/target.py:155</sub>
 
 ### `state`
 
@@ -16533,17 +16794,17 @@ One quarter's change from old to new (used to remove inorganic events).
 state(level)
 ```
 
-The level in the space where changes add up: ln(L) for dlog, L for diff.
+The level in the space where changes add up: ln(L) for dlog, L for diff, z for probit/logit.
 
 | argument | default | meaning |
 |---|---|---|
 | `level` |  | actual target series (Series). |
 
-**Calls:** `is_log`
+**Calls:** `_z`, `is_bounded`, `is_log`
 
-**Called by:** `Panel.__init__`, `Panel._bank_ctx`, `Context.__init__`
+**Called by:** `_splice`, `Panel.__init__`, `Panel._bank_ctx`, `forecast_rows`, `quick_error`, `_err_rows`, `_rows`, `Context.__init__`, `change`, `growth`, `level_after`, `path`, `holdout`
 
-<sub>src/utils/target.py:63</sub>
+<sub>src/utils/target.py:162</sub>
 
 ### `from_state`
 
@@ -16557,9 +16818,27 @@ Inverse of state().
 |---|---|---|
 | `s` |  |  |
 
-**Calls:** `is_log`
+**Calls:** `_p`, `is_bounded`, `is_log`
 
-<sub>src/utils/target.py:68</sub>
+**Called by:** `FractionalResponse.panel`, `level_after`, `path`
+
+<sub>src/utils/target.py:173</sub>
+
+### `set_reference`
+
+```python
+set_reference(s_ref)
+```
+
+The state at the end of history: the starting point when an error is asked for without one.
+
+| argument | default | meaning |
+|---|---|---|
+| `s_ref` |  |  |
+
+**Called by:** `Context.__init__`
+
+<sub>src/utils/target.py:184</sub>
 
 ### `path`
 
@@ -16574,11 +16853,11 @@ Level after each quarter, starting from L0 and adding up the changes.
 | `L0` |  |  |
 | `changes` |  |  |
 
-**Calls:** `is_log`
+**Calls:** `from_state`, `is_bounded`, `is_log`, `state`
 
-**Called by:** `effect`, `scenario_forecasts`, `test_rows`, `_splice`, `scenarios`, `scenarios`, `chain_forecast`, `_bvarx_rows`, `joint_forecast`, `scenario_paths`
+**Called by:** `effect`, `scenario_forecasts`, `test_rows`, `_splice`, `scenarios`, `scenarios`, `_path`, `chain_forecast`, `_bvarx_rows`, `joint_forecast`, `scenario_paths`
 
-<sub>src/utils/target.py:73</sub>
+<sub>src/utils/target.py:189</sub>
 
 ### `level_after`
 
@@ -16593,30 +16872,75 @@ Level after a total change (scalar or array).
 | `L0` |  |  |
 | `total_change` |  |  |
 
-**Calls:** `is_log`
+**Calls:** `from_state`, `is_bounded`, `is_log`, `state`
 
-**Called by:** `fitted_values`, `scenarios`, `forecast_rows`, `worked`, `worked_levels`, `_model_steps`, `build`, `_err_rows`, `_rows`, `holdout`, `run_oos`
+**Called by:** `fitted_values`, `scenarios`, `forecast_rows`, `worked`, `worked_levels`, `_model_steps`, `build`, `_step`, `_err_rows`, `_rows`, `holdout`, `run_oos`
 
-<sub>src/utils/target.py:79</sub>
+<sub>src/utils/target.py:197</sub>
 
 ### `error`
 
 ```python
-error(cum_forecast, cum_actual)
+error(cum_forecast, cum_actual, s0=None)
 ```
 
 Level error from cumulated changes: a fraction for dlog, units / 100 for diff (see the module note).
+
+probit/logit: the rate's error as a fraction (x 100 = percentage points), from the starting state s0 (the z of the level at the forecast origin; the end of history when not given).
 
 | argument | default | meaning |
 |---|---|---|
 | `cum_forecast` |  |  |
 | `cum_actual` |  |  |
+| `s0` | `None` |  |
 
-**Calls:** `is_log`
+**Calls:** `_p`, `is_bounded`, `is_log`
 
 **Called by:** `backtest`, `driver_sensitivity`, `fast_backtest`, `_splice`, `forecast_rows`, `quick_error`, `_model_steps`, `_err_rows`, `_rows`, `forecast_errors`, `forecast_with`, `holdout`
 
-<sub>src/utils/target.py:84</sub>
+<sub>src/utils/target.py:204</sub>
+
+### `step_formula`
+
+```python
+step_formula()
+```
+
+How the level follows from the modelled change g(t), as one line for formula pages.
+
+**Called by:** `equation_text`, `write`, `write_calculator`
+
+<sub>src/utils/target.py:217</sub>
+
+### `g_definition`
+
+```python
+g_definition()
+```
+
+What g(t) is, for symbol notes.
+
+**Calls:** `state_name`
+
+**Called by:** `write`, `write_calculator`
+
+<sub>src/utils/target.py:228</sub>
+
+### `state_name`
+
+```python
+state_name(L='L')
+```
+
+How the modelled level is written: ln L, L, Phi^-1(L) or logit(L).
+
+| argument | default | meaning |
+|---|---|---|
+| `L` | `'L'` |  |
+
+**Called by:** `LevelsARDL.target_label`, `build`, `equation_text`, `write_calculator`, `Context.__init__`, `describe`, `g_definition`
+
+<sub>src/utils/target.py:239</sub>
 
 ### `pct`
 
@@ -16634,7 +16958,7 @@ A quarter's change for display: % for dlog, units for diff.
 
 **Called by:** `worked`, `worked_levels`, `write`
 
-<sub>src/utils/target.py:90</sub>
+<sub>src/utils/target.py:246</sub>
 
 ### `annualised`
 
@@ -16652,7 +16976,7 @@ Four quarters of the same change: % a year for dlog, units a year for diff.
 
 **Called by:** `worked`, `worked_levels`, `write`
 
-<sub>src/utils/target.py:95</sub>
+<sub>src/utils/target.py:251</sub>
 
 ### `growth_display`
 
@@ -16670,7 +16994,7 @@ A change in the model's form as shown in tables: log points x 100 for dlog, unit
 
 **Called by:** `test_rows`, `forecast_rows`, `run_oos`
 
-<sub>src/utils/target.py:100</sub>
+<sub>src/utils/target.py:256</sub>
 
 ### `units`
 
@@ -16680,11 +17004,11 @@ units()
 
 What the *_pct error columns and growth columns hold.
 
-**Calls:** `is_log`
+**Calls:** `is_bounded`, `is_log`
 
 **Called by:** `_charts`, `save_all`
 
-<sub>src/utils/target.py:105</sub>
+<sub>src/utils/target.py:261</sub>
 
 ### `describe`
 
@@ -16694,11 +17018,11 @@ describe()
 
 One line for logs and reports.
 
-**Calls:** `is_log`
+**Calls:** `form`, `is_bounded`, `is_log`, `scale`, `state_name`
 
 **Called by:** `_summary`
 
-<sub>src/utils/target.py:110</sub>
+<sub>src/utils/target.py:268</sub>
 
 ### `from_display`
 
@@ -16716,7 +17040,7 @@ Inverse of growth_display().
 
 **Called by:** `_splice`
 
-<sub>src/utils/target.py:116</sub>
+<sub>src/utils/target.py:278</sub>
 
 ### `per_year`
 
@@ -16734,7 +17058,7 @@ Average quarterly change -> per year: percentage points of growth for dlog, unit
 
 **Called by:** `driver_sensitivity`, `chart_regimes`, `_model_steps`, `build`
 
-<sub>src/utils/target.py:121</sub>
+<sub>src/utils/target.py:283</sub>
 
 ### `target_deflator`
 
@@ -16756,7 +17080,7 @@ A diff target (a rate) is not deflated: the column is 0, so the long run is in t
 
 **Called by:** `LevelsARDL.panel`, `ECM.panel`
 
-<sub>src/utils/target.py:126</sub>
+<sub>src/utils/target.py:288</sub>
 
 
 ## src/utils/trace.py
@@ -17617,7 +17941,7 @@ Select and estimate every model on data up to hist_end - holdout_quarters; forec
 
 **Config:** `oos.holdout_quarters`, `oos.window`, `sample.estimation_start`
 
-**Calls:** `ARDL.drivers`, `ARDL.fit`, `ARDL.forecast`, `ARDL.panel`, `make_panel`, `AutoARDL.drivers`, `AutoARDL.fit`, `AutoARDL.forecast`, `AutoARDL.panel`, `LevelsARDL.drivers`, `LevelsARDL.fit`, `LevelsARDL.forecast`, `LevelsARDL.panel`, `ARIMAX.drivers`, `ARIMAX.fit`, `ARIMAX.forecast`, `ARIMAX.panel`, `Theta.drivers`, `Theta.fit`, `Theta.forecast`, `Theta.panel`, `MLModel.drivers`, `MLModel.fit`, `MLModel.forecast`, `MLModel.panel`, `log`, `error`, `level_after`, `models_at`
+**Calls:** `ARDL.drivers`, `ARDL.fit`, `ARDL.forecast`, `ARDL.panel`, `make_panel`, `AutoARDL.drivers`, `AutoARDL.fit`, `AutoARDL.forecast`, `AutoARDL.panel`, `LevelsARDL.drivers`, `LevelsARDL.fit`, `LevelsARDL.forecast`, `LevelsARDL.panel`, `ARIMAX.drivers`, `ARIMAX.fit`, `ARIMAX.forecast`, `ARIMAX.panel`, `Theta.drivers`, `Theta.fit`, `Theta.forecast`, `Theta.panel`, `MLModel.drivers`, `MLModel.fit`, `MLModel.forecast`, `MLModel.panel`, `log`, `error`, `level_after`, `state`, `models_at`
 
 **Called by:** `run`
 

@@ -13,7 +13,7 @@ It also handles **many banks at once** (panel models that pool across banks), **
 
 ## What you can forecast
 
-Anything observed quarterly (or monthly) for which economic drivers make sense. Balances and volumes are modelled as log growth; rates, ratios and shares as quarterly changes (`target.transform: diff`, suggested automatically).
+Anything observed quarterly (or monthly) for which economic drivers make sense. Balances and volumes are modelled as log growth; rates, ratios and shares as quarterly changes (`target.transform: diff`, suggested automatically). A rate within 0-1 or 0-100% (default, delinquency, loss rates) can also be modelled on the inverse-normal or logistic scale (`target.transform: probit` or `logit`), so its forecasts stay within 0-100%; see "Rates between 0 and 100%" below.
 
 | Area | Examples | Form |
 |---|---|---|
@@ -1222,6 +1222,42 @@ No future values are needed, so the out-of-sample test stays honest. Three model
 **In a panel** (one row per bank and quarter), the financial variables are each bank's own columns in the panel file, e.g. each bank's pipeline or deposit rate. Choose them in ① (type "Several banks") or under `financial.columns`. The same three direct models are pooled across banks (`src/panel/financial.py`): one regression per horizon, a bank intercept and common slopes, so every bank's quarters inform the effects. The panel log and `summary.md` give what they add at each reported horizon, in the backtest and, when it runs, out of sample. They aren't chosen as a bank's best model unless `financial.recommend: true`.
 
 `comparison/15_financial_value.csv`, the log and the process story say what the financial variables add: the baseline's error vs. with them, vs. the best model without them. They're benchmarks, so the recommended model (which drives the scenarios) stays macro-only unless `financial.recommend: true`. Pick a few series you expect to matter, not all of them.
+
+**Rates between 0 and 100%: probit and logit** (`target.transform: probit | logit`, `src/utils/target.py`)
+
+For a rate such as a default, delinquency, charge-off or loss rate, a utilisation or a market share, the model can work
+on a transformed scale instead of the rate itself:
+
+| `target.transform` | modelled value z | back to the rate |
+|---|---|---|
+| `probit` (also `normal`) | z = Φ⁻¹(p), the inverse normal | p = Φ(z) |
+| `logit` (also `logistic`) | z = ln(p / (1 − p)) | p = 1 / (1 + e⁻ᶻ) |
+
+p is the rate as a fraction. Data in percent (any value above 1) is divided by 100 and the forecasts are given back in
+percent. Every model then forecasts the quarterly change in z, exactly as it forecasts log growth for a balance, and
+the level path is Φ(z₀ + sum of changes). This gives two things:
+
+- forecasts can't leave 0-100%, however severe the scenario;
+- the same shock moves a high rate more than a low one, in percentage points. This is the Vasicek one-factor form
+  behind Basel IRB, CCAR and IFRS 9 default-rate models.
+
+Probit and logit are almost the same in practice (logit has slightly heavier tails). Errors are in percentage points
+of the rate whatever the form, so a `probit`, a `logit` and a `diff` run of the same rate can be compared directly. On
+the messy test data's delinquency rate the probit models had about 17% smaller errors over 1-4 quarters than `diff`.
+
+- **Exact 0 or 100%** has no z value. Such quarters are moved inside by `target.bound_eps` (default 0.0001, as a
+  fraction) and the log says how many there were. With many zeros, rely on the fractional model below.
+- **Fractional probit / logit** (Papke and Wooldridge 1996, `models.fractional: auto`): E[p] = G(c + ρ p₋₁ + drivers),
+  estimated by Bernoulli quasi-likelihood with robust standard errors, so exact zeros need no adjustment. It's added
+  for every probit / logit target, and for a rate modelled as `diff` that has many zeros. On the messy loss rate (a
+  third of the quarters zero) it was the most accurate model.
+- **Back to the rate:** the forecast is Φ(average z), the median path. The mean rate is a little higher; dlog
+  balances are treated the same way (exp of average log growth).
+- **Not for** balances, or ratios that can go above 1 (loans-to-deposits); use `dlog` or the log of the ratio.
+- **Where it applies:** single targets, every target of a system (each can have its own form), and panels. The app
+  offers the choice under ③ and suggests probit for a column named like a credit rate (delinquency, default,
+  charge-off, loss rate, NPL, arrears) whose values are within 0-100. In a literature master, set `form: probit` in
+  `target_names`. Formula pages and the live Excel workbook use the back-transform (`NORM.S.DIST(NORM.S.INV(·) + g)`).
 
 **Zeros in the target** (`src/utils/zeros.py`, `src/models/censored.py`)
 

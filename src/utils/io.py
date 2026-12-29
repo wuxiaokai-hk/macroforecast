@@ -226,8 +226,18 @@ class Context:
         from . import target as tg
         tcfg = cfg.setdefault("target", {})
         tcfg["form"] = tg.resolve(tcfg.get("transform", "auto"), level)
-        tg.set_form(tcfg["form"])
-        self.target_form = tcfg["form"]
+        if tcfg["form"] in tg.BOUNDED:                  # a rate: its units and how exact 0 and 1 are handled
+            sc_ = tg.rate_scale(level)
+            eps_ = float(tcfg.get("bound_eps", 1e-4))
+            tg.set_form(tcfg["form"], scale=sc_, eps=eps_)
+            nb_ = int(((level / sc_ <= eps_) | (level / sc_ >= 1 - eps_)).sum())
+            log(f"  target modelled as {tg.NAMES[tcfg['form']]}: z = {tg.state_name()}"
+                f" (the data is in {'percent' if sc_ == 100 else 'fractions'})"
+                + (f"; {nb_} quarter(s) at 0 or 1 moved inside by {eps_:g} - with many zeros, compare the "
+                   "fractional-response and two-part models" if nb_ else ""))
+        else:
+            tg.set_form(tcfg["form"])
+        self.target_form = tg.form()                    # carries a rate's scale and eps (probit/logit)
         self.y = organic_growth(cfg, level)
         # organic level in the space where changes add up: ln(L) for dlog targets, L for diff targets
         self.logL = tg.state(level.iloc[0]) + self.y.fillna(0).cumsum()
@@ -267,6 +277,7 @@ class Context:
                 "and its lag (the series starts later)")
             cfg["sample"]["estimation_start"] = str(self.idx[self.est0])
         self.end = int(np.where(self.idx == hist_end)[0][0]) if hist_end in self.idx else len(self.idx) - 1
+        tg.set_reference(float(self.logL.iloc[self.end]) if len(self.logL) else 0.0)
         if len(self.idx) and hist_end > self.idx[-1]:     # the latest quarter(s) not reported yet for this target
             log(f"  history end {hist_end} moved to {self.idx[-1]}: the target's last reported quarter "
                 "(its forecasts start the quarter after)")

@@ -33,6 +33,7 @@ import pandas as pd
 
 from ..features.transforms import all_features, candidate_forms, feature_matrix, parse_feature
 from ..modelling.search import backtest_origins, refit_flags
+from ..utils import target as tg
 from . import joint
 from .links import _granger
 
@@ -71,7 +72,8 @@ def _aug(frame, members, me, levels=None):
 
 
 def _changes(m):
-    return np.log(m.ctx.level).diff() if m.form == "dlog" else m.ctx.level.diff()
+    tg.set_form(m.form)
+    return tg.growth(m.ctx.level)
 
 
 def select_one(me, members, scfg, log=print):

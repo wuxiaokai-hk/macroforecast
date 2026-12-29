@@ -25,7 +25,7 @@ plt.rcParams.update({
 def _target_form():
     """How the target is modelled, for the report: log change or change (from src.utils.target)."""
     from ..utils import target as _tg
-    return "log change" if _tg.is_log() else "change (diff)"
+    return "log change" if _tg.is_log() else _tg.NAMES[_tg.form()] if _tg.is_bounded() else "change (diff)"
 
 def write_tables(folder, tables):
     """Write each table as CSV and all of them as sheets of tables.xlsx (with sized columns).

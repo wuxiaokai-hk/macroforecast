@@ -175,6 +175,19 @@ def check(cfg):
             if (level <= 0).any() and form_ == "dlog":
                 rep.add(ERROR, "data.bank", "the balance has zero or negative values", "the model uses log growth: check the "
                         "column, or set target.transform: diff (with a literature master: form in target_names)")
+            elif form_ in ("probit", "logit", "normal", "logistic"):
+                from . import target as _tg
+                try:
+                    sc_ = _tg.rate_scale(level)
+                    eps_ = float((cfg.get("target") or {}).get("bound_eps", 1e-4))
+                    nb_ = int(((level / sc_ <= eps_) | (level / sc_ >= 1 - eps_)).sum())
+                    if nb_:
+                        rep.add(WARN, "data.bank", f"{nb_} quarter(s) at exactly 0 (or 100%): {form_} moves them to "
+                                f"{eps_:g} - the result depends on that choice",
+                                "with many zeros compare the fractional-response and two-part models (they are run)")
+                    rep.add(OK, "data.bank", f"rate in {'percent' if sc_ == 100 else 'fractions'}: modelled as {form_}")
+                except ValueError as ex:
+                    rep.add(ERROR, "data.bank", str(ex), "set target.transform: dlog or diff")
             elif (level <= 0).any() and form_ in ("auto", "none", ""):
                 rep.add(WARN, "data.bank", "the target has zero or negative values: it is modelled as a change (diff)",
                         "set target.transform: dlog only for a series that is always positive")

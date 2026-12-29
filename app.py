@@ -421,10 +421,22 @@ def guess_master(names, col):
     return ms.guess(names, col)
 
 
+FORM_LABELS = {"auto": "auto (log growth if always positive)", "dlog": "log growth (balances, volumes)",
+               "diff": "quarterly change (interest rates, spreads)",
+               "probit": "probit - inverse normal (a rate within 0-100%: default, delinquency, losses)",
+               "logit": "logit - inverse logistic (a rate within 0-100%)"}
+CREDIT_RATE_WORDS = ("delinq", "default", "charge-off", "chargeoff", "charge off", "loss rate", "npl", "arrears",
+                     "impair", "utili", "prepay", "pd ", "write-off", "writeoff")
+
+
 def guess_form(col, s):
-    """dlog for a balance, diff for a rate or anything that can be zero or negative."""
+    """dlog for a balance; probit for a credit rate within 0-100% (default, delinquency, losses); diff for another
+    rate or anything that can be zero or negative."""
     v = pd.to_numeric(s, errors="coerce").dropna()
-    hint = any(w in str(col).lower() for w in ("rate", "spread", "ratio", "yield", "pct", "percent", "margin", "share"))
+    name = str(col).lower()
+    if any(w in name for w in CREDIT_RATE_WORDS) and len(v) and v.min() >= 0 and v.max() <= 100:
+        return "probit"
+    hint = any(w in name for w in ("rate", "spread", "ratio", "yield", "pct", "percent", "margin", "share"))
     return "diff" if hint or (len(v) and v.min() <= 0) else "dlog"
 
 
@@ -1317,7 +1329,7 @@ if mode == "New data set":
                         from src.system.run import tr_row
                         for c, mt in S["sys_master_map"].items():
                             r_ = tr_row(_lp, mt) if mt else None
-                            if r_ is not None and getattr(r_, "form", None) in ("dlog", "diff"):
+                            if r_ is not None and getattr(r_, "form", None) in ("dlog", "diff", "probit", "logit"):
                                 S["sys_guess"][c] = r_.form
                     _have = _tr[_tr["your_name"] != ""]
                     if len(_have):
@@ -1354,8 +1366,11 @@ if mode == "New data set":
                       **({"master target": (S.get("sys_master_map") or {}).get(c) or "(none)"} if _mn else {})}
                      for c in S["sys_cols"]]
             _cc = {"column": st.column_config.TextColumn(disabled=True),
-                   "transform": st.column_config.SelectboxColumn(options=["dlog", "diff"], help="dlog: log growth "
-                                "(balances); diff: change (rates, ratios, anything that can be zero or negative)")}
+                   "transform": st.column_config.SelectboxColumn(
+                       options=["dlog", "diff", "probit", "logit"], help="dlog: log growth (balances); diff: change "
+                       "(rates, ratios, anything that can be zero or negative); probit / logit: a rate within 0-100% "
+                       "(default, delinquency, loss rates) modelled on the inverse-normal / logistic scale, so its "
+                       "forecasts stay within 0-100%")}
             if _mn:
                 _cc["master target"] = st.column_config.SelectboxColumn(
                     options=["(none)"] + list(_mn),
@@ -1717,11 +1732,21 @@ if mode == "New data set":
                 _sug = suggest_form(P["bank"]["target_column"], P["series"])
             except Exception:
                 _sug = "auto"
+            try:                                   # a credit rate within 0-100%: suggest probit
+                _tc = P["bank"]["target_column"]
+                if guess_form(_tc, P["series"]) == "probit":
+                    _sug = "probit"
+            except Exception:
+                pass
+            _forms = ["auto", "dlog", "diff", "probit", "logit"]
             ov["target.transform"] = "auto" if kind == "system" else t1.selectbox(
-                "How the target is modelled", ["auto", "dlog", "diff"], index=2 if _sug == "diff" else 0,
-                format_func=lambda k: {"auto": "auto (log growth if always positive)", "dlog": "log growth (balances, volumes)",
-                                       "diff": "quarterly change (interest rates, spreads)"}[k],
-                help="diff: errors are in the target's units (percentage points for a rate) instead of percent")
+                "How the target is modelled", _forms, index=_forms.index(_sug) if _sug in _forms else 0,
+                format_func=lambda k: FORM_LABELS[k],
+                help="diff: errors are in the target's units (percentage points for a rate) instead of percent. "
+                     "probit / logit: for a rate within 0-1 or 0-100% - the model works on Φ⁻¹(rate) or "
+                     "ln(rate / (1 - rate)), so forecasts stay within 0-100% and a shock moves a high rate more than "
+                     "a low one; errors in percentage points. With many exact zeros a fractional probit / logit "
+                     "model is added to the comparison.")
             lab_ = "" if kind == "system" else t2.text_input("Target name (titles, deck)", value="")
             if lab_:
                 ov["target.label"] = setup.yq(lab_)

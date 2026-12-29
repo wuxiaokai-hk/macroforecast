@@ -31,8 +31,8 @@ def _changes(data, targets, date_col):
     out = {}
     for t in targets:
         s = data[t["column"]].dropna().astype(float)
-        form = tg.resolve(t.get("transform", "auto"), s)
-        g = np.log(s).diff() if form == "dlog" else s.diff()
+        tg.set_form(tg.spec(t.get("transform", "auto"), s))
+        g = tg.growth(s)
         out[t["name"]] = g
     return out
 

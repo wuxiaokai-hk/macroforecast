@@ -20,8 +20,9 @@ def main(argv=None):
     a.add_argument("--target-column", default=None)
     a.add_argument("--panel", default=None, metavar="COLUMN",
                    help="column naming the bank when the file holds several banks (panel run)")
-    a.add_argument("--target-form", choices=["auto", "dlog", "diff"], default="auto",
-                   help="dlog = log growth (balances, volumes); diff = quarterly change (interest rates, spreads)")
+    a.add_argument("--target-form", choices=["auto", "dlog", "diff", "probit", "logit"], default="auto",
+                   help="dlog = log growth (balances, volumes); diff = quarterly change (interest rates, spreads); "
+                        "probit / logit = a rate between 0 and 1 or 0-100% (default, delinquency, charge-off rates)")
     a.add_argument("--label", default=None, help="name used in titles, e.g. 'Ontario deposit balance'")
     a.add_argument("--units", default=None, help="units of the target, e.g. '$ millions' or '%%'")
     a.add_argument("--presets", choices=["fast", "medium", "best", "full"], default="full",
@@ -62,7 +63,7 @@ def main(argv=None):
         options["target"]["label"] = x.label
     if x.units:
         options["target"]["units"] = x.units
-    if x.units or x.target_form == "diff":
+    if x.units or x.target_form != "dlog" and x.target_form != "auto":
         options["target"].update(display_scale=None, display_units=None)   # not the example's "$ billions"
     if x.options:
         from .api import parse_options, _merge

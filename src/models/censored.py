@@ -14,6 +14,13 @@ TwoPart (hurdle, Cragg 1971) - whether the level is zero and how large it is whe
 
 Both use the level of the organic target (diff form) and return quarterly changes like every model. Heckman's
 selection model is not used: it is for outcomes that are unobserved, not for outcomes that are zero.
+
+FractionalResponse (Papke and Wooldridge 1996) - for a rate between 0 and 1 (or 0-100%), zeros included:
+    E[p_t | x_t] = G(c + rho p_{t-1} + X_t b + dummies),   G = normal cdf (probit) or logistic (logit)
+    Estimated by Bernoulli quasi-maximum likelihood (a GLM with a fractional outcome, robust standard errors): exact
+    0 and 1 need no adjustment. Forecast: p_t = G(...) with p_{t-1} the previous forecast, so it stays within 0-1.
+    Built for probit / logit targets, and for a rate (0-1 or 0-100%) that is modelled as diff and has many zeros.
+    Returns changes in the target's form (rate changes for diff, z changes for probit / logit).
 """
 import numpy as np
 import pandas as pd
@@ -164,4 +171,69 @@ class TwoPart(_Levels):
             e = pr * max(a, 0.0)
             out[h - 1] = e - prev
             prev, p_prev = e, pr
+        return out
+
+
+class FractionalResponse(_Levels):
+    """Fractional probit / logit of the rate on its lag and the drivers (see the module docstring)."""
+    kind = "Fractional response"
+
+    def __init__(self, name, features, link="probit", scale=1.0, family="Fractional response (rate)", note=""):
+        super().__init__(name, features, family, note)
+        self.link, self.scale = link, float(scale)
+
+    def spec(self):
+        return {**super().spec(), "link": self.link, "scale": self.scale}
+
+    def panel(self, ctx, mdf):
+        """The usual panel plus the rate p in 0-1 (organic level in the data's units / scale)."""
+        from ..utils import target as tg
+        P = make_panel(ctx, mdf, self.features)
+        lv = tg.from_state(ctx.logL)                        # organic level in the data's units
+        P["__L"] = lv.reindex(P.index)
+        P["__R"] = (lv / self.scale).clip(0, 1).reindex(P.index)
+        return P
+
+    def _G(self, z):
+        return stats.norm.cdf(z) if self.link == "probit" else 1 / (1 + np.exp(-z))
+
+    def fit(self, P, start, end, fast=False):
+        import statsmodels.api as sm
+        W = P.loc[start:end]
+        X = self._X(P, P["__R"].shift(1)).loc[start:end]
+        X = X.loc[:, (X.std() > 0) | (X.columns == "const")]
+        y = W["__R"]
+        ok = X.notna().all(axis=1) & y.notna()
+        link = sm.families.links.Probit() if self.link == "probit" else sm.families.links.Logit()
+        fam = sm.families.Binomial(link=link)
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")              # a fractional outcome in a Binomial GLM: expected
+            r = sm.GLM(y[ok].astype(float), X[ok].astype(float), family=fam).fit(cov_type="HC0", maxiter=200)
+        self.params, self.bse = r.params, r.bse
+        self.tvalues = self.params / self.bse.replace(0, np.nan)
+        self.zero_share = float((y[ok] <= 0).mean()) if ok.any() else 0.0
+        self.nobs = int(ok.sum())
+        return self
+
+    def forecast(self, P, origin, H):
+        """Rate path from origin (inside 0-1); returns its quarterly changes in the target's form."""
+        from ..utils import target as tg
+        pos = P.index.get_loc(origin)
+        H = min(H, len(P) - pos - 1)
+        prev_p = float(P["__R"].iloc[pos])
+        prev_L = float(P["__L"].iloc[pos])
+        p = self.params
+        out = np.zeros(H)
+        for h in range(1, H + 1):
+            t = P.index[pos + h]
+            z = p.get("const", 0.0) + p.get("L_lag1", 0.0) * prev_p
+            for f in self.features:
+                z += p.get(f, 0.0) * float(np.nan_to_num(P.at[t, f]))
+            for c in [c for c in p.index if c.startswith("D_")]:
+                z += p[c] * float(P.at[t, c]) if c in P.columns else 0.0
+            new_p = float(self._G(z))
+            new_L = new_p * self.scale
+            out[h - 1] = float(tg.change(np.float64(new_L), np.float64(prev_L)))
+            prev_p, prev_L = new_p, new_L
         return out

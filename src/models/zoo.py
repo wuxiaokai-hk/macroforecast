@@ -323,6 +323,27 @@ def build(cfg, ctx, sel, log=print):
                 f"P(level > 0) by logit x level when positive by least squares ({share}); forecast never below zero",
                 "Cragg (1971)")
 
+    fcfg = mc.get("fractional", "auto")              # auto: probit/logit targets, and rates with many zeros
+    from ..utils import target as tg
+    try:
+        rscale = tg.rate_scale(ctx.level) if (ctx.target_form in tg.BOUNDED or ctx.target_form == "diff") else None
+    except ValueError:
+        rscale = None                                 # not a rate (negative, or above 100)
+    want_f = (fcfg is True or str(fcfg).lower() == "true" or
+              (str(fcfg).lower() == "auto" and (ctx.target_form in tg.BOUNDED or
+                                                (ctx.target_form == "diff" and zi.get("zero_heavy")))))
+    if want_f and rscale is not None:
+        from .censored import FractionalResponse
+        link = "logit" if ctx.target_form == "logit" else "probit"
+        unit = "percent" if rscale == 100 else "a fraction"
+        for drv, tag in ((champion, "screen first drivers"), ([], "own history")):
+            if tag != "own history" and not drv:
+                continue
+            add(FractionalResponse(f"Fractional {link}: {tag}", drv, link=link, scale=rscale),
+                f"E[rate] = {'Φ' if link == 'probit' else 'logistic'}(c + rho rate(-1) + drivers), Bernoulli "
+                f"quasi-likelihood (the rate in {unit}); exact zeros need no adjustment; forecast stays within 0-100%",
+                "Papke and Wooldridge (1996)")
+
     acfg = mc.get("auto_ardl") or {}
     if acfg.get("enabled", True):
         mp, mq, ic = int(acfg.get("max_p", 4)), int(acfg.get("max_q", 4)), str(acfg.get("criterion", "bic")).lower()
@@ -341,7 +362,7 @@ def build(cfg, ctx, sel, log=print):
             if acfg.get("levels_counterpart", True):     # the same drivers in levels: dlog -> ln, diff -> level
                 items, left = autoardl.levels_counterpart(feats, ctx.hist, cfg["features"]["deflator"])
                 if items:
-                    ylab = "ln(organic target)" if tg.is_log() else "the organic target level"
+                    ylab = "ln(organic target)" if tg.is_log() else tg.state_name("the organic target")
                     add(autoardl.LevelsARDL(nm.replace("Auto-ARDL:", "Auto-ARDL in levels:"), items,
                                             cfg["features"]["deflator"], mp, mq, ic, real=False),
                         f"Levels counterpart of '{nm}': {ylab} on its own lags (AR terms in levels) and on the same "

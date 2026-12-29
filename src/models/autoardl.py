@@ -314,8 +314,8 @@ class LevelsARDL:
     def target_label(self):
         """What y* is, in words."""
         if self.real:
-            return "ln(real organic target)" if tg.is_log() else "organic target (level)"
-        return "ln(organic target)" if tg.is_log() else "organic target (level)"
+            return "ln(real organic target)" if tg.is_log() else tg.state_name("organic target")
+        return "ln(organic target)" if tg.is_log() else tg.state_name("organic target")
 
     def lag_summary(self):
         """EViews notation of the chosen lags, e.g. ARDL(2, 0, 1, 1)."""

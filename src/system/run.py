@@ -267,7 +267,7 @@ def _augment(base_cfg, t, done, outs, inputs):
             seen.add(nm)
             rows.append({"mnemonic": nm, "description": f"{up.get('label') or up['name']} (system: its own forecast)",
                          "geography": geo, "theme": f"System: {up['name']}",
-                         "transform": "diff" if up["form"] == "diff" else "dlog",
+                         "transform": "dlog" if up["form"] == "dlog" else "diff",   # a rate: its change
                          "expected_sign": 0 if sp else int(u.get("sign", 0))})
         if sp:
             cons.append({"name": f"{nm}_SPREAD", "expression": f"`{nm}` - `{sp}`",
@@ -309,7 +309,8 @@ def run_chain(scfg, base_cfg, data, out_dir, log=print):
     for t in targets:
         col = t["column"]
         s = data[col].dropna()
-        form = tg.resolve(t.get("transform", "auto"), s)
+        form = tg.spec(t.get("transform", "auto"), s, float(t.get("bound_eps", (base_cfg.get("target") or {})
+                                                                 .get("bound_eps", 1e-4))))
         t = {**t, "form": form}
         log(f"System: target {t['name']} ({form}){' using ' + ', '.join(u['target'] for u in t.get('uses') or []) if t.get('uses') else ''} ...")
         for u in t.get("uses") or []:                 # an earlier target that starts much later cannot be a driver
@@ -438,7 +439,7 @@ def _rows(res, origin, method, test, covid):
             rows.append({"target": name, "method": method, "test": test, "origin": str(origin), "horizon_q": h,
                          "date": str(lv.index[h - 1]), "forecast_level": float(lv.iloc[h - 1]),
                          "actual_level": float(tg.level_after(L0, ca[h - 1])),
-                         "error_pct": float(tg.error(cf[h - 1], ca[h - 1])) * 100,
+                         "error_pct": float(tg.error(cf[h - 1], ca[h - 1], s0=tg.state(L0))) * 100,
                          "units": "%" if form == "dlog" else "pp", "covid_window": covid(origin, h)})
     return rows
 

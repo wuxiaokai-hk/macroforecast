@@ -121,7 +121,7 @@ def forecast_rows(cfg, pn, m, X, o, H, store_rows, label="backtest"):
                 break
             cf += fc[h - 1]
             ca += a
-            e = float(tg.error(cf, ca))
+            e = float(tg.error(cf, ca, s0=tg.state(L0)))
             store_rows.append({"model": m.name, "kind": m.kind, "bank": b, "origin": str(q0), "date": str(q),
                                "horizon_q": h, "forecast_change": float(tg.growth_display(fc[h - 1])),
                                "actual_change": float(tg.growth_display(a)), "level_at_origin": L0,

@@ -22,16 +22,20 @@ import pandas as pd
 
 from ..features.transforms import feature_matrix, parse_feature
 from ..modelling.search import backtest_origins, refit_flags
+from ..utils import target as tg
 from ..utils.io import add_constructed
 
 
 def _step(form, L, g):
-    return L * np.exp(g) if form == "dlog" else L + g
+    """The level one quarter on, after a change g in the target's form."""
+    tg.set_form(form)
+    return float(tg.level_after(L, g))
 
 
 def _path(form, L0, g):
-    c = np.cumsum(g)
-    return L0 * np.exp(c) if form == "dlog" else L0 + c
+    """The level path from L0 after the changes g."""
+    tg.set_form(form)
+    return tg.path(L0, g)
 
 
 def mdf_with(m, base, upstream, origin):

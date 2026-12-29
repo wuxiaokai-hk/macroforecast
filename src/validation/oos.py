@@ -153,7 +153,7 @@ def forecast_errors(ctx, model, origin_pos, H, est_start, detail=False, mdf=None
     model.fit(P, pd.Period(est_start, freq="Q"), ctx.idx[origin_pos])
     fc = model.forecast(P, ctx.idx[origin_pos], H)
     act = ctx.y.values[origin_pos + 1:origin_pos + 1 + len(fc)]
-    e = tg.error(np.cumsum(fc), np.cumsum(act))
+    e = tg.error(np.cumsum(fc), np.cumsum(act), s0=ctx.logL.values[origin_pos])
     return (e, np.asarray(fc, dtype=float), np.asarray(act, dtype=float)) if detail else e
 
 
@@ -184,7 +184,7 @@ def forecast_with(ctx, model, origin_pos, H, mdf):
     P = model.panel(ctx, mdf).loc[:ctx.idx[ctx.end]]
     fc = np.asarray(model.forecast(P, ctx.idx[origin_pos], H), dtype=float)
     act = ctx.y.values[origin_pos + 1:origin_pos + 1 + len(fc)]
-    return tg.error(np.cumsum(fc), np.cumsum(act)), fc, act
+    return tg.error(np.cumsum(fc), np.cumsum(act), s0=ctx.logL.values[origin_pos]), fc, act
 
 
 WINDOW_SKIP = ("Deep learning", "AI foundation model", "Look-ahead check")   # slow, or not a real model
@@ -511,5 +511,5 @@ def holdout(cfg, ctx, approaches, cache):
                         "train_end": str(ctx.idx[op]), "date": str(ctx.idx[op + 1 + h]),
                         "forecast": tg.level_after(level0, np.cumsum(fc)[h]),
                         "actual_organic": tg.level_after(level0, np.cumsum(act)[h]),
-                        "error_pct": float(tg.error(np.cumsum(fc)[h], np.cumsum(act)[h])) * 100})
+                        "error_pct": float(tg.error(np.cumsum(fc)[h], np.cumsum(act)[h], s0=tg.state(level0))) * 100})
     return pd.DataFrame(out)

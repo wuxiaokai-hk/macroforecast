@@ -90,7 +90,7 @@ def sys_names(t, up, max_lag):
         if u.get("spread_over"):
             base, trs = sysname(up["name"]) + "_SPREAD", SYS_TRS["diff"]
         else:
-            base, trs = sysname(up["name"]), SYS_TRS[up["form"]]
+            base, trs = sysname(up["name"]), SYS_TRS.get(str(up["form"]), SYS_TRS["diff"])
         out += [f"{base}|{tr}|L{l}" for tr in trs for l in range(0, max_lag + 1)]
     return out
 
@@ -131,7 +131,7 @@ def sys_meta(t, done, geo="System"):
         rows.append({"mnemonic": nm, "description": f"{up.get('label') or up['name']} of the same bank"
                      + (f" minus {u['spread_over']}" if u.get("spread_over") else "") + " (system)",
                      "geography": geo, "theme": f"System: {up['name']}", "expected_sign": int(u.get("sign", 0)),
-                     "transform": "diff" if (u.get("spread_over") or up["form"] == "diff") else "dlog"})
+                     "transform": "dlog" if (not u.get("spread_over") and up["form"] == "dlog") else "diff"})
     return pd.DataFrame(rows)
 
 
@@ -287,7 +287,7 @@ def _err_rows(nodes, res, origin, method, covid):
             rows.append({"target": name, "bank": b, "method": method, "origin": str(origin), "horizon_q": hh,
                          "date": str(lv.index[hh - 1]), "forecast_level": float(lv.iloc[hh - 1]),
                          "actual_level": float(tg.level_after(L0, ca[hh - 1])),
-                         "error_pct": float(tg.error(cf[hh - 1], ca[hh - 1])) * 100,
+                         "error_pct": float(tg.error(cf[hh - 1], ca[hh - 1], s0=tg.state(L0))) * 100,
                          "units": "%" if nd.form == "dlog" else "pp", "covid_window": covid(origin, hh)})
     return rows
 

@@ -326,7 +326,7 @@ def quick_error(cfg, pn, F, feats, end, banks=None, metric=None):
                     continue
                 if np.isnan(act[:h]).any():
                     break
-                errs.append(float(tg.error(fc[:h].sum(), act[:h].sum())))
+                errs.append(float(tg.error(fc[:h].sum(), act[:h].sum(), s0=tg.state(float(pn.levels[b].loc[q0])))))
     if not errs:
         return np.nan
     if metric:

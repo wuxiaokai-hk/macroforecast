@@ -44,7 +44,7 @@ def backtest(ctx, model, P, paths_out=None, models_out=None):
                 models_out[str(lab)] = freeze(ctx, model)
         fc = model.forecast(Ph, lab, H)
         act = ctx.y.values[o + 1:o + 1 + len(fc)]
-        E[i, :len(fc)] = tg.error(np.cumsum(fc), np.cumsum(act))
+        E[i, :len(fc)] = tg.error(np.cumsum(fc), np.cumsum(act), s0=ctx.logL.values[o])
         paths.append(test_rows(ctx, model, o, fc, act, E[i, :len(fc)], refit=bool(flags[i])).assign(_i=i))
         if getattr(model, "params", None) is not None:
             coefs.append(model.params.rename(str(lab)))

@@ -105,3 +105,66 @@ def test_check_target_one_quarter_behind(run_check):
     rep = run_check(v)
     assert not any("hist_end" in e["message"] for e in rep.errors)
     assert any("after the target's last quarter" in w["message"] for w in rep.warnings)
+
+
+# ------------------------------------------------------------------ probit / logit targets
+@pytest.fixture
+def bounded():
+    from src.utils import target as tg
+    yield tg
+    tg.set_form(tg.Form("dlog"))                   # leave the module as other tests expect
+
+
+@pytest.mark.parametrize("form", ["probit", "logit"])
+def test_bounded_round_trip_and_errors_in_pp(bounded, form):
+    tg = bounded
+    L = pd.Series([2.0, 2.5, 3.0, 4.0])            # percent
+    tg.set_form(tg.spec(form, L))
+    assert tg.scale() == 100
+    g = tg.growth(L).values[1:]
+    assert np.allclose(tg.path(2.0, g), [2.5, 3.0, 4.0])
+    e = tg.error(np.array([g.sum()]), np.array([0.0]), s0=tg.state(2.0)) * 100
+    assert np.isclose(e[0], 2.0)                   # forecast 4% vs actual 2%: 2 percentage points
+    assert (tg.path(2.0, np.full(40, 1.0)) <= 100).all() and (tg.path(2.0, np.full(40, -1.0)) >= 0).all()
+
+
+def test_bounded_form_survives_switching_and_yaml(bounded):
+    import yaml
+    tg = bounded
+    f = tg.spec("probit", pd.Series([0.01, 0.02]))     # a fraction
+    tg.set_form(tg.Form("diff"))
+    tg.set_form(f)
+    assert tg.form() == "probit" and tg.scale() == 1
+    assert yaml.safe_load(yaml.safe_dump({"form": f})) == {"form": "probit"}
+
+
+@pytest.mark.parametrize("values", [[-0.1, 0.5], [5.0, 120.0]])
+def test_bounded_needs_a_rate(bounded, values):
+    with pytest.raises(ValueError):
+        bounded.resolve("probit", pd.Series(values))
+
+
+def test_names_normal_and_logistic(bounded):
+    L = pd.Series([0.1, 0.2])
+    assert bounded.resolve("normal", L) == "probit" and bounded.resolve("logistic", L) == "logit"
+
+
+def test_fractional_response_handles_zeros_and_stays_in_range(bounded):
+    from src.models.censored import FractionalResponse
+    rng = np.random.default_rng(1)
+    q = pd.period_range("2000Q1", periods=80, freq="Q")
+    x = np.cumsum(rng.normal(size=80)) * 0.3
+    p = 1 / (1 + np.exp(-(-3 + 0.8 * x + 0.3 * rng.normal(size=80))))
+    p[rng.random(80) < 0.3] = 0.0
+    bounded.set_form(bounded.Form("diff"))
+    P = pd.DataFrame({"X|lvl|L0": x, "__L": p, "__R": p}, index=q)
+    m = FractionalResponse("frac", ["X|lvl|L0"], link="logit", scale=1.0).fit(P, q[1], q[59])
+    assert m.params["X|lvl|L0"] > 0
+    g = m.forecast(P, q[59], 20)
+    lv = p[59] + np.cumsum(g)
+    assert len(g) == 20 and (lv >= 0).all() and (lv <= 1).all()
+
+
+def test_check_probit_rate_out_of_range_is_an_error(run_check):
+    rep = run_check(np.linspace(50, 150, 104), transform="probit")
+    assert any("probit and logit need a rate" in e["message"] for e in rep.errors)

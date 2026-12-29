@@ -14,7 +14,10 @@ output_dir: outputs
 target:                             # what is forecast and how it is modelled
   transform: auto                   # dlog: log growth (balances, deposits, investment, prices: values > 0)
                                     # diff: quarterly change (interest rates, spreads; errors in the target's units)
-                                    # auto: dlog when every value is positive (set diff yourself for a rate)
+                                    # probit / logit: a rate within 0-1 or 0-100% (default, delinquency, loss rates),
+                                    #   modelled on the inverse-normal / logistic scale: forecasts stay within 0-100%
+                                    # auto: dlog when every value is positive (set diff, probit or logit for a rate)
+  bound_eps: 0.0001                 # probit / logit: exact 0 or 100% moved inside by this much (as a fraction)
   label: loan balance               # used in titles and the deck
   units: $ millions                 # units of the data
   display_scale: 1000               # the deck shows the level divided by this ...

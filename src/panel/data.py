@@ -199,8 +199,9 @@ class Panel:
         # the target form (log growth or change) is decided on all banks together
         allv = pd.concat(list(levels.values()))
         tcfg = cfg.setdefault("target", {})
-        tcfg["form"] = tg.resolve(tcfg.get("transform", "auto"), allv)
-        tg.set_form(tcfg["form"])
+        fm_ = tg.spec(tcfg.get("transform", "auto"), allv, float(tcfg.get("bound_eps", 1e-4)))
+        tcfg["form"] = str(fm_)
+        tg.set_form(fm_)
         self.levels = levels
         self.ys = {k: organic(v, bank_events(cfg, k)) for k, v in levels.items()}
         total, gagg = aggregate(levels, self.ys)

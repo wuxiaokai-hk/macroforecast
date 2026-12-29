@@ -44,6 +44,10 @@ ADDED_TARGETS = [
      "label": "Card charge-offs", "like": "personal_loans"},
     {"target": "heloc", "your_name": "HELOC Balance", "form": "dlog", "units": "$ millions",
      "label": "HELOC balance", "like": ""},
+    {"target": "card_delinquency", "your_name": "Card Delinquency Rate (%)", "form": "probit", "units": "%",
+     "label": "Card 90+ day delinquency rate", "like": "personal_loans"},
+    {"target": "card_loss_rate", "your_name": "Card Loss Rate", "form": "logit", "units": "fraction",
+     "label": "Card net loss rate", "like": "personal_loans"},
 ]
 ADDED_MACRO = [
     {"code": "", "your_name": "WTI Oil Price (US$/bbl)", "description": "WTI crude oil price (US$ per barrel)",
@@ -174,6 +178,17 @@ def make_bank(folder, rng):
     he = 800 * np.exp(0.02 * (t - 36) + 0.01 * rng.normal(size=len(q)).cumsum())
     he[q < pd.Period("2009Q1", "Q")] = 0.0
     b["HELOC Balance"] = he.round(1)
+    # rates: a delinquency rate in percent driven by unemployment (probit form), and a loss rate as a fraction
+    # that is exactly 0 in a third of the quarters (a small portfolio)
+    u = pd.read_csv(os.path.join(ROOT, "data", "scenario_baseline.csv"))["UNEMP_RATE.ON"].values[:len(q)]
+    from scipy.special import ndtr
+    z = -2.25 + 0.16 * (u - np.nanmean(u)) + np.cumsum(0.02 * rng.normal(size=len(q))) * 0.5
+    dq = 100 * ndtr(z)
+    dq[(q >= pd.Period("2011Q1", "Q")) & (q <= pd.Period("2011Q1", "Q"))] = np.nan          # one missing quarter
+    b["Card Delinquency Rate (%)"] = dq.round(3)
+    loss = 1 / (1 + np.exp(-(-4.4 + 0.22 * (u - np.nanmean(u)) + 0.35 * rng.normal(size=len(q)))))
+    loss[rng.random(len(q)) < 0.33] = 0.0
+    b["Card Loss Rate"] = loss.round(5)
     b["Branch Count"] = (120 + np.round(np.sin(t / 9) * 6 - t / 20)).astype(int)
     b["NIM (%)"] = (2.4 + 0.3 * np.sin(t / 7) + 0.05 * rng.normal(size=len(q))).round(3)
     p = os.path.join(folder, "bank_data.csv")

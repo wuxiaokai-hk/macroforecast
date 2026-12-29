@@ -136,7 +136,7 @@ def _splice(cur, choice, B, how):
     d = pd.DataFrame(rows)
     fc, act = tg.from_display(d["forecast_growth_pct"].values), tg.from_display(d["actual_growth_pct"].values)
     d["forecast_balance"] = tg.path(d["balance_at_origin"].values, fc)
-    d["error"] = tg.error(np.cumsum(fc), np.cumsum(act))
+    d["error"] = tg.error(np.cumsum(fc), np.cumsum(act), s0=tg.state(d["balance_at_origin"].values))
     d["error_pct"] = d["error"] * 100
     return d
 

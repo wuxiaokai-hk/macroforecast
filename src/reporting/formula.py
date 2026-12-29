@@ -202,8 +202,8 @@ def equation_text(model, T):
     if getattr(model, "kind", "") == "LevelsARDL":
         if not tg.is_log():
             return "\n".join(["y*(t) = " + join(list(zip(T["symbol"], T["coefficient"]))),
-                              "g(t) = y*(t) - y*(t-1)", "L(t) = L(t-1) + g(t)",
-                              "y*(t) = L*(t), L* = organic level of the target"])
+                              "g(t) = y*(t) - y*(t-1)", tg.step_formula(),
+                              f"y*(t) = {tg.state_name('L*(t)')}, L* = organic level of the target"])
         if not getattr(model, "real", True):
             return "\n".join(["y*(t) = " + join(list(zip(T["symbol"], T["coefficient"]))),
                               "g(t) = y*(t) - y*(t-1)", "L(t) = L(t-1) × exp(g(t))",
@@ -214,11 +214,11 @@ def equation_text(model, T):
                           f"y*(t) = ln(L*(t) / {model.deflator}(t)), L* = organic level (real terms)"])
     is_lr = T["symbol"].str.match(r"^(b0|z\d)")
     s = "g(t) = " + join(list(zip(T.loc[~is_lr, "symbol"], T.loc[~is_lr, "coefficient"])))
-    lines = [s, "L(t) = L(t-1) × exp(g(t))" if tg.is_log() else "L(t) = L(t-1) + g(t)"]
+    lines = [s, tg.step_formula()]
     if is_lr.any():
         z = join(list(zip(T.loc[is_lr, "symbol"], T.loc[is_lr, "coefficient"])))
         lines.append(f"ect(t) = ln(L*(t) / {model.deflator}(t)) - [{z}]   (L* = organic level)" if tg.is_log()
-                     else f"ect(t) = L*(t) - [{z}]   (L* = organic level)")
+                     else f"ect(t) = {tg.state_name('L*(t)')} - [{z}]   (L* = organic level)")
     return "\n".join(lines)
 
 
@@ -441,9 +441,8 @@ def write_calculator(path, ctx, model, T, Q, info, best_other=None):
     notes = (["Symbols: g(t) = ln(L(t) / L(t-1)), quarterly growth of the target (log); L = target level; "
               "X(t-k) = series X, k quarters back; ln = natural log.",
               "Growth in % q/q = exp(g) - 1; annualised = exp(4g) - 1."] if tg.is_log() else
-             ["Symbols: g(t) = L(t) - L(t-1), quarterly change of the target, in its own units; L = target level; "
-              "X(t-k) = series X, k quarters back; ln = natural log.",
-              "Change annualised = 4g."]) + [
+             [f"Symbols: {tg.g_definition()}; L = target level; X(t-k) = series X, k quarters back; ln = natural log.",
+              tg.step_formula() if tg.is_bounded() else "Change annualised = 4g."]) + [
              "One-off quarters (dummies) are zero in forecasts. The first lagged growth is the last actual organic growth "
              "(one-off events removed)."]
     for k, t in enumerate(notes):
@@ -473,12 +472,19 @@ def write_calculator(path, ctx, model, T, Q, info, best_other=None):
     LOG = tg.is_log()
     G_COL = "g: growth (log)" if LOG else "g: change"
     B_COL = "Level"
-    YS_COL = "y* = ln(real organic level)" if LOG else "y* = organic level"
-    LN_COL = "ln L" if LOG else "L (organic)"
+    BND = tg.is_bounded()
+    SC = tg.scale()
+    YS_COL = "y* = ln(real organic level)" if LOG else f"y* = {tg.state_name('organic level')}" if BND else "y* = organic level"
+    LN_COL = "ln L" if LOG else f"z = {tg.state_name()}" if BND else "L (organic)"
     QQ_COL = "Growth % q/q" if LOG else "Change q/q"
     ANN_COL = "Growth % annualised" if LOG else "Change annualised (x4)"
 
     def f_level(b, g, r):                      # level from the previous row and this row's change
+        if BND:                                # probit / logit: back from z = z(previous level) + g
+            p = f"{b}{r - 1}/{SC:g}"
+            if tg.form() == "probit":
+                return f"={SC:g}*NORM.S.DIST(NORM.S.INV({p})+{g}{r},TRUE)"
+            return f"={SC:g}/(1+EXP(-(LN({p}/(1-{p}))+{g}{r})))"
         return f"={b}{r - 1}*EXP({g}{r})" if LOG else f"={b}{r - 1}+{g}{r}"
 
     def f_qq(g, r):
@@ -719,8 +725,7 @@ def write(cfg, ctx, models, ranking, basis, log=print, order=None, why_rec=None)
     md = [f"# Recommended model with a formula: {m.name}", "", why + ".", "", "```", eq, "```", "",
           "| Symbol | Coefficient | Definition | Meaning |", "|---|---|---|---|"]
     md += [f"| {r.symbol} | {r.coefficient:.6g} | {r.definition} | {r.meaning} |" for r in T.itertuples()]
-    md += ["", ("g(t) = ln(L(t)/L(t-1)), quarterly growth (log); L = target level; " if tg.is_log() else
-                "g(t) = L(t) - L(t-1), quarterly change; L = target level; ") + "X(t-k) = series X k quarters back.",
+    md += ["", f"{tg.g_definition()}; {tg.step_formula()}; L = target level; X(t-k) = series X k quarters back.",
            f"Estimated on {info['window']}. Next {Q} quarters: 2_next_quarters.csv; live Excel: "
            "recommended_model_calculator.xlsx."]
     if other is not None:
