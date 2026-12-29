@@ -91,7 +91,7 @@ def test_check_late_start_is_a_warning_not_an_error(run_check):
     v = np.r_[np.full(24, np.nan), 100 * np.exp(np.arange(80) * 0.01)]        # starts 2006Q1
     rep = run_check(v)
     assert not any("estimation_start" in e["message"] for e in rep.errors)
-    assert any("before the target starts" in w["message"] for w in rep.warnings)
+    assert any(w["message"].startswith("estimation_start") for w in rep.warnings)
 
 
 def test_check_leading_zeros_do_not_block_log_growth(run_check):
@@ -168,3 +168,57 @@ def test_fractional_response_handles_zeros_and_stays_in_range(bounded):
 def test_check_probit_rate_out_of_range_is_an_error(run_check):
     rep = run_check(np.linspace(50, 150, 104), transform="probit")
     assert any("probit and logit need a rate" in e["message"] for e in rep.errors)
+
+
+# ------------------------------------------------------------------ robustness: readers, dates, failures
+def test_to_number_reads_numbers_written_as_text():
+    from src.utils.io import to_number
+    v, bad = to_number(pd.Series(["1,234.5", "$1,200", "2.5%", "(120)", " 12 ", "n/a", "-", "abc"]))
+    assert v.tolist()[:5] == [1234.5, 1200.0, 2.5, -120.0, 12.0] and np.isnan(v.iloc[5]) and bad == 1
+
+
+def test_parse_quarters_formats():
+    from src.utils.io import parse_quarters
+    p = parse_quarters(pd.Series(["2020Q1", "2020 q2", "2020-Q3", "Q4 2020", "2021-06-30", "30/09/2021",
+                                  "Dec 2021", "Source: ledger", ""]))
+    assert [str(x) for x in p[:7]] == ["2020Q1", "2020Q2", "2020Q3", "2020Q4", "2021Q2", "2021Q3", "2021Q4"]
+    assert p[7:].isna().all()
+    assert [str(x) for x in parse_quarters(pd.Series([43921, 44012]))] == ["2020Q1", "2020Q2"]   # Excel numbers
+
+
+def test_read_table_semicolons_and_encoding(tmp_path):
+    from src.utils.io import read_table
+    d = pd.DataFrame({"Quarter End": ["2020-03-31", "2020-06-30"], "Prêts ": [1234.5, 2000.25]})
+    d.to_csv(tmp_path / "a.csv", sep=";", decimal=",", index=False, encoding="cp1252")
+    t = read_table(str(tmp_path / "a.csv"))
+    assert list(t.columns) == ["Quarter End", "Prêts"] and t["Prêts"].tolist() == [1234.5, 2000.25]
+
+
+def test_safe_step_keeps_going_and_records():
+    from src.utils import safe
+    safe.reset()
+    out = safe.step("chart: x", lambda: 1 / 0, lambda *_: None, default="fallback")
+    assert out == "fallback" and safe.problems()[0]["step"] == "chart: x"
+    with safe.section("models: y", lambda *_: None):
+        raise ValueError("boom")
+    assert len(safe.problems()) == 2
+    safe.reset()
+
+
+def test_plain_messages():
+    from src.utils import safe
+    assert "Close it if it is open in Excel" in safe.explain(PermissionError(13, "denied", "x.xlsx"))[1]
+    assert "not found" in safe.explain(FileNotFoundError(2, "No such file", "a.csv"))[0]
+    import yaml
+    try:
+        yaml.safe_load("a: [1, 2\nb: 3")
+    except yaml.YAMLError as ex:
+        assert "line" in safe.explain(ex)[0]
+
+
+def test_check_fits_template_dates_to_short_data(run_check):
+    v = np.r_[np.full(64, np.nan), 100 * np.exp(np.arange(40) * 0.01)]          # 10 years, from 2016
+    rep = run_check(v, es="2002Q2")
+    assert not rep.errors or all("backtest" not in e["message"] for e in rep.errors)
+    assert any(w["message"].startswith("backtest_start") or w["message"].startswith("estimation_start")
+               for w in rep.warnings)

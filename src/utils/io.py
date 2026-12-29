@@ -1,5 +1,6 @@
 """Read the bank, event, macro and metadata files using the names given in the config."""
 import os
+import re
 
 import numpy as np
 import pandas as pd
@@ -14,8 +15,50 @@ def log(msg):
     print(msg, flush=True)
 
 
+_MISSING = {"", "na", "n/a", "nan", "null", "none", "-", "--", "—", "–", ".", "..", "x", "#n/a", "#value!",
+            "#div/0!", "#ref!", "nd", "n.d.", "s"}
+_NUM_RE = re.compile(r"^\(?-?[$€£¥]?\s*-?[\d,.\s]+\s*%?\)?$")
+
+
+def to_number(values):
+    """Numbers written as text -> floats: '1,234.5', '$1,200', '2.5%', '(120)' (negative), ' 12 ', 'n/a' (missing).
+
+    '2.5%' becomes 2.5 (the column keeps its percent units). Values that are not numbers become missing.
+
+    Returns:
+        (float Series, number of non-empty values that could not be read)
+    """
+    s = pd.Series(values)
+    if pd.api.types.is_numeric_dtype(s):
+        return s.astype(float), 0
+    t = s.astype(str).str.strip().str.replace("\u00a0", "", regex=False)
+    miss = t.str.lower().isin(_MISSING) | s.isna()
+    neg = t.str.startswith("(") & t.str.endswith(")")
+    u = t.str.replace(r"[()$€£¥%\s]", "", regex=True).str.replace(",", "", regex=False)
+    out = pd.to_numeric(u.where(~miss), errors="coerce")
+    out = out.where(~neg, -out)
+    bad = int((out.isna() & ~miss).sum())
+    return out.astype(float), bad
+
+
+def _numberish(col):
+    """True for a text column that holds numbers written as text (most non-empty values read as numbers)."""
+    if pd.api.types.is_numeric_dtype(col) or col.dtype == bool:
+        return False
+    t = col.dropna().astype(str).str.strip()
+    t = t[~t.str.lower().isin(_MISSING)]
+    if len(t) == 0:
+        return False
+    ok = t.str.match(_NUM_RE)
+    return ok.mean() >= 0.8 and t.str.contains(r"\d").mean() >= 0.8
+
+
 def read_table(path, sheet=None):
-    """Read a CSV or Excel file.
+    """Read a CSV or Excel file, the way people save them.
+
+    CSV: UTF-8 (with or without a byte-order mark) or Windows / Latin-1 encodings; comma, semicolon, tab or '|'
+    separators. Both: column names without surrounding spaces; empty rows and columns dropped; numbers written as
+    text ('1,234', '2.5%', '(120)', 'n/a') read as numbers.
 
     Args:
         path: file. sheet: Excel sheet name or index (None = first).
@@ -25,20 +68,120 @@ def read_table(path, sheet=None):
     """
     ext = os.path.splitext(path)[1].lower()
     if ext in (".xlsx", ".xlsm", ".xls"):
-        return pd.read_excel(path, sheet_name=sheet if sheet is not None else 0)
-    return pd.read_csv(path)
+        df = pd.read_excel(path, sheet_name=sheet if sheet is not None else 0)
+    else:
+        df, err = None, None
+        for enc in ("utf-8-sig", "cp1252", "latin-1"):
+            try:
+                with open(path, encoding=enc) as fh:
+                    head = fh.read(20000)
+            except UnicodeDecodeError as ex:
+                err = ex
+                continue
+            sep = _separator(head)
+            # European files (';' between columns) write decimals with ',' and thousands with '.'
+            kw = {"sep": sep, "decimal": ",", "thousands": "."} if sep == ";" else {"sep": sep}
+            try:
+                df = pd.read_csv(path, encoding=enc, **kw)
+            except pd.errors.ParserError:
+                df = pd.read_csv(path, encoding=enc, sep=sep, engine="python", on_bad_lines="skip", **{
+                    k: v for k, v in kw.items() if k != "sep"})
+            break
+        if df is None:
+            raise err
+    df.columns = [str(c).replace("\ufeff", "").strip() for c in df.columns]
+    df = df.loc[:, [not (str(c).startswith("Unnamed:") and df[c].isna().all()) for c in df.columns]]
+    df = df.dropna(how="all").reset_index(drop=True)
+    for c in df.columns:
+        if _numberish(df[c]):
+            df[c] = to_number(df[c])[0]
+    return df
+
+
+def _separator(text):
+    """The column separator of a CSV: the one that splits the first lines into the same number of columns."""
+    lines = [ln for ln in text.splitlines()[:30] if ln.strip()]
+    best, score = ",", -1
+    for sep in (",", ";", "\t", "|"):
+        counts = [ln.count(sep) for ln in lines]
+        if not counts or counts[0] == 0:
+            continue
+        same = sum(c == counts[0] for c in counts) / len(counts)
+        sc = same * 10 + min(counts[0], 50) / 50 + (0.5 if sep != "," else 0)   # a real ';' beats commas in numbers
+        if same >= 0.8 and sc > score:
+            best, score = sep, sc
+    return best
+
+
+def parse_quarters(values):
+    """Dates or quarter labels -> quarterly PeriodIndex, NaT where a value is not a date (a footnote, a blank).
+
+    Reads '2020Q1', '2020 Q1', '2020-Q1', 'Q1 2020', 'Q1-2020', '2020-03-31', '31/03/2020', 'Mar 2020', '2020-03',
+    datetimes and Excel date numbers.
+    """
+    s = pd.Series(values)
+    if pd.api.types.is_datetime64_any_dtype(s):
+        return pd.PeriodIndex(s, freq="Q")
+    if pd.api.types.is_numeric_dtype(s) and s.dropna().between(20000, 80000).all() and s.notna().any():
+        return pd.PeriodIndex(pd.to_datetime(s, unit="D", origin="1899-12-30"), freq="Q")   # Excel date numbers
+    t = s.astype(str).str.strip().str.upper()
+    q = t.str.extract(r"^(\d{4})\s*[-/ ]?\s*Q([1-4])$")
+    q2 = t.str.extract(r"^Q([1-4])\s*[-/ ]?\s*(\d{4})$")
+    lab = pd.Series([f"{a}Q{b}" if isinstance(a, str) else (f"{d}Q{c}" if isinstance(c, str) else None)
+                     for a, b, c, d in zip(q[0], q[1], q2[0], q2[1])], index=t.index)
+    out = pd.Series(pd.NaT, index=t.index, dtype=object)
+    if lab.notna().any():
+        out[lab.notna()] = [pd.Period(x, freq="Q") for x in lab[lab.notna()]]
+    rest = lab.isna() & ~t.str.lower().isin(_MISSING)
+    if rest.any():
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            d = pd.to_datetime(t[rest], errors="coerce", format="mixed", dayfirst=False)
+            slash = t[rest].str.match(r"^\d{1,2}/\d{1,2}/\d{4}$")
+            if slash.any():                           # 31/03/2020: day first when the first number is > 12
+                first = t[rest][slash].str.split("/").str[0].astype(int)
+                if (first > 12).any():
+                    d[slash] = pd.to_datetime(t[rest][slash], errors="coerce", dayfirst=True)
+        ok = d.notna()
+        out[d[ok].index] = list(pd.PeriodIndex(d[ok], freq="Q"))
+    return pd.PeriodIndex([x if isinstance(x, pd.Period) else pd.NaT for x in out], freq="Q")
 
 
 def to_quarters(values):
-    """'2020Q1', '2020 Q1', '2020-03-31', datetime ... -> quarterly PeriodIndex.
+    """'2020Q1', '2020 Q1', '2020-03-31', datetime ... -> quarterly PeriodIndex (see parse_quarters).
 
-    Args:
-        values: dates or quarter labels.
+    Raises:
+        ValueError: values that are not dates, with examples (drop_undated() removes footnote rows first).
     """
-    s = pd.Series(values).astype(str).str.strip()
-    if s.str.match(r"^\d{4}\s*[Qq]\d$").all():
-        return pd.PeriodIndex(s.str.replace(" ", "").str.upper(), freq="Q")
-    return pd.PeriodIndex(pd.to_datetime(s), freq="Q")
+    p = parse_quarters(values)
+    if p.isna().any():
+        bad = pd.Series(values)[np.asarray(p.isna())].astype(str).head(3).tolist()
+        raise ValueError(f"{int(p.isna().sum())} date(s) could not be read, e.g. {bad}: write dates as 2020Q1 or "
+                         "2020-03-31")
+    return p
+
+
+def drop_undated(df, date_col, label, log=None):
+    """Rows whose date cannot be read (footnotes, notes, blank rows at the end) are dropped, and said.
+
+    Raises:
+        ValueError: when most dates cannot be read (probably the wrong date column).
+    """
+    if date_col not in df.columns:
+        return df
+    p = parse_quarters(df[date_col])
+    bad = np.asarray(p.isna())
+    if bad.all() or bad.mean() > 0.5:
+        ex = df[date_col].astype(str).head(3).tolist()
+        raise ValueError(f"{label}: the date column '{date_col}' does not hold dates (e.g. {ex}); write dates as "
+                         "2020Q1 or 2020-03-31, or set the right date_column")
+    if bad.any():
+        ex = df.loc[bad, date_col].astype(str).head(2).tolist()
+        (log or globals().get("log", print))(f"  {label}: {int(bad.sum())} row(s) without a readable date left out "
+                                             f"(e.g. {ex})")
+        df = df.loc[~bad].reset_index(drop=True)
+    return df
 
 
 def _need(df, cols, label):
@@ -64,8 +207,21 @@ def load_bank(cfg):
     b = cfg["data"]["bank"]
     df = read_table(b["file"], b["sheet"])
     _need(df, [b["date_column"], b["target_column"]], "bank file")
-    s = pd.to_numeric(df[b["target_column"]], errors="coerce")
+    df = drop_undated(df, b["date_column"], "bank file")
+    s, bad = to_number(df[b["target_column"]])
+    if bad:
+        ex = df.loc[s.isna() & df[b["target_column"]].notna(), b["target_column"]].astype(str).head(3).tolist()
+        log(f"  bank file: {bad} value(s) of '{b['target_column']}' are not numbers and are left out (e.g. {ex})")
     s.index = to_quarters(df[b["date_column"]])
+    per_q = s.index.value_counts()
+    if b["frequency"].upper() != "M" and (per_q > 1).any():
+        if (per_q >= 3).mean() > 0.5:              # three rows a quarter: monthly data under frequency Q
+            log("  bank file: about 3 rows per quarter - read as monthly data, the last month of each quarter "
+                "(set data.bank.frequency: M to silence this; sum the months yourself for a flow)")
+            s = s.groupby(level=0).last()
+        else:
+            log(f"  bank file: {int((per_q > 1).sum())} quarter(s) appear more than once (e.g. "
+                f"{[str(q) for q in per_q[per_q > 1].index[:3]]}): the last row of each is used")
     s = s.groupby(level=0).last() if b["frequency"].upper() == "M" else s[~s.index.duplicated(keep="last")]
     s = s.sort_index().loc[:pd.Period(cfg["sample"]["hist_end"], freq="Q")].dropna()
     from . import zeros
@@ -83,6 +239,7 @@ def organic_growth(cfg, level):
     if e["file"] and os.path.exists(e["file"]):
         ev = read_table(e["file"], e["sheet"])
         _need(ev, [e["date_column"], e["series_column"], e["amount_column"]], "events file")
+        ev = drop_undated(ev, e["date_column"], "events file")
         ev = ev[ev[e["series_column"]].astype(str) == cfg["data"]["bank"]["target_column"]]
         for q, a in zip(to_quarters(ev[e["date_column"]]), ev[e["amount_column"]]):
             if q in level.index and q != level.index[0]:
@@ -104,9 +261,13 @@ def load_macro(cfg):
     for name, f in m["scenarios"].items():
         df = read_table(f, m["sheet"])
         _need(df, [m["date_column"]], f"macro file '{name}'")
+        df = drop_undated(df, m["date_column"], f"macro file '{name}'")
         idx = to_quarters(df[m["date_column"]])
-        df = df.drop(columns=m["date_column"]).apply(pd.to_numeric, errors="coerce")
+        df = df.drop(columns=m["date_column"]).apply(lambda c: to_number(c)[0])
         df.index = idx
+        if df.index.duplicated().any():           # a quarter twice: the last row
+            log(f"  macro file '{name}': {int(df.index.duplicated().sum())} repeated quarter(s): the last row is used")
+            df = df[~df.index.duplicated(keep="last")]
         out[name] = df.sort_index()
     return out
 
@@ -149,9 +310,10 @@ def load_financial(cfg, log=print):
     if miss:
         log(f"  financial variables not in the bank file, left out: {miss}")
     out = {}
+    df = drop_undated(df, b["date_column"], "bank file", log)
     q = to_quarters(df[b["date_column"]])
     for c in [c for c in cols if c in df.columns]:
-        v = pd.Series(pd.to_numeric(df[c], errors="coerce").values, index=q)
+        v = pd.Series(to_number(df[c])[0].values, index=q)
         v = v.groupby(level=0).last() if b["frequency"].upper() == "M" else v[~v.index.duplicated(keep="last")]
         v = v.sort_index().loc[:pd.Period(cfg["sample"]["hist_end"], freq="Q")]
         pos = v.dropna()

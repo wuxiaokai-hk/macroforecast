@@ -8,11 +8,13 @@ version = "2.0.0"
 description = "Explainable forecasting of balances, volumes and rates from macro drivers: selection, model zoo, backtest, out-of-sample test"
 requires-python = ">=3.9"
 dependencies = [
-    "numpy", "pandas", "scipy", "statsmodels", "scikit-learn", "matplotlib", "openpyxl", "pyyaml", "tabulate",
+    "numpy>=2.0,<3", "pandas>=2.2,<4", "scipy>=1.11,<2", "statsmodels>=0.14,<1", "scikit-learn>=1.4,<2",
+    "joblib>=1.3", "matplotlib>=3.8,<4", "openpyxl>=3.1,<4", "pyyaml>=6,<7", "tabulate>=0.9",
 ]
 
 [project.optional-dependencies]
 app = ["streamlit>=1.23"]
+test = ["pytest>=7"]
 deck = ["python-pptx", "jupyter"]
 deep = ["darts[torch]>=0.30"]
 

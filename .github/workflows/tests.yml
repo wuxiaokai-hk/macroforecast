@@ -1,0 +1,50 @@
+# Automatic checks, so the project keeps working after changes and after new package releases.
+#   every push / pull request: the quick tests with the tested (locked) package versions
+#   every Monday, or by hand (Actions -> tests -> Run workflow): every end-to-end case on messy data and the
+#   stress cases, with the locked versions AND with the newest versions (an early warning of a breaking release)
+name: tests
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  quick:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-lock.txt
+      - run: python tools/doctor.py
+      - run: python -m pytest tests -q
+
+  full:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        packages: [requirements-lock.txt, requirements.txt]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install --upgrade -r ${{ matrix.packages }}
+      - run: python tools/doctor.py
+      - run: python -m pytest tests -q --messy
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ strategy.job-index }}
+          path: |
+            tests/messy/logs/
+            outputs/last_error.txt

@@ -121,14 +121,25 @@ def main():
     for i, (f, r) in enumerate(files, 1):
         print(f"\n===== [{i}/{len(files)}] {r['column']} ({r['form']}; literature: {r['master_target'] or 'none'}) =====")
         code = run_one(f, a.oos, a.story)
-        rows.append(summary_row(f, r) if code == 0 else {"column": r["column"], "best_model": f"failed (exit {code})"})
+        if code == 0:
+            from src.utils import safe
+            rows.append(safe.step(f"summary of {r['column']}", lambda f=f, r=r: summary_row(f, r), print,
+                                  default={"column": r["column"], "best_model": "finished (summary not readable)"}))
+        else:
+            rows.append({"column": r["column"], "best_model": f"failed (exit {code}) - see the RUN STOPPED message above"})
     S = pd.DataFrame(rows)
     S.to_csv(os.path.join(folder, "summary.csv"), index=False)
     with open(os.path.join(folder, "summary.md"), "w", encoding="utf-8") as fh:
-        fh.write(f"# Targets of {cfg['run_name']}\n\n" + S.drop(columns=["folder"], errors="ignore").to_markdown(index=False) + "\n")
+        S_ = S.drop(columns=["folder"], errors="ignore")
+        try:
+            tab = S_.to_markdown(index=False)
+        except ImportError:                          # 'tabulate' not installed: a plain table instead
+            tab = "```\n" + S_.to_string(index=False) + "\n```"
+        fh.write(f"# Targets of {cfg['run_name']}\n\n" + tab + "\n")
     print("\n" + S.drop(columns=["folder"], errors="ignore").to_string(index=False))
     print(f"\nSummary: {os.path.join(folder, 'summary.md')}")
 
 
 if __name__ == "__main__":
-    main()
+    from src.utils import safe as _safe
+    _safe.main(main, "run_targets.py")

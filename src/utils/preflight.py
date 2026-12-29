@@ -128,12 +128,82 @@ def _dates(df, col, rep, area, what):
         rep.add(ERROR, area, f"{what}: date column '{col}' not found (columns: {list(df.columns)[:8]} ...)",
                 f"set date_column to one of the column names above")
         return None
+    from .io import parse_quarters
+    p_ = parse_quarters(df[col])
+    bad = np.asarray(p_.isna())
+    if bad.any() and bad.mean() <= 0.5:            # footnotes / blank rows: the run leaves them out
+        rep.add(WARN, area, f"{what}: {int(bad.sum())} row(s) without a readable date are left out "
+                f"(e.g. {df.loc[bad, col].astype(str).head(2).tolist()})", "fine for notes and footnotes")
+        df.drop(index=df.index[bad], inplace=True)
     try:
         return to_quarters(df[col])
     except Exception as e:
         rep.add(ERROR, area, f"{what}: cannot read dates in '{col}' ({e}); first values: {list(df[col].astype(str)[:3])}",
                 "use quarter labels like 2020Q1 or dates like 2020-03-31")
         return None
+
+
+MIN_TRAIN = 16          # quarters of estimation data before the first backtest origin (at least)
+MIN_ORIGINS = 6         # backtest origins (at least)
+
+
+def _fit_dates(cfg, level, base, rep):
+    """Move sample dates that do not fit the data, so a config made for other data still runs.
+
+    hist_end after the target's last quarter -> its last quarter; estimation_start before the target (or the macro
+    history) can be used -> the first usable quarter; backtest_start too early for an estimation sample, or too
+    late for any origin -> about 10 years after the start when the data allows, else the middle; backtest_end after
+    the history -> the default; oos.first_origin likewise. Each move is a warning; the run uses the moved dates.
+    Stops (error) only when the usable history is too short for any backtest.
+    """
+    s = cfg["sample"]
+    H = int(s["horizon"])
+    first, last = level.index[0], level.index[-1]
+    tag = " (sample.fit_dates: false to stop instead)"
+
+    def move(key, old, new, why):
+        s[key] = None if new is None else str(new)
+        rep.add(WARN, "sample", f"{key} {old} {why}: the run uses {new if new is not None else 'the default'}"
+                + tag, f"set {key}: {new if new is not None else 'null'} in the config to silence this")
+    he = _q(s["hist_end"])
+    if he is None or he > last:
+        move("hist_end", he, last, f"is after the target's last quarter ({last})")
+        he = last
+    elif he < first:
+        move("hist_end", he, last, f"is before the target starts ({first})")
+        he = last
+    es = _q(s["estimation_start"])
+    lo = first + 2                                  # a change and its lag
+    if base is not None and len(base.index):
+        lo = max(lo, base.index[0] + 9)             # room for the macro transforms and lags
+    if es is None or es < lo:
+        move("estimation_start", es, lo, "is before the data allows (first change and lags of the target and the "
+                                         "macro series)")
+        es = lo
+    n = _gap(he, es) + 1
+    need = MIN_TRAIN + MIN_ORIGINS + 1
+    if n < need:
+        rep.add(ERROR, "sample", f"only {max(n, 0)} usable quarters ({es} to {he}): the models need at least {need} "
+                f"({MIN_TRAIN} to estimate on plus {MIN_ORIGINS} backtest origins)",
+                "use a longer history (or a macro history that starts earlier)")
+        return
+    bs = _q(s["backtest_start"])
+    room = he - max(H, MIN_ORIGINS)                 # the last origin that leaves enough origins after it
+    if bs is None or bs < es + 8 or bs > he - MIN_ORIGINS:
+        new = es + 40 if es + 40 <= room else max(es + MIN_TRAIN, min(room, es + (n * 6) // 10))
+        why = ("leaves too little estimation data before the first origin" if bs is not None and bs < es + 8
+               else "leaves too few backtest origins" if bs is not None else "is not set")
+        move("backtest_start", bs, new, why)
+    be = _q(s.get("backtest_end"))
+    if be is not None and be >= he:
+        move("backtest_end", be, None, f"is not before the history end {he}")
+    o = cfg.get("oos") or {}
+    fo = _q(o.get("first_origin"))
+    if fo is not None and o.get("enabled", True) is not False and (fo < es + MIN_TRAIN or fo > he - 2):
+        new = _q(s["backtest_start"])
+        o["first_origin"] = str(new)
+        rep.add(WARN, "oos", f"first_origin {fo} does not fit the data ({es} to {he}): the run uses {new}" + tag,
+                f"set oos.first_origin: {new}")
 
 
 def check(cfg):
@@ -162,8 +232,12 @@ def check(cfg):
             v.index = q
             if b.get("frequency", "Q").upper() == "M":
                 v = v.groupby(level=0).last()
-            elif v.index.duplicated().any():
-                rep.add(ERROR, "data.bank", "several rows per quarter", "set frequency: M for monthly data")
+            elif v.index.duplicated().any():           # the run keeps the last row of each quarter
+                per_q = v.index.value_counts()
+                rep.add(WARN, "data.bank", f"several rows per quarter ({int((per_q > 1).sum())} quarters): the last "
+                        "row of each is used" + (" - it looks like monthly data" if (per_q >= 3).mean() > 0.5 else ""),
+                        "set frequency: M for monthly data, or remove the repeated rows")
+                v = v[~v.index.duplicated(keep="last")]
             level = v.dropna().sort_index()
             from . import zeros as _zeros               # leading zeros are dropped by the run: check what it uses
             level, nlead = _zeros.trim_leading(level, cfg)
@@ -171,6 +245,19 @@ def check(cfg):
                 rep.add(WARN, "data.bank", f"{nlead} zero quarters before the series starts are left out: it starts "
                         f"{level.index[0]}", "set target.leading_zeros: keep if those zeros are real observations")
             gaps = pd.period_range(level.index[0], level.index[-1], freq="Q").difference(level.index)
+            span = len(gaps) + len(level)
+            if span and len(gaps) / span > 0.4:
+                rep.add(ERROR, "data.bank", f"the target is missing in {len(gaps)} of the {span} quarters from "
+                        f"{level.index[0]} to {level.index[-1]} ({len(gaps) / span:.0%})",
+                        "check the column (or the date column) - models need a mostly complete history")
+            if len(level) > 4 and level.nunique() == 1:
+                rep.add(WARN, "data.bank", f"the target never changes (always {level.iloc[0]:g})",
+                        "check the column: there is nothing to forecast")
+            neg = level[level < 0]
+            if 0 < len(neg) <= max(2, len(level) // 50) and (level > 0).mean() > 0.9:
+                rep.add(WARN, "data.bank", f"{len(neg)} negative value(s) in a series that is otherwise positive "
+                        f"({', '.join(f'{q}: {v:g}' for q, v in neg.head(3).items())}) - probably a data error",
+                        "fix the value: because of it the target is modelled as a change (diff) instead of growth")
             form_ = str((cfg.get("target") or {}).get("transform", "auto") or "auto").lower()
             if (level <= 0).any() and form_ == "dlog":
                 rep.add(ERROR, "data.bank", "the balance has zero or negative values", "the model uses log growth: check the "
@@ -335,7 +422,9 @@ def check(cfg):
                 "relax allowed_geographies / excluded_themes, or add expected signs" if len(keep) < 5 else "")
 
     # ---------------------------------------------------------------- sample
-    if level is not None:
+    if level is not None and len(level) and s.get("fit_dates", True):
+        _fit_dates(cfg, level, base, rep)                # dates that do not fit the data are moved (and said)
+    if level is not None and len(level):
         first, last = level.index[0], level.index[-1]
         H = int(s["horizon"])
         he, es = _q(s["hist_end"]), _q(s["estimation_start"])

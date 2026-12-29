@@ -11,6 +11,11 @@ A complete, reusable method for forecasting any quarterly financial measure of a
 
 It also handles **many banks at once** (panel models that pool across banks), **several related targets as one system** (loans, deposits and their rates, with SUR, VECM and BVARX), and **many targets from one file**.
 
+
+**New to the project, or setting it up for a teammate?** Start with [TEAM_GUIDE.md](TEAM_GUIDE.md): installing it
+(`pip install -r requirements-lock.txt`, then `python tools/doctor.py`), everyday use, which messy data is handled
+for you, and what to do when a run stops.
+
 ## What you can forecast
 
 Anything observed quarterly (or monthly) for which economic drivers make sense. Balances and volumes are modelled as log growth; rates, ratios and shares as quarterly changes (`target.transform: diff`, suggested automatically). A rate within 0-1 or 0-100% (default, delinquency, loss rates) can also be modelled on the inverse-normal or logistic scale (`target.transform: probit` or `logit`), so its forecasts stay within 0-100%; see "Rates between 0 and 100%" below.

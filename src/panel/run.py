@@ -28,6 +28,7 @@ import pandas as pd
 
 from ..features.transforms import all_features, candidate_forms, feature_matrix
 from ..modelling.search import backtest_origins, refit_flags
+from ..utils import safe
 from ..utils import target as tg
 from .data import Panel
 from .estimate import KINDS, PanelModel
@@ -374,7 +375,13 @@ def run(cfg, out_dir, oos=True, log=print, force=False):
     log(f"  panel drivers: {sel['features'] or '(none passed the rules)'}")
     # ---- which credit unions to estimate on (panel.sample: auto compares all / weighted / comparable / active)
     from . import sample as smp
-    s_name, s_banks, s_w, s_tab, s_info = smp.choose(cfg, pn, F, sel["features"], out, log)
+    _ch = safe.step("panel sample choice", lambda: smp.choose(cfg, pn, F, sel["features"], out, log), log)
+    if _ch is None:                                   # fall back to every bank, unweighted
+        _act = [b for b in pn.banks if b in pn.active(pn.dates[-1])] if hasattr(pn, "active") else list(pn.banks)
+        _ch = ("all", list(pn.banks), False, pd.DataFrame([{"sample": "all", "chosen": True,
+                                                             "reason": "the sample choice failed: all banks"}]),
+               pd.DataFrame({"bank": pn.banks, "active": [b in _act for b in pn.banks]}))
+    s_name, s_banks, s_w, s_tab, s_info = _ch
     s_tab.round(4).to_csv(os.path.join(out, "0_sample_choice.csv"), index=False)
     s_info.round(6).to_csv(os.path.join(out, "0_banks.csv"), index=False)
     active_banks = list(s_info.loc[s_info["active"], "bank"])
@@ -389,7 +396,8 @@ def run(cfg, out_dir, oos=True, log=print, force=False):
     core = []
     if "core" in p["driver_sets"]:
         from ..models import zoo
-        lit = zoo.literature_models(cfg, pn.base, lambda *_: None)
+        lit = safe.step("panel literature core", lambda: zoo.literature_models(cfg, pn.base, lambda *_: None), log,
+                        default=[]) or []
         spec = next((m for m in lit if m.get("core")), None)
         core = list(spec["features"]) if spec else []
         log(f"  literature core: {core or '(no literature workbook / no core model)'}")
@@ -413,13 +421,17 @@ def run(cfg, out_dir, oos=True, log=print, force=False):
     fitted = {}
     for m in models:
         X = _arr(FF, m.features, pn)
-        m.fit(pn, X, cfg["sample"]["estimation_start"], cfg["sample"]["hist_end"])
-        fitted[m.name] = m
+        if safe.step(f"panel model on all history: {m.name}", lambda m=m, X=X: m.fit(
+                pn, X, cfg["sample"]["estimation_start"], cfg["sample"]["hist_end"]) or True, log):
+            fitted[m.name] = m
+    models = [m for m in models if m.name in fitted]
+    if not models:
+        raise RuntimeError("every panel model failed to estimate on the full history (see the SKIPPED lines)")
     coefs = pd.DataFrame([r for m in models for r in m.coefficient_rows()])
     shrink = pd.concat([m.weights.assign(model=m.name) for m in models if m.weights is not None], ignore_index=True) \
         if any(m.weights is not None for m in models) else pd.DataFrame()
-    scen = scenarios(cfg, pn, models, FF)
-    fv = fitted_values(cfg, pn, models, FF)
+    scen = safe.step("panel scenarios", lambda: scenarios(cfg, pn, models, FF), log, default=pd.DataFrame())
+    fv = safe.step("panel fitted values", lambda: fitted_values(cfg, pn, models, FF), log, default=pd.DataFrame())
     tables = dict(sel["tables"])
     tables.update({"1_leaderboard_overall": O.round(4), "2_leaderboard_by_bank": LB.round(4),
                    "3_backtest_by_horizon": by_h.round(4), "4_backtest_forecasts": E.round(6),
@@ -437,36 +449,39 @@ def run(cfg, out_dir, oos=True, log=print, force=False):
             pickle.dump(at, f)
     from . import compare
     ev_cfg = compare.settings(cfg)
-    ev = compare.evaluate(E, **ev_cfg, active=active_banks) if len(E) else None
+    ev = safe.step("panel evaluation", lambda: compare.evaluate(E, **ev_cfg, active=active_banks), log) \
+        if len(E) else None
     if ev is not None:
-        compare.write(ev, out)
+        safe.step("panel evaluation tables", lambda: compare.write(ev, out), log)
     best_by_bank = (best_of_bank(ev["by_bank"], cfg) if ev is not None
                     else LB.sort_values(col).groupby("bank").head(1).set_index("bank")["model"].to_dict() if len(LB) else {})
     res = {"overall": O, "by_bank": LB, "best_by_bank": best_by_bank, "panel_drivers": sel["features"],
            "core": core, "folder": out}
     if oos:
-        log("Panel: out-of-sample test (drivers re-selected at every origin) ...")
-        Eo, picks, at_o = run_oos(cfg, pn, F, core, log)
-        bo, LBo, Oo, col_o = summarise(Eo, H, hz, weights)
-        od = os.path.join(out, "oos")
-        os.makedirs(od, exist_ok=True)
-        for k, v in {"1_leaderboard_overall": Oo.round(4), "2_leaderboard_by_bank": LBo.round(4),
-                     "3_by_horizon": bo.round(4), "4_forecasts": Eo.round(6), "5_drivers_by_origin": picks}.items():
-            v.to_csv(os.path.join(od, f"{k}.csv"), index=False)
-        with open(os.path.join(fdir, "oos_models.pkl"), "wb") as f:
-            pickle.dump(at_o, f)
-        res.update(oos_overall=Oo, oos_by_bank=LBo)
-        if len(Eo):
-            evo = compare.evaluate(Eo, **ev_cfg, active=active_banks)
-            compare.write(evo, od)
-            res["oos_evaluation"] = evo["overall"]
-            res["best_by_bank"] = best_of_bank(evo["by_bank"], cfg)
-            col = col_o
+        with safe.section("panel out-of-sample test", log):
+            log("Panel: out-of-sample test (drivers re-selected at every origin) ...")
+            Eo, picks, at_o = run_oos(cfg, pn, F, core, log)
+            bo, LBo, Oo, col_o = summarise(Eo, H, hz, weights)
+            od = os.path.join(out, "oos")
+            os.makedirs(od, exist_ok=True)
+            for k, v in {"1_leaderboard_overall": Oo.round(4), "2_leaderboard_by_bank": LBo.round(4),
+                         "3_by_horizon": bo.round(4), "4_forecasts": Eo.round(6), "5_drivers_by_origin": picks}.items():
+                v.to_csv(os.path.join(od, f"{k}.csv"), index=False)
+            with open(os.path.join(fdir, "oos_models.pkl"), "wb") as f:
+                pickle.dump(at_o, f)
+            res.update(oos_overall=Oo, oos_by_bank=LBo)
+            if len(Eo):
+                evo = compare.evaluate(Eo, **ev_cfg, active=active_banks)
+                compare.write(evo, od)
+                res["oos_evaluation"] = evo["overall"]
+                res["best_by_bank"] = best_of_bank(evo["by_bank"], cfg)
+                col = col_o
     if ev is not None:
         res["evaluation"] = ev["overall"]
-    _charts(out, res.get("oos_overall", O) if len(res.get("oos_overall", [])) else O, scen, pn, res["best_by_bank"], col)
+    safe.step("panel charts", lambda: _charts(out, res.get("oos_overall", O) if len(res.get("oos_overall", [])) else O,
+                                              scen, pn, res["best_by_bank"], col), log)
     res["sample"] = {"name": s_name, "table": s_tab, "active": active_banks}
-    _summary(out, cfg, pn, res, col)
+    safe.step("panel summary", lambda: _summary(out, cfg, pn, res, col), log)
     with open(os.path.join(fdir, "manifest.json"), "w", encoding="utf-8") as f:
         from .data import DROPPED
         json.dump({"banks": pn.banks, "active_banks": active_banks, "sample": s_name, "sample_weighted": bool(s_w),

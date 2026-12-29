@@ -160,6 +160,40 @@ def _path(p):
     return p if os.path.isabs(p) else os.path.join(PROJECT_ROOT, p)
 
 
+def _norm(name):
+    """A column name compared without case, spaces, underscores or a byte-order mark."""
+    import re as _re
+    return _re.sub(r"[\s_]+", " ", str(name).replace("\ufeff", "")).strip().lower()
+
+
+def _check_columns(bank):
+    """The date, target and bank columns exist in the bank file. A name that differs only in capitals, spaces or
+    underscores is corrected (and said); otherwise a plain error with the closest names.
+
+    Args:
+        bank: cfg["data"]["bank"] (changed in place when a name is corrected).
+    """
+    import difflib
+    from .io import read_table
+    try:
+        cols = [str(c) for c in read_table(bank["file"], bank.get("sheet")).columns]
+    except Exception:                              # unreadable: the loader says why, with its own message
+        return
+    for key in ("target_column", "date_column", "panel_column"):
+        want = bank.get(key)
+        if not want or str(want) in cols:
+            continue
+        same = [c for c in cols if _norm(c) == _norm(want)]
+        if len(same) == 1:
+            print(f"  note: data.bank.{key} '{want}' taken as the column '{same[0]}' (capitals / spaces differ)")
+            bank[key] = same[0]
+            continue
+        near = difflib.get_close_matches(str(want), cols, n=4, cutoff=0.5)
+        raise ValueError(f"the column '{want}' (data.bank.{key}) is not in {os.path.basename(bank['file'])}"
+                         + (f"; did you mean {' or '.join(repr(n) for n in near)}?" if near else
+                            f"; its columns are: {', '.join(cols[:12])}{' ...' if len(cols) > 12 else ''}"))
+
+
 def load_config(path):
     """Read a YAML config, fill defaults, check required keys and normalise values.
 
@@ -198,6 +232,9 @@ def load_config(path):
     for k in ("master", "workbook", "names"):
         if lit.get(k):
             lit[k] = _path(lit[k])
+    if not os.path.exists(d["bank"]["file"]):
+        raise FileNotFoundError(f"bank file not found: {d['bank']['file']}")
+    _check_columns(d["bank"])                     # before anything else uses the column names
     from .master import apply as apply_master     # one master file for many targets: take this target's rows
     used = apply_master(cfg, os.path.join(_path(cfg["output_dir"]), cfg["run_name"], "inputs", "master"))
     if used:

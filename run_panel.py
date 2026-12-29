@@ -95,4 +95,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from src.utils import safe as _safe
+    _safe.main(main, "run_panel.py")

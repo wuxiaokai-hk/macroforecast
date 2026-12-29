@@ -45,7 +45,7 @@ from src.reporting import formula, report, story  # noqa: E402
 from src.utils.config import load_config  # noqa: E402
 from src.utils.cache import StepCache, hash_code, hash_frame, hash_obj  # noqa: E402
 from src.utils.io import Context, log  # noqa: E402
-from src.utils import docs, saved, trace  # noqa: E402
+from src.utils import docs, safe, saved, trace  # noqa: E402
 from src.utils.preflight import preflight  # noqa: E402
 
 warnings.filterwarnings("ignore")
@@ -101,12 +101,14 @@ def main():
 
     cfg = load_config(args.config)
     preflight(cfg, log, strict=not args.skip_check)         # names, files and dates checked in seconds
-    tracer = trace.start(cfg, "run_pipeline.py", globals(), enabled=not args.no_trace)
+    tracer = safe.step("run trace", lambda: trace.start(cfg, "run_pipeline.py", globals(), enabled=not args.no_trace), log)
     try:
         run(cfg, args)
     finally:
-        trace.finish(tracer, {"config": os.path.relpath(cfg["config_file"], HERE), "run_name": cfg["run_name"]}, log)
-        docs.refresh(cfg, log)                       # function reference, if the code changed
+        safe.step("run trace", lambda: trace.finish(tracer, {"config": os.path.relpath(cfg["config_file"], HERE),
+                                                            "run_name": cfg["run_name"]}, log), log)
+        safe.step("function reference", lambda: docs.refresh(cfg, log), log)   # if the code changed
+        safe.write_problems(cfg["out_dir"], log)
 
 
 def run(cfg, args):
@@ -205,12 +207,23 @@ def run(cfg, args):
     ev_code = hash_code("modelling/ardl.py", "modelling/evaluate.py", "modelling/search.py", "features/transforms.py",
                         "models/ecm.py", "models/ml.py", "models/combination.py", "models/foundation.py",
                         "models/deep.py", "models/regime.py", "models/simple.py", "models/autoardl.py")
-    ev = {}
+    ev, failed = {}, []
     for m in models:
         comp_m = {"model": hash_obj(m.spec()), "target": h_y, "balance": h_level, "metadata": h_meta,
                   "scenarios": hash_obj(h_scen), "config.sample": cs["sample"],
                   "config.deflator": hash_obj(cfg["features"]["deflator"]), "code": ev_code}
-        ev[m.name] = cache.run(f"evaluate:{m.name}", comp_m, lambda m=m: evaluate(ctx, m), log)
+        r_ = safe.step(f"model: {m.name}", lambda m=m, c_=comp_m: cache.run(f"evaluate:{m.name}", c_,
+                                                                         lambda: evaluate(ctx, m), log), log)
+        if r_ is None:                               # this model failed: the others still compete
+            failed.append(m.name)
+        else:
+            ev[m.name] = r_
+    if failed:
+        models = [m for m in models if m.name not in failed]
+        notes = notes[~notes["model"].isin(failed)].reset_index(drop=True)
+    if not ev:
+        raise RuntimeError("every model failed in the backtest - the data is probably too short or too gappy "
+                           "for any model (see the SKIPPED lines above)")
     for k, v in ev.items():                     # lags chosen during estimation (auto-ARDL): update the model list
         if v.get("fitted") is not None and k in set(notes["model"]):
             try:
@@ -228,7 +241,8 @@ def run(cfg, args):
     tests = pd.concat([v["test_forecasts"] for v in ev.values() if isinstance(v.get("test_forecasts"), pd.DataFrame)],
                       ignore_index=True)
     # horizon combinations: the best model for each forecast horizon, chosen from errors already known at each origin
-    hc_rows, hc_choices = horizon.combine(tests, cfg, H, lambda n: zoo.wanted(cfg, n, horizon.FAMILY))
+    hc_rows, hc_choices = safe.step("horizon combinations", lambda: horizon.combine(
+        tests, cfg, H, lambda n: zoo.wanted(cfg, n, horizon.FAMILY)), log, default=(None, None))
     hc_extra = {}
     if hc_rows is not None:
         log(f"Horizon combinations ({', '.join(f'{a}-{z}' for a, z in horizon.buckets(cfg, H))} quarters ahead) ...")
@@ -266,12 +280,12 @@ def run(cfg, args):
     for k in comp["model"]:
         if k not in _dm and str(comp.loc[comp["model"] == k, "family"].iloc[0]) == horizon.FAMILY:
             _dm[k] = type("HC", (), {"family": horizon.FAMILY, "name": k})()
-    DN = data_needs.assess(cfg, ctx, _dm, log)
+    DN = safe.step("data-needs check", lambda: data_needs.assess(cfg, ctx, _dm, log), log, default=pd.DataFrame())
     if len(DN):
         comp = comp.merge(DN[["model", "enough_data", "data_note"]], on="model", how="left")
         comp["enough_data"] = comp["enough_data"].fillna(True).astype(bool)
         comp["data_note"] = comp["data_note"].fillna("")
-    FV = financial_value(comp, cfg, log)
+    FV = safe.step("financial-variable check", lambda: financial_value(comp, cfg, log), log, default=pd.DataFrame())
     diag = pd.DataFrame([v["diagnostics"] for v in ev.values()] + hc_extra.get("diag", []))
     drivers = pd.concat([v["drivers"] for v in ev.values()] + hc_extra.get("drivers", []))
     scen = pd.concat([v["scenarios"] for v in ev.values()] + ([hc_extra["scen"]] if len(hc_extra.get("scen", [])) else []))
@@ -306,19 +320,25 @@ def run(cfg, args):
         tables["11_regimes"] = pd.concat(regimes).round(4)
     report.write_tables(cdir, tables)
     if regimes:
-        report.chart_regimes(os.path.join(cdir, "regimes.png"), tables["11_regimes"], ctx.level)
-    report.chart_family_bars(os.path.join(cdir, "model_comparison.png"), comp, hz)
-    report.chart_horizon(os.path.join(cdir, "backtest_by_horizon.png"), by_h, report.best_per_family(comp, H))
-    report.chart_scenarios(os.path.join(cdir, "scenarios.png"), scen, ctx.level, report.scenario_models(comp, H))
-    report.summary_md(os.path.join(out, "summary.md"), cfg, results, comp, diag, overlap)
-    trace.add_story(lambda: story.build(cfg, ctx, forms, F, results, models, notes, ev, comp), log)
+        safe.step("chart: regimes", lambda: report.chart_regimes(os.path.join(cdir, "regimes.png"),
+                                                                tables["11_regimes"], ctx.level), log)
+    safe.step("chart: model comparison", lambda: report.chart_family_bars(
+        os.path.join(cdir, "model_comparison.png"), comp, hz), log)
+    safe.step("chart: backtest by horizon", lambda: report.chart_horizon(
+        os.path.join(cdir, "backtest_by_horizon.png"), by_h, report.best_per_family(comp, H)), log)
+    safe.step("chart: scenarios", lambda: report.chart_scenarios(
+        os.path.join(cdir, "scenarios.png"), scen, ctx.level, report.scenario_models(comp, H)), log)
+    safe.step("summary.md", lambda: report.summary_md(os.path.join(out, "summary.md"), cfg, results, comp, diag,
+                                                      overlap), log)
+    safe.step("trace story", lambda: trace.add_story(
+        lambda: story.build(cfg, ctx, forms, F, results, models, notes, ev, comp), log), log)
 
     log(f"\nResults (balance error, dummy quarters excluded; average over 1–h quarters):")
     log(f"  {'model':<44s} {'family':<20s} " + " ".join(f"{'1-' + str(h):>7s}" for h in hz))
     for _, r in comp.sort_values(f"avg_1_{H}_pct").iterrows():
         log(f"  {r['model']:<44s} {r['family']:<20s} " + " ".join(f"{r[f'avg_1_{h}_pct']:6.2f}%" for h in hz))
     if cfg["save"].get("fitted_models", True):
-        saved.save_all(out, ev, ctx, log)
+        safe.step("saving the fitted models", lambda: saved.save_all(out, ev, ctx, log), log)
     all_fitted = {}
     for k, v in ev.items():
         if v.get("fitted") is not None:
@@ -347,9 +367,10 @@ def run(cfg, args):
         formula.write(cfg, ctx, fitted, comp, "backtest", log, order=order, why_rec=why_rec)
     except Exception as ex:
         log(f"  formula: not written ({type(ex).__name__}: {ex})")
-    steps = cache.write_manifest(out, log)
-    report.write_tables(os.path.join(out, "comparison"), {"8_run_steps": steps})
-    saved.snapshot(cfg, "pipeline", log)
+    steps = safe.step("run steps table", lambda: cache.write_manifest(out, log), log)
+    if steps is not None:
+        report.write_tables(os.path.join(out, "comparison"), {"8_run_steps": steps})
+    safe.step("saved-run snapshot", lambda: saved.snapshot(cfg, "pipeline", log), log)
     if "models_not_run" in extra:                # requested models that could not run: say so at the end, not only mid-log
         nr = extra["models_not_run"]
         log("\nREQUESTED BUT NOT RUN (see comparison/10_models_not_run.csv):")
@@ -359,4 +380,5 @@ def run(cfg, args):
 
 
 if __name__ == "__main__":
-    main()
+    from src.utils import safe as _safe
+    _safe.main(main, "run_pipeline.py")

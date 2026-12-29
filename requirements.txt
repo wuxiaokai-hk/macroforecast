@@ -1,16 +1,20 @@
-numpy
-pandas
-scipy
-statsmodels
-scikit-learn
-matplotlib
-openpyxl
-pyyaml
-tabulate
+# Version ranges the project works with. For the exact, last tested set use requirements-lock.txt.
+numpy>=2.0,<3
+pandas>=2.2,<4
+scipy>=1.11,<2
+statsmodels>=0.14,<1
+scikit-learn>=1.4,<2
+joblib>=1.3
+matplotlib>=3.8,<4
+openpyxl>=3.1,<4
+pyyaml>=6,<7
+tabulate>=0.9
 # the presentation (tools/make_deck.py, or Build the presentation in the app); also needs Quarto from quarto.org
-python-pptx
+python-pptx>=0.6.21
 jupyter
+# the app (streamlit run app.py)
+streamlit>=1.23
+# the tests (python -m pytest tests -q)
+pytest>=7
 # optional: deep-learning models (TiDE, N-HiTS, TFT) - installs PyTorch
 # darts>=0.30
-# optional: the app (streamlit run app.py)
-# streamlit>=1.23 (any later version works)

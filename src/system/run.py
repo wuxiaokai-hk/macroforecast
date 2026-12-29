@@ -39,7 +39,7 @@ import yaml
 from ..features.transforms import feature_matrix, parse_feature
 from ..modelling.search import backtest_origins, refit_flags
 from ..utils import target as tg
-from ..utils.io import Context, add_constructed, read_table, to_quarters
+from ..utils.io import Context, add_constructed, drop_undated, read_table, to_number, to_quarters
 
 DEFAULTS = {"presets": "fast", "hyperparameters": {}, "target_oos": False, "oos": True, "reconcile": True,
             "links": "config", "link_lags": 2, "link_alpha": 0.05,
@@ -120,6 +120,8 @@ def _stage(name, fn, log=print):
             where += f" (in {os.path.basename(lib.filename)}:{lib.lineno})"
         msg = f"{type(ex).__name__}: {ex} - at {where}"
         log(f"  SKIPPED - {name}: {msg}. The other system models and the Chain still run.")
+        from ..utils import safe
+        safe.note(f"system: {name}", f"{type(ex).__name__}: {ex}", where)
         return None, msg
 
 
@@ -280,8 +282,8 @@ def _augment(base_cfg, t, done, outs, inputs):
     meta.to_csv(mf, index=False)
     files = {}
     for s, f in scen.items():
-        df = read_table(f)
         dcol = base_cfg["data"]["macro"].get("date_column", "date")
+        df = drop_undated(read_table(f), dcol, f"macro file '{s}'")
         q = to_quarters(df[dcol])
         for u in t.get("uses") or []:
             up = done[u["target"]]
@@ -865,9 +867,12 @@ def run(config_path, out_root=None, log=print, no_oos=False):
     apply_names(scfg, base_cfg, path_of, os.path.join(out_dir, "inputs", "master"))
     sd = os.path.join(out_dir, "system")
     os.makedirs(sd, exist_ok=True)
-    df = read_table(path_of(scfg["data"]))
+    df = drop_undated(read_table(path_of(scfg["data"])), scfg.get("date_column", "date"), "system data file")
     df.index = to_quarters(df.pop(scfg.get("date_column", "date")))
-    data = df.apply(pd.to_numeric, errors="coerce")
+    data = df.apply(lambda c: to_number(c)[0])
+    if data.index.duplicated().any():             # a quarter twice (or monthly rows): the last row of each
+        log(f"  system data: {int(data.index.duplicated().sum())} repeated quarter row(s): the last of each is used")
+        data = data[~data.index.duplicated(keep="last")]
 
     targets, done, outs = run_chain(scfg, base_cfg, data, out_dir, log)
     log("System: joint backtest (earlier targets' forecasts feed the later ones) ...")

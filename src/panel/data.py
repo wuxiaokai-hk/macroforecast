@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from ..utils import target as tg
-from ..utils.io import Context, read_table, to_quarters
+from ..utils.io import Context, drop_undated, read_table, to_number, to_quarters
 
 
 def load_long(cfg):
@@ -31,9 +31,10 @@ def load_long(cfg):
     for c in (b["date_column"], b["target_column"], pc):
         if c not in df.columns:
             raise KeyError(f"panel file {b['file']}: column '{c}' not found; columns are {list(df.columns)}")
-    df = df[[b["date_column"], pc, b["target_column"]]].copy()
+    df = drop_undated(df[[b["date_column"], pc, b["target_column"]]].copy(), b["date_column"], "panel file")
+    df = df[df[pc].notna() & (df[pc].astype(str).str.strip() != "")]      # rows without a bank name
     df["q"] = to_quarters(df[b["date_column"]])
-    df["v"] = pd.to_numeric(df[b["target_column"]], errors="coerce")
+    df["v"] = to_number(df[b["target_column"]])[0]
     df[pc] = df[pc].astype(str).str.strip()
     dup = df.duplicated(["q", pc], keep=False)
     if dup.any():
@@ -91,7 +92,8 @@ def load_financial_long(cfg, banks, log=print):
     cols = [c for c in cols if c in df.columns]
     if not cols:
         return {}
-    df = df[[b["date_column"], pc] + cols].copy()
+    df = drop_undated(df[[b["date_column"], pc] + cols].copy(), b["date_column"], "panel file")
+    df = df[df[pc].notna()]
     df["q"] = to_quarters(df[b["date_column"]])
     df[pc] = df[pc].astype(str).str.strip()
     end = pd.Period(cfg["sample"]["hist_end"], freq="Q")
@@ -130,7 +132,7 @@ def bank_events(cfg, bank):
     e = cfg["data"]["events"]
     if not e.get("file") or not os.path.exists(e["file"]):
         return {}
-    ev = read_table(e["file"], e.get("sheet"))
+    ev = drop_undated(read_table(e["file"], e.get("sheet")), e["date_column"], "events file")
     tcol = cfg["data"]["bank"]["target_column"]
     bcol = e.get("bank_column") or cfg["data"]["bank"].get("panel_column")
     if bcol in ev.columns:
