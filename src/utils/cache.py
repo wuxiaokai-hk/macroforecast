@@ -130,7 +130,16 @@ class StepCache:
         self.force = force
         self.force_steps = set(force_steps or ())
         self.records = {}
-        os.makedirs(cache_dir, exist_ok=True)
+        if self.enabled:
+            try:
+                os.makedirs(cache_dir, exist_ok=True)
+                probe = os.path.join(cache_dir, f".write_test_{os.getpid()}")
+                open(probe, "w").close()
+                os.remove(probe)
+            except OSError as e:                              # a read-only or shared folder: run without it
+                print(f"  cache: cannot write to {cache_dir} ({e.strerror or e}): the cache is off for this run "
+                      "(set cache.dir to a folder of your own to use it)", flush=True)
+                self.enabled = False
 
     def run(self, step, components, fn, log=print):
         """Return fn()'s result, from cache when the fingerprint is unchanged.
@@ -144,15 +153,31 @@ class StepCache:
         path = os.path.join(self.dir, f"{safe}__{key[:16]}.pkl")
         t0 = time.time()
         forced = self.force or step in self.force_steps or step.split(":")[0] in self.force_steps
+        obj, status = None, None
         if self.enabled and not forced and os.path.exists(path):
-            with open(path, "rb") as f:
-                obj = pickle.load(f)
-            status = "cached"
-        else:
+            try:
+                with open(path, "rb") as f:
+                    obj = pickle.load(f)
+                status = "cached"
+            except Exception:                                 # noqa: BLE001 - half-written (a stopped run), or old
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
+        if status is None:
             obj = fn()
             if self.enabled:
-                with open(path, "wb") as f:
-                    pickle.dump(obj, f, protocol=pickle.HIGHEST_PROTOCOL)
+                tmp = f"{path}.{os.getpid()}.tmp"             # written whole, then moved: never a half-written file
+                try:
+                    with open(tmp, "wb") as f:
+                        pickle.dump(obj, f, protocol=pickle.HIGHEST_PROTOCOL)
+                    os.replace(tmp, path)
+                except Exception as e:                        # noqa: BLE001 - disk full, unpicklable: not saved
+                    try:
+                        os.remove(tmp)
+                    except OSError:
+                        pass
+                    log(f"  cache: step {step} not saved ({type(e).__name__}: {str(e)[:80]})")
             status = "forced" if forced else ("computed" if self.enabled else "computed (cache off)")
         self.records[step] = {"key": key, "status": status, "seconds": round(time.time() - t0, 2),
                               "components": {k: (v if isinstance(v, str) else hash_obj(v)) for k, v in components.items()}}
@@ -168,8 +193,11 @@ class StepCache:
         mpath = os.path.join(out_dir, "run_manifest.json")
         prev = {}
         if os.path.exists(mpath):
-            with open(mpath, encoding="utf-8") as f:
-                prev = json.load(f).get("steps", {})
+            try:
+                with open(mpath, encoding="utf-8") as f:
+                    prev = json.load(f).get("steps", {})
+            except (ValueError, OSError):                    # a damaged manifest: compare with nothing
+                prev = {}
         rows = []
         for step, rec in self.records.items():
             old = prev.get(step)
@@ -185,8 +213,10 @@ class StepCache:
             rows.append({"time": dt.datetime.now().isoformat(timespec="seconds"), "step": step,
                          "status": rec["status"], "key": rec["key"][:16], "seconds": rec["seconds"],
                          "vs_previous_run": changed})
-        with open(mpath, "w", encoding="utf-8") as f:
+        tmp = f"{mpath}.{os.getpid()}.tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump({"time": dt.datetime.now().isoformat(timespec="seconds"), "steps": self.records}, f, indent=2)
+        os.replace(tmp, mpath)
         hist = os.path.join(out_dir, "run_history.csv")
         pd.DataFrame(rows).to_csv(hist, mode="a", header=not os.path.exists(hist), index=False)
         log("\nStep log (vs previous run):")

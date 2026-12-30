@@ -1,8 +1,8 @@
 # Version ranges the project works with. For the exact, last tested set use requirements-lock.txt.
 numpy>=2.0,<3
 pandas>=2.2,<4
-scipy>=1.11,<2
-statsmodels>=0.14,<1
+scipy>=1.13,<2
+statsmodels>=0.14.2,<1
 scikit-learn>=1.4,<2
 joblib>=1.3
 matplotlib>=3.8,<4
@@ -13,7 +13,7 @@ tabulate>=0.9
 python-pptx>=0.6.21
 jupyter
 # the app (streamlit run app.py)
-streamlit>=1.23
+streamlit>=1.46
 # the tests (python -m pytest tests -q)
 pytest>=7
 # optional: deep-learning models (TiDE, N-HiTS, TFT) - installs PyTorch

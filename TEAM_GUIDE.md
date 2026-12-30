@@ -19,7 +19,7 @@ python tools/doctor.py            # checks Python, packages, folders and the exa
 ```
 
 `doctor.py` ends with **Ready to run** or a short list of things to fix, each with the command that fixes it.
-Use Python 3.11 to 3.13. `requirements-lock.txt` holds the exact versions the project was tested with. Prefer it
+Use Python 3.10 to 3.14 (3.9 works too; tested on each). `requirements-lock.txt` holds the exact versions the project was tested with. Prefer it
 to `requirements.txt` (which allows newer versions) unless you have a reason.
 
 ## 2. Everyday use
@@ -51,13 +51,24 @@ model, a chart or a report that failed. The rest of the run is complete, and the
 
 Real files are messy. These are read correctly, and each fix is noted in the log:
 
-- **Numbers saved as text:** `1,234.5`, `$1,200`, `2.5%`, `(120)` (negative), and `n/a`, `-` or blank (missing).
-- **Dates in many forms:** `2020Q1`, `2020 Q1`, `Q1 2020`, `2020-03-31`, `31/03/2020`, `Mar 2020`, Excel dates.
-  Rows without a readable date (footnotes, notes, blank rows) are left out.
-- **CSV variants:** comma, semicolon (European, with decimal commas), tab or `|` separated; UTF-8 or Windows
-  encodings. Excel files (`.xlsx`) work too.
+- **Numbers saved as text:** `1,234.5`, `$1,200`, `CAD 1,200`, `2.5%`, `(120)` and `120-` (negative), `1'234.5`
+  (Swiss), `1 234,5` and `1.234,5` (French, German), `1.2E+05`, `150.2M` / `3.1bn` / `12K`, and `n/a`, `-`,
+  `#N/A`, `#DIV/0!` or blank (missing).
+- **Dates in many forms:** `2020Q1`, `2020-Q1`, `Q1 2020`, `1Q2020`, `2020:1`, `2020.1`, `Q1 20`, `1Q20`, `T1 2020`,
+  `2020-03-31`, `31/03/2020`, `31.03.2020`, `03/31/2020`, `Mar 2020`, `Mar-20`, `2020-03`, `20200331`, Excel dates.
+  Two-digit years: 00-68 are the 2000s, 69-99 the 1900s. Day-first or month-first is worked out from the file.
+  Rows without a readable date (footnotes, notes, a totals row, blank rows) are left out.
+- **CSV variants:** comma, semicolon (European, with decimal commas), tab or `|` separated; UTF-8, UTF-16 (Excel's
+  "Unicode text") or Windows encodings; title lines above the header. Excel files (`.xlsx`) work too, also with
+  title rows above the header or a cover sheet before the data, and a workbook saved with a `.csv` name.
 - **Rows:** in any order; a quarter that appears twice (the last row is used); monthly rows (the last month of
-  each quarter).
+  each quarter); empty rows laid out for future quarters; quarters missing inside the history (filled by
+  interpolation, and said).
+- **Scenario files:** files that hold only the forecast quarters (the history comes from the base scenario);
+  columns in another order or with other capitals; a series missing from one scenario (the base scenario's path
+  is used, and said); empty cells in the forecast quarters (interpolated, or held at the last value).
+- **The master workbook as people edit it:** blank rows, rows listed twice, extra columns, text around the
+  names, signs typed as `+` / `-` / `positive` / `negative`, sheet names in other capitals.
 - **Column names** that differ only in capitals or spaces from the config.
 - **Gaps and different start dates:**
   - A target that starts late, has gaps, or hasn't reported the latest quarter yet is handled.
@@ -71,7 +82,19 @@ The run **stops before starting**, with a plain list of what to fix, when:
 - the history is too short (fewer than about 6 years of usable quarters);
 - most of the target is missing;
 - the date column holds no dates;
-- a file or column can't be found (the message suggests the closest names).
+- a file or column can't be found (the message suggests the closest names);
+- the dates are years only (annual data, or the quarter in a separate column), or run across the top of the
+  sheet (one column per quarter).
+
+**Where paths point.** In a config in the project's `config/` folder (what the app writes), relative paths start
+from the project folder. In a config kept in your own folder, they start from that folder, and the outputs and
+cache go there too. A folder you cannot write to (a shared drive) stops the run with a plain message; a cache
+folder you cannot write to only turns the cache off.
+
+**Implausible scenario paths.** A model can explode under a scenario far from the history: a rate pushed to 0% or
+100%, a balance that vanishes or grows fivefold. Such paths are kept but marked (`implausible` in
+`comparison/6_scenario_forecasts.csv`, listed in `comparison/16_implausible_paths.csv`), and the log warns,
+loudly when the recommended model is one of them.
 
 It **warns** about likely data errors: one negative value in a balance, a target that never changes, ratios that
 suggest two targets are in different units.
@@ -123,6 +146,10 @@ python tests/messy/fuzz.py                # 50 random data files, settings and b
 python tests/messy/fuzz_system.py         # random systems: 2-4 targets, links, ratios, identities
 python tests/messy/entry_points.py        # the Python API, Forecaster, command line, tools, reruns, cache
 python tests/messy/app_flow.py            # the app's single, system and existing-config flows
+python tests/messy/layouts.py             # 54 ways to save the target file (seconds each)
+python tests/messy/inputs.py              # 28 edited scenario files and master workbooks
+python tests/messy/workflow.py            # edit and rerun (the cache), Ctrl+C, two runs at once, your own folder
+python tests/messy/invariants.py          # same data in other units / order / dates: the same forecasts
 ```
 
 Each prints one line per case and ends with "N of N passed". "ok" means the run finished, or stopped with a plain

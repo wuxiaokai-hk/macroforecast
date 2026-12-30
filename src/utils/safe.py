@@ -132,13 +132,15 @@ def explain(ex, cfg_path=None):
     if isinstance(ex, FileNotFoundError) or "no such file" in low:
         f = getattr(ex, "filename", None) or (re.findall(r"'([^']+)'", m) or [m])[0]
         return (f"A file the run needs was not found: {f}",
-                "Check the path in your config (paths are relative to the project folder), and that the file was "
-                "not moved or renamed. In the app, upload it again.")
+                "Check the path in your config (relative paths start from the config's own folder, or from the "
+                "project folder for configs in its config/ folder), and that the file was not moved or renamed. "
+                "In the app, upload it again.")
     if isinstance(ex, PermissionError) or "permission denied" in low:
         f = getattr(ex, "filename", None) or m
-        return (f"A file could not be read or written: {f}",
-                "Close it if it is open in Excel (Excel locks open files), check you can write to the outputs "
-                "folder, then run again.")
+        return (f"A file or folder could not be read or written: {f}",
+                "Close the file if it is open in Excel (Excel locks open files). If it is a folder, you may not be "
+                "allowed to write there (a shared or read-only drive): set output_dir in the config to a folder of "
+                "your own, then run again.")
     if isinstance(ex, UnicodeDecodeError) or "codec can't decode" in low:
         return ("A text file has characters the run cannot read (its encoding is not UTF-8).",
                 "Open it in Excel and save it again as 'CSV UTF-8 (Comma delimited)', or save it as .xlsx.")
@@ -173,25 +175,43 @@ def explain(ex, cfg_path=None):
 
 
 def save_error(ex, script, extra=""):
-    """The full details of an error to outputs/last_error.txt (kept for the maintainer). Returns the path."""
-    d = os.path.join(HERE, "outputs")
-    os.makedirs(d, exist_ok=True)
-    p = os.path.join(d, "last_error.txt")
-    with open(p, "w", encoding="utf-8") as f:
-        f.write(f"{_dt.datetime.now():%Y-%m-%d %H:%M:%S}  {script}  {' '.join(sys.argv[1:])}\n")
-        f.write(f"python {sys.version.split()[0]} on {sys.platform}\n{extra}\n\n")
-        f.write("".join(traceback.format_exception(type(ex), ex, ex.__traceback__)))
-    return p
+    """The full details of an error to outputs/last_error.txt (kept for the maintainer); the system's temporary
+    folder when the project folder cannot be written (a shared or read-only install). Returns the path, or None."""
+    import tempfile
+    text = (f"{_dt.datetime.now():%Y-%m-%d %H:%M:%S}  {script}  {' '.join(sys.argv[1:])}\n"
+            f"python {sys.version.split()[0]} on {sys.platform}\n{extra}\n\n"
+            + "".join(traceback.format_exception(type(ex), ex, ex.__traceback__)))
+    for d, name in ((os.path.join(HERE, "outputs"), "last_error.txt"),
+                    (tempfile.gettempdir(), "macroforecast_last_error.txt")):
+        try:
+            os.makedirs(d, exist_ok=True)
+            p = os.path.join(d, name)
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(text)
+            return p
+        except OSError:
+            continue
+    return None
 
 
 def message(ex, script, cfg_path=None):
-    """The plain block printed when a run stops (also what the app shows)."""
-    what, todo = explain(ex, cfg_path)
-    p = save_error(ex, script)
-    w = where(ex)
+    """The plain block printed when a run stops (also what the app shows). Never raises."""
+    try:
+        what, todo = explain(ex, cfg_path)
+    except Exception:                                         # noqa: BLE001
+        what, todo = f"{type(ex).__name__}: {str(ex)[:300]}", "Send this message to whoever maintains the project."
+    try:
+        p = save_error(ex, script)
+    except Exception:                                         # noqa: BLE001
+        p = None
+    try:
+        w = where(ex)
+    except Exception:                                         # noqa: BLE001
+        w = ""
+    shown = (os.path.relpath(p, HERE) if p and os.path.abspath(p).startswith(HERE) else p) if p else \
+        "(could not be saved: no folder can be written)"
     return "\n".join(["", "=" * 78, "RUN STOPPED", f"  What happened: {what}", f"  What to do:    {todo}",
-                      f"  Details for the maintainer: {os.path.relpath(p, HERE)}" + (f"  ({w})" if w else ""),
-                      "=" * 78])
+                      f"  Details for the maintainer: {shown}" + (f"  ({w})" if w else ""), "=" * 78])
 
 
 def main(fn, script):

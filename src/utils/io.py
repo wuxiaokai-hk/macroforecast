@@ -20,8 +20,17 @@ _MISSING = {"", "na", "n/a", "nan", "null", "none", "-", "--", "—", "–", "."
 _NUM_RE = re.compile(r"^\(?-?[$€£¥]?\s*-?[\d,.\s]+\s*%?\)?$")
 
 
+_SUFFIX = {"K": 1e3, "M": 1e6, "MM": 1e6, "MN": 1e6, "MIO": 1e6, "B": 1e9, "BN": 1e9, "BLN": 1e9}
+_CURRENCY = (r"(?:CAD|USD|EUR|GBP|CHF|JPY|CNY|RMB|AUD|NZD|HKD|SGD|INR|MXN|BRL|SEK|NOK|DKK|KRW|ZAR|"
+             r"C\$|US\$|CA\$|A\$|NZ\$|HK\$|S\$|R\$|[$€£¥₹])")
+
+
 def to_number(values):
-    """Numbers written as text -> floats: '1,234.5', '$1,200', '2.5%', '(120)' (negative), ' 12 ', 'n/a' (missing).
+    """Numbers written as text -> floats.
+
+    Reads '1,234.5', '$1,200', 'CAD 1,200', '1'234.5' (Swiss), '1 234,5' (French: space thousands, decimal
+    comma), '2.5%', '(120)' and '120-' (negative), '−120' (Unicode minus), '1.2E+05', '150.2M' / '3.1bn' / '12K'
+    (millions, billions, thousands), ' 12 ', and 'n/a', '#N/A', '#DIV/0!' (missing).
 
     '2.5%' becomes 2.5 (the column keeps its percent units). Values that are not numbers become missing.
 
@@ -31,14 +40,66 @@ def to_number(values):
     s = pd.Series(values)
     if pd.api.types.is_numeric_dtype(s):
         return s.astype(float), 0
-    t = s.astype(str).str.strip().str.replace("\u00a0", "", regex=False)
-    miss = t.str.lower().isin(_MISSING) | s.isna()
-    neg = t.str.startswith("(") & t.str.endswith(")")
-    u = t.str.replace(r"[()$€£¥%\s]", "", regex=True).str.replace(",", "", regex=False)
-    out = pd.to_numeric(u.where(~miss), errors="coerce")
+    t = (s.astype(str).str.strip().str.replace("\u2212", "-", regex=False)
+         .str.replace("[\u00a0\u202f\u2009]", " ", regex=True).str.replace("\u2019", "'", regex=False))
+    miss = t.str.lower().isin(_MISSING) | s.isna() | t.str.match(r"^#[A-Z/0!?]+[!?]?$", case=False)
+    up = t.str.upper()
+    up = up.str.replace(rf"^{_CURRENCY}\s*", "", regex=True).str.replace(rf"\s*{_CURRENCY}$", "", regex=True)
+    neg = (up.str.startswith("(") & up.str.endswith(")")) | up.str.match(r"^[\d.,' ]+-$")
+    up = up.str.replace(r"^\((.*)\)$", r"\1", regex=True).str.replace(r"^([\d.,' ]+)-$", r"\1", regex=True)
+    up = up.str.replace(rf"^{_CURRENCY}\s*", "", regex=True).str.strip()     # ($1,200)
+    m = up.str.extract(r"^(.*?\d)\s*(K|MM|MN|MIO|M|BN|BLN|B)$")
+    mult = m[1].map(_SUFFIX).fillna(1.0)
+    up = m[0].where(m[0].notna(), up)
+    up = up.str.replace("%", "", regex=False).str.strip()
+    # French / European: '1 234,5' or '1.234,5' (most values with a comma before the last 1-2 or 3+ digits and
+    # no '.' after it): comma is the decimal mark
+    # which mark is the decimal: count the values only one reading fits ('1,234' and '1.234' fit both)
+    eu = (up.str.match(r"^-?\d{1,3}([ .']\d{3})+,\d+$") | up.str.match(r"^-?\d+,(\d{1,2}|\d{4,})$")
+          | up.str.match(r"^-?\d{1,3}( \d{3})+$"))
+    us = (up.str.match(r"^-?\d{1,3}(,\d{3})+\.\d+$") | up.str.match(r"^-?\d{1,3}(,\d{3}){2,}$")
+          | up.str.match(r"^-?\d+\.(\d{1,2}|\d{4,})$") | up.str.match(r"^-?\d{1,3}(\.\d{3}){2,}\d*\.\d+$"))
+    filled = ~miss & up.str.contains(r"\d", regex=True)
+    if filled.any() and int(eu[filled].sum()) > int(us[filled].sum()):
+        up = up.str.replace(r"[ .']", "", regex=True).str.replace(",", ".", regex=False)
+    else:
+        up = up.str.replace(r"[,' ]", "", regex=True)
+    out = pd.to_numeric(up.where(~miss), errors="coerce") * mult
     out = out.where(~neg, -out)
     bad = int((out.isna() & ~miss).sum())
     return out.astype(float), bad
+
+
+_POS = {"+", "+1", "1", "1.0", "positive", "pos", "plus", "up", "increase", "higher", "+ve", "yes"}
+_NEG = {"-", "-1", "-1.0", "negative", "neg", "minus", "down", "decrease", "lower", "-ve"}
+
+
+def parse_sign(v):
+    """An expected sign as people type it -> 1, -1 or 0; blank -> NaN.
+
+    Reads 1 / -1 / 0, '+' / '-' / '−', 'positive' / 'negative', 'pos' / 'neg', '+1' / '-1' (any case, spaces);
+    anything else ('ambiguous', '?', 'mixed') is 0.
+    """
+    if v is None or (isinstance(v, float) and np.isnan(v)):
+        return np.nan
+    if isinstance(v, (int, float, np.integer, np.floating)) and not isinstance(v, bool):
+        return float(np.sign(v))
+    t = str(v).strip().lower().replace("−", "-").replace("–", "-")
+    if t in ("", "nan", "none"):
+        return np.nan
+    if t in _POS:
+        return 1.0
+    if t in _NEG:
+        return -1.0
+    try:
+        return float(np.sign(float(t)))
+    except ValueError:
+        return 0.0
+
+
+def signs(values):
+    """parse_sign over a column (a Series of floats: 1, -1, 0 or NaN)."""
+    return pd.Series([parse_sign(v) for v in pd.Series(values)], index=pd.Series(values).index, dtype=float)
 
 
 def _numberish(col):
@@ -49,48 +110,71 @@ def _numberish(col):
     t = t[~t.str.lower().isin(_MISSING)]
     if len(t) == 0:
         return False
-    ok = t.str.match(_NUM_RE)
-    return ok.mean() >= 0.8 and t.str.contains(r"\d").mean() >= 0.8
+    v, _ = to_number(t)
+    return v.notna().mean() >= 0.8 and t.str.contains(r"\d").mean() >= 0.8
 
 
 def read_table(path, sheet=None):
     """Read a CSV or Excel file, the way people save them.
 
-    CSV: UTF-8 (with or without a byte-order mark) or Windows / Latin-1 encodings; comma, semicolon, tab or '|'
-    separators. Both: column names without surrounding spaces; empty rows and columns dropped; numbers written as
-    text ('1,234', '2.5%', '(120)', 'n/a') read as numbers.
+    CSV: UTF-8 (with or without a byte-order mark), UTF-16 (Excel's "Unicode text"), Windows / Latin-1
+    encodings; comma, semicolon, tab or '|' separators; title lines above the header are skipped. Excel: title
+    rows above the header are skipped; with no sheet named, a cover sheet without a table is passed over. A
+    workbook saved with a .csv name is read as a workbook. Both: column names without surrounding spaces; empty
+    rows and columns dropped; numbers written as text ('1,234', '2.5%', '(120)', 'CAD 1,200', '1 234,5', 'n/a')
+    read as numbers.
 
     Args:
-        path: file. sheet: Excel sheet name or index (None = first).
+        path: file. sheet: Excel sheet name or index (None = the first sheet with a table).
 
     Returns:
         DataFrame.
     """
     ext = os.path.splitext(path)[1].lower()
-    if ext in (".xlsx", ".xlsm", ".xls"):
-        df = pd.read_excel(path, sheet_name=sheet if sheet is not None else 0)
+    with open(path, "rb") as fh:
+        magic = fh.read(8)
+    if ext in (".xlsx", ".xlsm", ".xls") or magic.startswith(b"PK\x03\x04") or magic.startswith(b"\xd0\xcf\x11\xe0"):
+        df = _read_excel(path, sheet, old=magic.startswith(b"\xd0\xcf\x11\xe0") or ext == ".xls")
     else:
         df, err = None, None
-        for enc in ("utf-8-sig", "cp1252", "latin-1"):
+        encs = ("utf-16",) if magic[:2] in (b"\xff\xfe", b"\xfe\xff") else ("utf-8-sig", "cp1252", "latin-1")
+        for enc in encs:
             try:
                 with open(path, encoding=enc) as fh:
                     head = fh.read(20000)
             except UnicodeDecodeError as ex:
                 err = ex
                 continue
+            if not head.strip():
+                raise ValueError(f"{os.path.basename(path)} is empty")
             sep = _separator(head)
+            skip = _header_line(head, sep)
             # European files (';' between columns) write decimals with ',' and thousands with '.'
             kw = {"sep": sep, "decimal": ",", "thousands": "."} if sep == ";" else {"sep": sep}
             try:
-                df = pd.read_csv(path, encoding=enc, **kw)
+                df = pd.read_csv(path, encoding=enc, skiprows=skip, **kw)
             except pd.errors.ParserError:
-                df = pd.read_csv(path, encoding=enc, sep=sep, engine="python", on_bad_lines="skip", **{
-                    k: v for k, v in kw.items() if k != "sep"})
+                df = pd.read_csv(path, encoding=enc, skiprows=skip, engine="python", on_bad_lines="skip", **kw)
             break
         if df is None:
             raise err
     df.columns = [str(c).replace("\ufeff", "").strip() for c in df.columns]
-    df = df.loc[:, [not (str(c).startswith("Unnamed:") and df[c].isna().all()) for c in df.columns]]
+    names = list(df.columns)
+    mangled = lambda c: re.fullmatch(r"(.+)\.(\d+)", c)              # pandas renames a repeated 'X' to 'X.1'
+    dup = sorted({c for c in names if names.count(c) > 1}
+                 | {mangled(c).group(1) for c in names if mangled(c) and mangled(c).group(1) in names})
+    if dup:
+        log(f"  {os.path.basename(path)}: several columns named {dup[:4]}: the first of each is used")
+        keep = [names.index(c) == i and not (mangled(c) and mangled(c).group(1) in names) for i, c in enumerate(names)]
+        df = df.loc[:, keep]
+    df = df.loc[:, [not ((str(c).startswith("Unnamed:") or str(c) in ("", "nan")) and df[c].isna().all())
+                    for c in df.columns]]
+    if len(df.columns) and all(str(c).startswith("Unnamed:") or str(c).strip() == "" for c in df.columns[1:2]) \
+            and str(df.columns[0]).startswith("Unnamed:") and df.iloc[:, 0].astype(str).str.fullmatch(r"\d+").all():
+        df = df.iloc[:, 1:]                                 # the row numbers pandas writes (to_csv with index)
+    elif len(df.columns) and str(df.columns[0]).startswith("Unnamed:") and \
+            pd.Series(df.iloc[:, 0]).dropna().astype(str).str.fullmatch(r"\d+").all() and len(df.columns) > 2:
+        df = df.iloc[:, 1:]
     df = df.dropna(how="all").reset_index(drop=True)
     for c in df.columns:
         if _numberish(df[c]):
@@ -98,37 +182,150 @@ def read_table(path, sheet=None):
     return df
 
 
+def _read_excel(path, sheet, old=False):
+    """An Excel sheet with the title rows above its header skipped (see read_table)."""
+    try:
+        if sheet is not None:
+            raw = {sheet: pd.read_excel(path, sheet_name=sheet, header=None)}
+        else:
+            raw = pd.read_excel(path, sheet_name=None, header=None)
+    except ImportError as e:
+        if old:
+            raise ValueError(f"{os.path.basename(path)} is an old Excel file (.xls): open it in Excel and save it as "
+                             ".xlsx or .csv") from e
+        raise
+    name, grid = None, None
+    if sheet is None and {"macro_names", "concepts"} & {str(k).lower() for k in raw}:
+        raw = {k: v for k, v in list(raw.items())[:1]}        # a literature master: its own reader picks sheets
+    for k, g in raw.items():                                # the first sheet with a table (2+ columns, 3+ rows)
+        g = g.dropna(how="all").dropna(axis=1, how="all")
+        if g.shape[1] >= 2 and (g.notna().sum(axis=1) >= 2).sum() >= 3:
+            name, grid = k, g
+            break
+    if grid is None:
+        name, grid = next(iter(raw.items()))
+        grid = grid.dropna(how="all")
+    if sheet is None and name != next(iter(raw)):
+        log(f"  {os.path.basename(path)}: the table is on sheet '{name}' (the first sheet has none)")
+    if not len(grid):
+        return pd.DataFrame()
+    counts = grid.notna().sum(axis=1)
+    width = int(counts.max())
+    hdr = next(i for i, c in counts.items() if c >= max(2, 0.8 * width))   # title rows have one or two cells
+    body = grid.loc[hdr:].iloc[1:]
+    cols = [str(c) if pd.notna(c) else f"Unnamed: {j}" for j, c in enumerate(grid.loc[hdr])]
+    out = pd.DataFrame(body.values, columns=cols).reset_index(drop=True)
+    return out.infer_objects()
+
+
+def _fields(lines, sep):
+    """Number of fields in each line, with quoted separators ('"1,234"') not counted."""
+    import csv
+    try:
+        return [len(r) - 1 if r else 0 for r in csv.reader(lines, delimiter=sep)]
+    except csv.Error:
+        return [ln.count(sep) for ln in lines]
+
+
 def _separator(text):
-    """The column separator of a CSV: the one that splits the first lines into the same number of columns."""
-    lines = [ln for ln in text.splitlines()[:30] if ln.strip()]
+    """The column separator of a CSV: the one that splits most of the first lines into the same number of columns
+    (title lines above the header have fewer)."""
+    lines = [ln for ln in text.splitlines()[:40] if ln.strip()]
     best, score = ",", -1
     for sep in (",", ";", "\t", "|"):
-        counts = [ln.count(sep) for ln in lines]
-        if not counts or counts[0] == 0:
+        counts = _fields(lines, sep)
+        if not counts:
             continue
-        same = sum(c == counts[0] for c in counts) / len(counts)
-        sc = same * 10 + min(counts[0], 50) / 50 + (0.5 if sep != "," else 0)   # a real ';' beats commas in numbers
-        if same >= 0.8 and sc > score:
+        modal = max(set(counts), key=counts.count)
+        if modal == 0:
+            continue
+        same = sum(c == modal for c in counts) / len(counts)
+        sc = same * 10 + min(modal, 50) / 50 + (0.5 if sep != "," else 0)   # a real ';' beats commas in numbers
+        if same >= 0.6 and sc > score:
             best, score = sep, sc
     return best
+
+
+def _header_line(text, sep):
+    """How many lines to skip before the header: title lines (fewer separators than the table) at the top."""
+    lines = text.splitlines()[:40]
+    each = _fields(lines, sep)
+    counts = [c for c, ln in zip(each, lines) if ln.strip()]
+    if not counts:
+        return 0
+    modal = max(set(counts), key=counts.count)
+    for i, (ln, c) in enumerate(zip(lines, each)):
+        if ln.strip() and c >= modal:
+            return i
+    return 0
+
+
+_MONTHS = {m: i for i, m in enumerate(["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV",
+                                        "DEC"], 1)}
+_QPATTERNS = [(re.compile(r"^(\d{4})\s*[-/:. ]?\s*[QT]\s*([1-4])$"), "yq"),       # 2020Q1 2020-Q1 2020 T1
+              (re.compile(r"^[QT]([1-4])\s*[-/:. ]?\s*(\d{4})$"), "qy"),            # Q1 2020 Q1-2020 T1/2020
+              (re.compile(r"^([1-4])\s*[QT]\s*[-/ ]?\s*(\d{4})$"), "qy"),          # 1Q2020 1Q 2020
+              (re.compile(r"^(\d{4})\s*[:]\s*0?([1-4])$"), "yq"),                  # 2020:1 2020:01
+              (re.compile(r"^(\d{4})\.([1-4])$"), "yq"),                            # 2020.1 (text)
+              (re.compile(r"^[QT]([1-4])\s*[-/:' ]?\s*'?(\d{2})$"), "qyy"),        # Q1 20 Q1-20 Q1'20
+              (re.compile(r"^([1-4])\s*[QT]\s*[-/ ']?\s*'?(\d{2})$"), "qyy"),     # 1Q20 1Q'20
+              (re.compile(r"^'?(\d{2})\s*[-/ ]?\s*[QT]([1-4])$"), "yyq"),          # 20Q1 '20 Q1
+              (re.compile(r"^([A-Z]{3})[A-Z]*\.?\s*[-/ ']\s*'?(\d{2})$"), "myy")]  # Mar-20 MAR 20 March'20
+
+
+def _year2(yy):
+    """Two-digit year: 00-68 -> 2000s, 69-99 -> 1900s (the usual rule)."""
+    yy = int(yy)
+    return 2000 + yy if yy < 69 else 1900 + yy
+
+
+def _quarter_label(x):
+    """'2020Q1'-style label of one quarter written in a common way, or None (then the general date reader)."""
+    for rx, kind in _QPATTERNS:
+        m = rx.match(x)
+        if not m:
+            continue
+        a, b = m.group(1), m.group(2)
+        if kind == "yq":
+            return f"{a}Q{b}"
+        if kind == "qy":
+            return f"{b}Q{a}"
+        if kind == "qyy":
+            return f"{_year2(b)}Q{a}"
+        if kind == "yyq":
+            return f"{_year2(a)}Q{b}"
+        if kind == "myy" and a in _MONTHS:
+            return f"{_year2(b)}Q{(_MONTHS[a] - 1) // 3 + 1}"
+    return None
 
 
 def parse_quarters(values):
     """Dates or quarter labels -> quarterly PeriodIndex, NaT where a value is not a date (a footnote, a blank).
 
-    Reads '2020Q1', '2020 Q1', '2020-Q1', 'Q1 2020', 'Q1-2020', '2020-03-31', '31/03/2020', 'Mar 2020', '2020-03',
-    datetimes and Excel date numbers.
+    Reads '2020Q1', '2020 Q1', '2020-Q1', 'Q1 2020', 'Q1-2020', '1Q2020', '2020:1', '2020.1', 'Q1 20', '1Q20', '20Q1',
+    'T1 2020' (French), '2020-03-31', '31/03/2020', '31.03.2020', 'Mar 2020', 'Mar-20', '2020-03', 20200331,
+    datetimes and Excel date numbers. Two-digit years: 00-68 are 2000s, 69-99 1900s. A date read outside
+    1900-2100 is treated as unreadable (rather than misread).
     """
     s = pd.Series(values)
     if pd.api.types.is_datetime64_any_dtype(s):
         return pd.PeriodIndex(s, freq="Q")
+    if pd.api.types.is_numeric_dtype(s) and s.notna().any() and years_only(s):
+        return pd.PeriodIndex([pd.NaT] * len(s), freq="Q")
     if pd.api.types.is_numeric_dtype(s) and s.dropna().between(20000, 80000).all() and s.notna().any():
         return pd.PeriodIndex(pd.to_datetime(s, unit="D", origin="1899-12-30"), freq="Q")   # Excel date numbers
-    t = s.astype(str).str.strip().str.upper()
-    q = t.str.extract(r"^(\d{4})\s*[-/ ]?\s*Q([1-4])$")
-    q2 = t.str.extract(r"^Q([1-4])\s*[-/ ]?\s*(\d{4})$")
-    lab = pd.Series([f"{a}Q{b}" if isinstance(a, str) else (f"{d}Q{c}" if isinstance(c, str) else None)
-                     for a, b, c, d in zip(q[0], q[1], q2[0], q2[1])], index=t.index)
+    if pd.api.types.is_numeric_dtype(s) and s.notna().any():
+        v = s.dropna().astype(float)
+        frac = (v - np.floor(v)) * 10
+        if v.between(1900, 2100).all() and (np.abs(frac - frac.round()) < 1e-6).all() and frac.round().between(1, 4).all():
+            # 2000.1, 2000.2 ... saved as numbers: year.quarter
+            out = [pd.Period(f"{int(np.floor(x))}Q{int(round((x - np.floor(x)) * 10))}", freq="Q") if pd.notna(x)
+                   else pd.NaT for x in s]
+            return pd.PeriodIndex(out, freq="Q")
+    t = s.astype(str).str.strip().str.upper().str.replace("’", "'", regex=False)
+    years = t.str.fullmatch(r"(19|20|21)\d{2}(\.0)?").fillna(False).astype(bool)   # a year alone is not a quarter
+    t = t.where(~years, "")
+    lab = pd.Series([_quarter_label(x) if isinstance(x, str) else None for x in t], index=t.index, dtype=object)
     out = pd.Series(pd.NaT, index=t.index, dtype=object)
     if lab.notna().any():
         out[lab.notna()] = [pd.Period(x, freq="Q") for x in lab[lab.notna()]]
@@ -138,14 +335,36 @@ def parse_quarters(values):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             d = pd.to_datetime(t[rest], errors="coerce", format="mixed", dayfirst=False)
-            slash = t[rest].str.match(r"^\d{1,2}/\d{1,2}/\d{4}$")
-            if slash.any():                           # 31/03/2020: day first when the first number is > 12
-                first = t[rest][slash].str.split("/").str[0].astype(int)
-                if (first > 12).any():
-                    d[slash] = pd.to_datetime(t[rest][slash], errors="coerce", dayfirst=True)
+            slash = t[rest].str.match(r"^\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}$")
+            if slash.any():                           # 31/03/2020, 31.03.2020: day first when a first number is > 12
+                parts = t[rest][slash].str.split(r"[/.-]", regex=True)
+                first, second = parts.str[0].astype(int), parts.str[1].astype(int)
+                txt = t[rest][slash].str.replace(r"[.-]", "/", regex=True)
+                mf = pd.to_datetime(txt, errors="coerce", dayfirst=False, format="mixed")
+                df_ = pd.to_datetime(txt, errors="coerce", dayfirst=True, format="mixed")
+                if (first > 12).any():                # 31/03/2020
+                    d[slash] = df_
+                elif (second > 12).any():             # 03/31/2020
+                    d[slash] = mf
+                else:                                 # 01/04/2020: the reading that gives distinct quarters
+                    nq = lambda x: pd.PeriodIndex(x.dropna(), freq="Q").nunique()
+                    d[slash] = df_ if nq(df_) > nq(mf) else mf
+            d = d.where((d.dt.year >= 1900) & (d.dt.year <= 2100))    # 'Mar-01' must not become the year 1
         ok = d.notna()
         out[d[ok].index] = list(pd.PeriodIndex(d[ok], freq="Q"))
     return pd.PeriodIndex([x if isinstance(x, pd.Period) else pd.NaT for x in out], freq="Q")
+
+
+def years_only(values):
+    """True when (nearly) every date is a year alone (2000, '2001'): annual data, or the quarter in another column."""
+    t = pd.Series(values).dropna().astype(str).str.strip()
+    t = t[~t.str.lower().isin(_MISSING)]
+    return bool(len(t)) and t.str.fullmatch(r"(19|20|21)\d{2}(\.0)?").mean() >= 0.8
+
+
+YEARS_MSG = ("the dates are years alone (e.g. {ex}): the project needs one row per quarter. If the quarter is in "
+             "another column (Year and Quarter), combine them into one date column such as 2020Q1; annual data "
+             "cannot be used")
 
 
 def to_quarters(values):
@@ -154,6 +373,8 @@ def to_quarters(values):
     Raises:
         ValueError: values that are not dates, with examples (drop_undated() removes footnote rows first).
     """
+    if years_only(values):
+        raise ValueError(YEARS_MSG.format(ex=pd.Series(values).dropna().astype(str).head(2).tolist()))
     p = parse_quarters(values)
     if p.isna().any():
         bad = pd.Series(values)[np.asarray(p.isna())].astype(str).head(3).tolist()
@@ -170,6 +391,8 @@ def drop_undated(df, date_col, label, log=None):
     """
     if date_col not in df.columns:
         return df
+    if years_only(df[date_col]):
+        raise ValueError(f"{label}: " + YEARS_MSG.format(ex=df[date_col].dropna().astype(str).head(2).tolist()))
     p = parse_quarters(df[date_col])
     bad = np.asarray(p.isna())
     if bad.all() or bad.mean() > 0.5:
@@ -299,6 +522,78 @@ def load_macro(cfg):
             log(f"  macro file '{name}': {int(df.index.duplicated().sum())} repeated quarter(s): the last row is used")
             df = df[~df.index.duplicated(keep="last")]
         out[name] = df.sort_index()
+    return align_scenarios(out, cfg)
+
+
+def _norm_name(c):
+    return re.sub(r"[\s_]+", " ", str(c)).strip().lower()
+
+
+def align_scenarios(macro, cfg):
+    """Make every scenario match the base scenario, the way people save scenario files (each step is said):
+
+    - columns named with other capitals or spaces are matched to the base scenario's names;
+    - a series the scenario lacks is taken from the base scenario (better than losing every model that uses it);
+    - the history (quarters up to sample.hist_end) the scenario lacks - files that hold only the forecast
+      quarters - is taken from the base scenario: history is the same in every scenario;
+    - holes between values in the forecast quarters are interpolated, and a series that ends before the others
+      is held at its last value.
+
+    Args:
+        macro: {scenario: DataFrame}. cfg: configuration.
+
+    Returns:
+        {scenario: DataFrame}.
+    """
+    if not macro:
+        return macro
+    bname = cfg["data"]["macro"].get("base_scenario") or next(iter(macro))
+    base = macro.get(bname, next(iter(macro.values())))
+    try:
+        he = pd.Period(str(cfg["sample"]["hist_end"]), freq="Q")
+    except Exception:                                       # noqa: BLE001 - 'auto' or unset: the base's history
+        he = None
+    bnorm = {_norm_name(c): c for c in base.columns}
+    out = {}
+    for name, df in macro.items():
+        df = df.copy()
+        if name != bname:
+            ren = {c: bnorm[_norm_name(c)] for c in df.columns if c not in base.columns and _norm_name(c) in bnorm}
+            if ren:
+                log(f"  scenario '{name}': {len(ren)} column(s) matched to the base scenario's names (capitals / "
+                    f"spaces differ, e.g. '{next(iter(ren))}')")
+                df = df.rename(columns=ren)
+                df = df.loc[:, ~df.columns.duplicated()]
+            hist_q = base.index[base.index <= he] if he is not None else base.index[base.index < df.index.min()]
+            lack = hist_q.difference(df.index)
+            if len(lack):
+                log(f"  scenario '{name}': its file has no rows for {len(lack)} history quarter(s) ({lack[0]}-"
+                    f"{lack[-1]}): the base scenario's history is used (history is the same in every scenario)")
+                df = df.reindex(df.index.union(lack).sort_values())
+                have = [c for c in base.columns if c in df.columns]
+                df.loc[lack, have] = base.loc[lack, have]
+            miss = [c for c in base.columns if c not in df.columns]
+            if miss:
+                log(f"  scenario '{name}': {len(miss)} series of the base scenario are not in its file (e.g. "
+                    f"{miss[:2]}): the base scenario's path is used for them")
+                df = pd.concat([df, base[miss].reindex(df.index.union(base.index))], axis=1)
+            if he is not None:                              # empty history cells: the base's values
+                h = df.index[df.index <= he]
+                common = [c for c in base.columns if c in df.columns]
+                df.loc[h, common] = df.loc[h, common].fillna(base.reindex(h)[common])
+        df = df.sort_index()
+        if he is not None and (df.index > he).any():
+            fut = df.index > he
+            f = df.loc[fut]
+            before = int(f.isna().sum().sum())
+            if before:
+                filled = df.interpolate(limit_area="inside").ffill().loc[fut]
+                got = int(before - filled.isna().sum().sum())
+                if got:
+                    log(f"  scenario '{name}': {got} empty value(s) in the forecast quarters filled (between values: "
+                        "interpolated; after a series' last value: held at it)")
+                df.loc[fut] = filled
+        out[name] = df
     return out
 
 
@@ -317,7 +612,7 @@ def load_metadata(cfg):
     _need(df, list(cmap.values()), "metadata file")
     df = df.rename(columns={v: k for k, v in cmap.items()})[list(cmap.keys())]
     df["mnemonic"] = df["mnemonic"].astype(str)
-    df["expected_sign"] = pd.to_numeric(df["expected_sign"], errors="coerce").fillna(0).astype(int)
+    df["expected_sign"] = signs(df["expected_sign"]).fillna(0).astype(int)
     df["transform"] = df["transform"].astype(str).str.lower().str.strip()
     for c in ("description", "geography", "theme"):
         df[c] = df[c].fillna("").astype(str)

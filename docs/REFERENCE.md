@@ -66,6 +66,7 @@ The searchable version with examples from the last run is `docs/reference.html`.
 - [src/utils/target.py](#srcutilstargetpy)
 - [src/utils/zeros.py](#srcutilszerospy)
 - [src/validation/oos.py](#srcvalidationoospy)
+- [src/validation/plausible.py](#srcvalidationplausiblepy)
 - [src/validation/vintages.py](#srcvalidationvintagespy)
 - [tools/check_config.py](#toolscheckconfigpy)
 - [tools/doctor.py](#toolsdoctorpy)
@@ -139,7 +140,7 @@ The full pipeline: data -> features -> both selection approaches -> model zoo ->
 
 **Config:** `approaches`, `cache.dir`, `cache.enabled`, `data.bank.target_column`, `en_first.stability.threshold`, `features.deflator`, `impact`, `literature`, `models.horizon_combination`, `out_dir`, `run_name`, `sample.horizon`, `sample.report_horizons`, `save`
 
-**Calls:** `financial_value`, `all_features`, `candidate_forms`, `run`, `evaluate`, `horizon_summary`, `assess`, `skip`, `buckets`, `by_horizon`, `combine`, `describe`, `final_choice`, `scenarios`, `build`, `selection_info`, `wanted`, `has_formula`, `write`, `best_per_family`, `chart_family_bars`, `chart_horizon`, `chart_regimes`, `chart_scenarios`, `chart_stability`, `scenario_models`, `summary_md`, `write_tables`, `score`, `why_text`, `StepCache`, `StepCache.write_manifest`, `hash_code`, `hash_frame`, `hash_obj`, `Context`, `log`, `step`, `save_all`, `snapshot`
+**Calls:** `financial_value`, `all_features`, `candidate_forms`, `run`, `evaluate`, `horizon_summary`, `assess`, `skip`, `buckets`, `by_horizon`, `combine`, `describe`, `final_choice`, `scenarios`, `build`, `selection_info`, `wanted`, `has_formula`, `write`, `best_per_family`, `chart_family_bars`, `chart_horizon`, `chart_regimes`, `chart_scenarios`, `chart_stability`, `scenario_models`, `summary_md`, `write_tables`, `score`, `why_text`, `StepCache`, `StepCache.write_manifest`, `hash_code`, `hash_frame`, `hash_obj`, `Context`, `log`, `step`, `save_all`, `snapshot`, `flag`
 
 **Called by:** `main`
 
@@ -1410,7 +1411,7 @@ Draw every impact chart that has data.
 
 **Calls:** `attribution`, `response_paths`, `sensitivity`
 
-**Called by:** `card_text`, `run`, `scenarios`, `MarkovSwitchingARDL._start_state`, `MarkovSwitchingARDL.fit`, `twins`, `build`, `Story.s_scen_check`, `score`, `SURStructure.forecast`, `_split_args`, `_write_if_changed`, `find_member`, `main`
+**Called by:** `card_text`, `run`, `scenarios`, `MarkovSwitchingARDL._start_state`, `MarkovSwitchingARDL.fit`, `twins`, `build`, `Story.s_scen_check`, `score`, `SURStructure.forecast`, `_split_args`, `read_table`, `_clean`, `_write_if_changed`, `find_member`, `main`
 
 <sub>src/impact/charts.py:120</sub>
 
@@ -4516,7 +4517,7 @@ True for yes/true/1/y (any case), as used in the include and core columns.
 
 **Called by:** `read_workbook`
 
-<sub>src/models/literature.py:24</sub>
+<sub>src/models/literature.py:26</sub>
 
 ### `_settings_value`
 
@@ -4534,7 +4535,7 @@ A settings cell as text ('' for empty).
 
 **Called by:** `read_workbook`
 
-<sub>src/models/literature.py:56</sub>
+<sub>src/models/literature.py:58</sub>
 
 ### `read_workbook`
 
@@ -4553,11 +4554,11 @@ Sheets: "models" (one row per driver of each published model, with its expected 
 
 **Returns:** (models, concepts) or, with full=True, a dict with models, concepts, settings (dict) and references.
 
-**Calls:** `_settings_value`, `_yes`, `legacy_columns`
+**Calls:** `_settings_value`, `_yes`, `legacy_columns`, `parse_sign`, `signs`
 
 **Called by:** `load_config`, `check`, `main`, `propose`
 
-<sub>src/models/literature.py:68</sub>
+<sub>src/models/literature.py:70</sub>
 
 ### `clean_settings`
 
@@ -4575,7 +4576,7 @@ Tidy the settings sheet: text values, and Excel's TRUE/FALSE or yes/no read the 
 
 **Called by:** `apply_settings`, `check`
 
-<sub>src/models/literature.py:133</sub>
+<sub>src/models/literature.py:135</sub>
 
 ### `apply_settings`
 
@@ -4596,7 +4597,7 @@ Put the workbook's settings into the configuration (literature.ecm, channels, si
 
 **Called by:** `load_config`
 
-<sub>src/models/literature.py:168</sub>
+<sub>src/models/literature.py:170</sub>
 
 ### `write_workbook`
 
@@ -4614,11 +4615,11 @@ Write the literature workbook (sheets models, concepts, settings, references, ho
 | `settings` | `None` | dict setting -> value (None = defaults). |
 | `references` | `None` | references table (None = the example's). |
 
-**Calls:** `parse_feature`
+**Calls:** `parse_feature`, `signs`
 
 **Called by:** `main`, `write_config`
 
-<sub>src/models/literature.py:191</sub>
+<sub>src/models/literature.py:193</sub>
 
 ### `legacy_columns`
 
@@ -4634,7 +4635,7 @@ Accept workbooks where the series column has its older name ('moodys_name').
 
 **Called by:** `load`, `read_workbook`
 
-<sub>src/models/literature.py:242</sub>
+<sub>src/models/literature.py:244</sub>
 
 ### `load`
 
@@ -4650,11 +4651,11 @@ The table with two helper columns: active (included and mapped) and mnemonic.
 
 **Config:** `literature`
 
-**Calls:** `legacy_columns`
+**Calls:** `legacy_columns`, `signs`
 
 **Called by:** `Context.__init__`, `check`, `main`
 
-<sub>src/models/literature.py:249</sub>
+<sub>src/models/literature.py:251</sub>
 
 ### `resolve`
 
@@ -4671,7 +4672,7 @@ concept_id -> series name (None if switched off or not mapped); anything else is
 
 **Called by:** `resolve_variable`, `resolve_feature`, `build`, `same_growth_models`
 
-<sub>src/models/literature.py:270</sub>
+<sub>src/models/literature.py:277</sub>
 
 ### `resolve_feature`
 
@@ -4690,7 +4691,7 @@ resolve_feature(name, table)
 
 **Called by:** `build`, `literature_models`, `resolve_focus`
 
-<sub>src/models/literature.py:282</sub>
+<sub>src/models/literature.py:289</sub>
 
 ### `apply_signs`
 
@@ -4710,7 +4711,7 @@ Set the metadata expected sign from the table for mapped series; excluded concep
 
 **Called by:** `Context.__init__`
 
-<sub>src/models/literature.py:296</sub>
+<sub>src/models/literature.py:303</sub>
 
 ### `channels`
 
@@ -4728,7 +4729,7 @@ Concepts as channels for the 'theory channels, data measures' hybrid (theme from
 
 **Called by:** `build`
 
-<sub>src/models/literature.py:317</sub>
+<sub>src/models/literature.py:324</sub>
 
 ### `long_run`
 
@@ -4744,7 +4745,7 @@ Long-run (error-correction) regressors: active concepts with a long_run_form.
 
 **Called by:** `build`
 
-<sub>src/models/literature.py:335</sub>
+<sub>src/models/literature.py:342</sub>
 
 ### `status`
 
@@ -4762,7 +4763,7 @@ The table as a report: is each concept switched on, mapped, found in the data, a
 
 **Called by:** `build`
 
-<sub>src/models/literature.py:348</sub>
+<sub>src/models/literature.py:355</sub>
 
 
 ## src/models/ml.py
@@ -8173,7 +8174,7 @@ With few forecast origins the longest horizon that has errors can fall between t
 
 **Called by:** `best_per_family`, `scenario_models`
 
-<sub>src/reporting/report.py:60</sub>
+<sub>src/reporting/report.py:63</sub>
 
 ### `best_per_family`
 
@@ -8192,7 +8193,7 @@ AR(1) plus the most accurate model of every other family (for charts that cannot
 
 **Called by:** `run`, `run`, `chart_oos`
 
-<sub>src/reporting/report.py:79</sub>
+<sub>src/reporting/report.py:82</sub>
 
 ### `scenario_models`
 
@@ -8211,7 +8212,7 @@ Models shown in the scenario chart: the data-driven ones and the best literature
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:90</sub>
+<sub>src/reporting/report.py:93</sub>
 
 ### `chart_horizon`
 
@@ -8229,7 +8230,7 @@ Line chart of balance error by quarters ahead, one line per model, coloured by f
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:104</sub>
+<sub>src/reporting/report.py:107</sub>
 
 ### `chart_family_bars`
 
@@ -8249,7 +8250,7 @@ Average balance error over 1..h quarters for every model, grouped by family; one
 
 **Called by:** `run`, `run`
 
-<sub>src/reporting/report.py:125</sub>
+<sub>src/reporting/report.py:128</sub>
 
 ### `chart_window_check`
 
@@ -8267,7 +8268,7 @@ Each model's out-of-sample error with the main estimation window and with the ot
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:156</sub>
+<sub>src/reporting/report.py:159</sub>
 
 ### `chart_scenarios`
 
@@ -8286,7 +8287,7 @@ Balance paths under each scenario, one panel per model.
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:189</sub>
+<sub>src/reporting/report.py:192</sub>
 
 ### `chart_stability`
 
@@ -8305,7 +8306,7 @@ Bar chart of Elastic Net stability-selection frequencies.
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:215</sub>
+<sub>src/reporting/report.py:218</sub>
 
 ### `summary_md`
 
@@ -8330,7 +8331,7 @@ Write the run summary (summary.md): settings, chosen drivers, comparison and dia
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:235</sub>
+<sub>src/reporting/report.py:238</sub>
 
 ### `chart_oos`
 
@@ -8351,7 +8352,7 @@ Out-of-sample error by horizon: AR(1), the best model of each family, and the lo
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:264</sub>
+<sub>src/reporting/report.py:267</sub>
 
 ### `chart_driver_timeline`
 
@@ -8370,7 +8371,7 @@ Which drivers each approach picks at each out-of-sample origin (dot chart).
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:289</sub>
+<sub>src/reporting/report.py:292</sub>
 
 ### `chart_holdout`
 
@@ -8389,7 +8390,7 @@ Holdout chart: actual balance and each model's forecast of the last 12 quarters.
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:319</sub>
+<sub>src/reporting/report.py:322</sub>
 
 ### `chart_regimes`
 
@@ -8409,7 +8410,7 @@ Regimes over history: target growth on top, then each regime-switching model's r
 
 **Called by:** `run`
 
-<sub>src/reporting/report.py:350</sub>
+<sub>src/reporting/report.py:353</sub>
 
 
 ## src/reporting/story_html.py
@@ -11078,7 +11079,7 @@ For each identity (total = sum of parts): forecast the total on its own (single-
 
 **Called by:** `run`
 
-<sub>src/system/run.py:1036</sub>
+<sub>src/system/run.py:1045</sub>
 
 ### `_summary`
 
@@ -11096,7 +11097,7 @@ _summary(sd, run_name, tables, LB, rec=None)
 
 **Called by:** `run`
 
-<sub>src/system/run.py:1124</sub>
+<sub>src/system/run.py:1133</sub>
 
 
 ## src/system/structure.py
@@ -11467,6 +11468,8 @@ Create the cache.
 | `force` | `False` | recompute every step. |
 | `force_steps` | `()` | step names to recompute. |
 
+**Calls:** `remove`
+
 <sub>src/utils/cache.py:121</sub>
 
 ### `StepCache.run`
@@ -11484,9 +11487,9 @@ Return fn()'s result, from cache when the fingerprint is unchanged.
 | `fn` |  | function computing the result. |
 | `log` | `print` | function used to print progress messages. |
 
-**Calls:** `hash_obj`, `log`
+**Calls:** `remove`, `hash_obj`, `log`
 
-<sub>src/utils/cache.py:135</sub>
+<sub>src/utils/cache.py:144</sub>
 
 ### `StepCache.write_manifest`
 
@@ -11505,7 +11508,7 @@ Save this run's fingerprints and report which components changed since the previ
 
 **Called by:** `run`
 
-<sub>src/utils/cache.py:162</sub>
+<sub>src/utils/cache.py:187</sub>
 
 
 ## src/utils/config.py
@@ -11553,23 +11556,40 @@ Recursively merge a user config over the defaults (user values win).
 
 <sub>src/utils/config.py:125</sub>
 
+### `_outside_project`
+
+```python
+_outside_project()
+```
+
+True for a config kept in your own folder: anywhere but the project folder and its config/ folder.
+
+**Called by:** `_path`
+
+<sub>src/utils/config.py:143</sub>
+
 ### `_path`
 
 ```python
-_path(p)
+_path(p, output=False)
 ```
 
-Resolve a path relative to the project folder.
+Resolve a relative path.
+
+A config in the project's config/ folder: paths are relative to the project folder. A config in your own folder (anywhere else): relative to that folder. An input file not found there is looked for in the other one, then in the current folder.
 
 | argument | default | meaning |
 |---|---|---|
 | `p` |  | path or None. |
+| `output` | `False` | an output / cache folder rather than an input file. |
 
 **Returns:** absolute path or None.
 
+**Calls:** `_outside_project`
+
 **Called by:** `load_config`
 
-<sub>src/utils/config.py:140</sub>
+<sub>src/utils/config.py:153</sub>
 
 ### `_norm`
 
@@ -11585,7 +11605,7 @@ A column name compared without case, spaces, underscores or a byte-order mark.
 
 **Called by:** `_check_columns`
 
-<sub>src/utils/config.py:154</sub>
+<sub>src/utils/config.py:180</sub>
 
 ### `_check_columns`
 
@@ -11601,11 +11621,11 @@ The date, target and bank columns exist in the bank file. A name that differs on
 
 **Config:** `data.bank`
 
-**Calls:** `_norm`, `read_table`
+**Calls:** `_norm`, `parse_quarters`, `read_table`
 
 **Called by:** `load_config`
 
-<sub>src/utils/config.py:160</sub>
+<sub>src/utils/config.py:186</sub>
 
 ### `load_config`
 
@@ -11627,7 +11647,7 @@ Read a YAML config, fill defaults, check required keys and normalise values.
 
 **Called by:** `main`, `main`, `Member.__init__`, `main`, `main`, `make`, `main`, `build_deck`, `main`, `make`, `main`
 
-<sub>src/utils/config.py:191</sub>
+<sub>src/utils/config.py:222</sub>
 
 
 ## src/utils/docs.py
@@ -12337,7 +12357,7 @@ Print a progress message immediately.
 |---|---|---|
 | `msg` |  | text. |
 
-**Called by:** `run`, `financial_value`, `run`, `attach`, `build`, `member_values`, `transform`, `_chg4`, `run`, `exhaustive_search`, `_ic`, `TobitARDL.fit`, `assess`, `skip`, `long_run_column`, `core_plus_addons`, `apply_signs`, `TimeVaryingARDL._kalman`, `twins`, `build`, `literature_models`, `same_growth_models`, `run`, `run`, `run`, `write`, `Story.s_events`, `make`, `resolve_focus`, `rlasso`, `write`, `VECM._ect`, `VECM.forecast`, `cointegration_tests`, `resolve`, `recommend`, `write`, `_log_samples`, `_stage`, `joint_oos`, `reconcile_all`, `run`, `run_chain`, `target_options`, `select_one`, `StepCache.run`, `StepCache.write_manifest`, `refresh`, `Context.__init__`, `add_constructed`, `drop_duplicates`, `fill_gaps`, `load_bank`, `load_financial`, `load_macro`, `preflight`, `section.__exit__`, `step`, `write_problems`, `save_all`, `save_fitted`, `save_origin_models`, `snapshot`, `_z`, `change`, `growth`, `state`, `target_deflator`, `holdout`, `run_oos`, `load`, `build`, `scenario_paths`, `names_sheet`, `build_deck`, `build_metadata`, `match_concepts`, `propose`, `read_bank`, `read_macro`, `write_config`, `make`, `make_driver`, `main`
+**Called by:** `run`, `financial_value`, `run`, `attach`, `build`, `member_values`, `transform`, `_chg4`, `run`, `exhaustive_search`, `_ic`, `TobitARDL.fit`, `assess`, `skip`, `long_run_column`, `core_plus_addons`, `apply_signs`, `TimeVaryingARDL._kalman`, `twins`, `build`, `literature_models`, `same_growth_models`, `run`, `run`, `run`, `write`, `Story.s_events`, `make`, `resolve_focus`, `rlasso`, `write`, `VECM._ect`, `VECM.forecast`, `cointegration_tests`, `resolve`, `recommend`, `write`, `_log_samples`, `_stage`, `joint_oos`, `reconcile_all`, `run`, `run_chain`, `target_options`, `select_one`, `StepCache.run`, `StepCache.write_manifest`, `refresh`, `Context.__init__`, `_read_excel`, `add_constructed`, `align_scenarios`, `drop_duplicates`, `fill_gaps`, `load_bank`, `load_financial`, `load_macro`, `read_table`, `preflight`, `section.__exit__`, `step`, `write_problems`, `save_all`, `save_fitted`, `save_origin_models`, `snapshot`, `_z`, `change`, `growth`, `state`, `target_deflator`, `holdout`, `run_oos`, `flag`, `load`, `build`, `scenario_paths`, `names_sheet`, `build_deck`, `build_metadata`, `match_concepts`, `propose`, `read_bank`, `read_macro`, `write_config`, `make`, `make_driver`, `main`
 
 <sub>src/utils/io.py:9</sub>
 
@@ -12347,7 +12367,9 @@ Print a progress message immediately.
 to_number(values)
 ```
 
-Numbers written as text -> floats: '1,234.5', '$1,200', '2.5%', '(120)' (negative), ' 12 ', 'n/a' (missing).
+Numbers written as text -> floats.
+
+Reads '1,234.5', '$1,200', 'CAD 1,200', '1'234.5' (Swiss), '1 234,5' (French: space thousands, decimal comma), '2.5%', '(120)' and '120-' (negative), '−120' (Unicode minus), '1.2E+05', '150.2M' / '3.1bn' / '12K' (millions, billions, thousands), ' 12 ', and 'n/a', '#N/A', '#DIV/0!' (missing).
 
 '2.5%' becomes 2.5 (the column keeps its percent units). Values that are not numbers become missing.
 
@@ -12357,9 +12379,45 @@ Numbers written as text -> floats: '1,234.5', '$1,200', '2.5%', '(120)' (negativ
 
 **Returns:** (float Series, number of non-empty values that could not be read)
 
-**Called by:** `run`, `load_bank`, `load_financial`, `load_macro`, `read_table`
+**Called by:** `run`, `_numberish`, `load_bank`, `load_financial`, `load_macro`, `read_table`, `check`
 
-<sub>src/utils/io.py:23</sub>
+<sub>src/utils/io.py:28</sub>
+
+### `parse_sign`
+
+```python
+parse_sign(v)
+```
+
+An expected sign as people type it -> 1, -1 or 0; blank -> NaN.
+
+Reads 1 / -1 / 0, '+' / '-' / '−', 'positive' / 'negative', 'pos' / 'neg', '+1' / '-1' (any case, spaces); anything else ('ambiguous', '?', 'mixed') is 0.
+
+| argument | default | meaning |
+|---|---|---|
+| `v` |  |  |
+
+**Called by:** `read_workbook`, `signs`, `new_macro`
+
+<sub>src/utils/io.py:77</sub>
+
+### `signs`
+
+```python
+signs(values)
+```
+
+parse_sign over a column (a Series of floats: 1, -1, 0 or NaN).
+
+| argument | default | meaning |
+|---|---|---|
+| `values` |  |  |
+
+**Calls:** `parse_sign`
+
+**Called by:** `load`, `read_workbook`, `write_workbook`, `load_metadata`, `_clean`, `check`, `names_sheet`
+
+<sub>src/utils/io.py:100</sub>
 
 ### `_numberish`
 
@@ -12373,9 +12431,11 @@ True for a text column that holds numbers written as text (most non-empty values
 |---|---|---|
 | `col` |  |  |
 
+**Calls:** `to_number`
+
 **Called by:** `read_table`
 
-<sub>src/utils/io.py:44</sub>
+<sub>src/utils/io.py:105</sub>
 
 ### `read_table`
 
@@ -12385,20 +12445,57 @@ read_table(path, sheet=None)
 
 Read a CSV or Excel file, the way people save them.
 
-CSV: UTF-8 (with or without a byte-order mark) or Windows / Latin-1 encodings; comma, semicolon, tab or '|' separators. Both: column names without surrounding spaces; empty rows and columns dropped; numbers written as text ('1,234', '2.5%', '(120)', 'n/a') read as numbers.
+CSV: UTF-8 (with or without a byte-order mark), UTF-16 (Excel's "Unicode text"), Windows / Latin-1 encodings; comma, semicolon, tab or '|' separators; title lines above the header are skipped. Excel: title rows above the header are skipped; with no sheet named, a cover sheet without a table is passed over. A workbook saved with a .csv name is read as a workbook. Both: column names without surrounding spaces; empty rows and columns dropped; numbers written as text ('1,234', '2.5%', '(120)', 'CAD 1,200', '1 234,5', 'n/a') read as numbers.
 
 | argument | default | meaning |
 |---|---|---|
 | `path` |  | file. |
-| `sheet` | `None` | Excel sheet name or index (None = first). |
+| `sheet` | `None` | Excel sheet name or index (None = the first sheet with a table). |
 
 **Returns:** DataFrame.
 
-**Calls:** `_numberish`, `_separator`, `to_number`
+**Calls:** `all`, `_header_line`, `_numberish`, `_read_excel`, `_separator`, `log`, `to_number`
 
 **Called by:** `Story.s_events`, `SystemStory.load`, `_augment`, `run`, `_check_columns`, `load_bank`, `load_financial`, `load_macro`, `load_metadata`, `organic_growth`, `_rename_plain`, `columns`, `_read`, `load`, `names_sheet`, `build_metadata`, `propose`, `read_bank`, `read_macro`, `main`
 
-<sub>src/utils/io.py:56</sub>
+<sub>src/utils/io.py:117</sub>
+
+### `_read_excel`
+
+```python
+_read_excel(path, sheet, old=False)
+```
+
+An Excel sheet with the title rows above its header skipped (see read_table).
+
+| argument | default | meaning |
+|---|---|---|
+| `path` |  | file to write or read. |
+| `sheet` |  |  |
+| `old` | `False` |  |
+
+**Calls:** `log`
+
+**Called by:** `read_table`
+
+<sub>src/utils/io.py:185</sub>
+
+### `_fields`
+
+```python
+_fields(lines, sep)
+```
+
+Number of fields in each line, with quoted separators ('"1,234"') not counted.
+
+| argument | default | meaning |
+|---|---|---|
+| `lines` |  |  |
+| `sep` |  |  |
+
+**Called by:** `_header_line`, `_separator`
+
+<sub>src/utils/io.py:221</sub>
 
 ### `_separator`
 
@@ -12406,15 +12503,70 @@ CSV: UTF-8 (with or without a byte-order mark) or Windows / Latin-1 encodings; c
 _separator(text)
 ```
 
-The column separator of a CSV: the one that splits the first lines into the same number of columns.
+The column separator of a CSV: the one that splits most of the first lines into the same number of columns (title lines above the header have fewer).
 
 | argument | default | meaning |
 |---|---|---|
 | `text` |  |  |
 
+**Calls:** `_fields`
+
 **Called by:** `read_table`
 
-<sub>src/utils/io.py:101</sub>
+<sub>src/utils/io.py:230</sub>
+
+### `_header_line`
+
+```python
+_header_line(text, sep)
+```
+
+How many lines to skip before the header: title lines (fewer separators than the table) at the top.
+
+| argument | default | meaning |
+|---|---|---|
+| `text` |  |  |
+| `sep` |  |  |
+
+**Calls:** `_fields`
+
+**Called by:** `read_table`
+
+<sub>src/utils/io.py:249</sub>
+
+### `_year2`
+
+```python
+_year2(yy)
+```
+
+Two-digit year: 00-68 -> 2000s, 69-99 -> 1900s (the usual rule).
+
+| argument | default | meaning |
+|---|---|---|
+| `yy` |  |  |
+
+**Called by:** `_quarter_label`
+
+<sub>src/utils/io.py:276</sub>
+
+### `_quarter_label`
+
+```python
+_quarter_label(x)
+```
+
+'2020Q1'-style label of one quarter written in a common way, or None (then the general date reader).
+
+| argument | default | meaning |
+|---|---|---|
+| `x` |  |  |
+
+**Calls:** `_year2`
+
+**Called by:** `parse_quarters`
+
+<sub>src/utils/io.py:282</sub>
 
 ### `parse_quarters`
 
@@ -12424,15 +12576,33 @@ parse_quarters(values)
 
 Dates or quarter labels -> quarterly PeriodIndex, NaT where a value is not a date (a footnote, a blank).
 
-Reads '2020Q1', '2020 Q1', '2020-Q1', 'Q1 2020', 'Q1-2020', '2020-03-31', '31/03/2020', 'Mar 2020', '2020-03', datetimes and Excel date numbers.
+Reads '2020Q1', '2020 Q1', '2020-Q1', 'Q1 2020', 'Q1-2020', '1Q2020', '2020:1', '2020.1', 'Q1 20', '1Q20', '20Q1', 'T1 2020' (French), '2020-03-31', '31/03/2020', '31.03.2020', 'Mar 2020', 'Mar-20', '2020-03', 20200331, datetimes and Excel date numbers. Two-digit years: 00-68 are 2000s, 69-99 1900s. A date read outside 1900-2100 is treated as unreadable (rather than misread).
 
 | argument | default | meaning |
 |---|---|---|
 | `values` |  |  |
 
-**Called by:** `drop_undated`, `to_quarters`, `_dates`
+**Calls:** `_quarter_label`, `years_only`
 
-<sub>src/utils/io.py:116</sub>
+**Called by:** `_check_columns`, `drop_undated`, `to_quarters`, `_dates`
+
+<sub>src/utils/io.py:302</sub>
+
+### `years_only`
+
+```python
+years_only(values)
+```
+
+True when (nearly) every date is a year alone (2000, '2001'): annual data, or the quarter in another column.
+
+| argument | default | meaning |
+|---|---|---|
+| `values` |  |  |
+
+**Called by:** `drop_undated`, `parse_quarters`, `to_quarters`, `_dates`
+
+<sub>src/utils/io.py:358</sub>
 
 ### `to_quarters`
 
@@ -12446,11 +12616,11 @@ to_quarters(values)
 |---|---|---|
 | `values` |  |  |
 
-**Calls:** `parse_quarters`
+**Calls:** `parse_quarters`, `years_only`
 
 **Called by:** `Story.s_events`, `SystemStory.load`, `_augment`, `run`, `load_bank`, `load_financial`, `load_macro`, `organic_growth`, `columns`, `_dates`, `_q`, `_table`, `load`, `find_date_column`, `read_bank`, `read_macro`, `main`
 
-<sub>src/utils/io.py:151</sub>
+<sub>src/utils/io.py:370</sub>
 
 ### `drop_undated`
 
@@ -12467,11 +12637,11 @@ Rows whose date cannot be read (footnotes, notes, blank rows at the end) are dro
 | `label` |  |  |
 | `log` | `None` | function used to print progress messages. |
 
-**Calls:** `parse_quarters`
+**Calls:** `parse_quarters`, `years_only`
 
 **Called by:** `_augment`, `run`, `load_bank`, `load_financial`, `load_macro`, `organic_growth`
 
-<sub>src/utils/io.py:165</sub>
+<sub>src/utils/io.py:386</sub>
 
 ### `_need`
 
@@ -12489,7 +12659,7 @@ Raise a clear error if columns are missing from an input file.
 
 **Called by:** `load_bank`, `load_macro`, `load_metadata`, `organic_growth`
 
-<sub>src/utils/io.py:187</sub>
+<sub>src/utils/io.py:410</sub>
 
 ### `load_bank`
 
@@ -12511,7 +12681,7 @@ Load the target as a quarterly series (monthly data: last month of each quarter)
 
 **Called by:** `Context.__init__`, `main`
 
-<sub>src/utils/io.py:198</sub>
+<sub>src/utils/io.py:421</sub>
 
 ### `fill_gaps`
 
@@ -12531,7 +12701,7 @@ Quarters missing inside a quarterly series filled by interpolation: geometric wh
 
 **Called by:** `load_bank`
 
-<sub>src/utils/io.py:239</sub>
+<sub>src/utils/io.py:462</sub>
 
 ### `organic_growth`
 
@@ -12552,7 +12722,7 @@ y_t = ln((L_t - A_t) / L_{t-1}) for a dlog target, (L_t - A_t) - L_{t-1} for a d
 
 **Called by:** `Context.__init__`, `main`
 
-<sub>src/utils/io.py:263</sub>
+<sub>src/utils/io.py:486</sub>
 
 ### `load_macro`
 
@@ -12570,11 +12740,50 @@ Load every scenario file.
 
 **Config:** `data.macro.date_column`, `data.macro.scenarios`, `data.macro.sheet`
 
-**Calls:** `_need`, `drop_undated`, `log`, `read_table`, `to_number`, `to_quarters`
+**Calls:** `_need`, `align_scenarios`, `drop_undated`, `log`, `read_table`, `to_number`, `to_quarters`
 
 **Called by:** `Context.__init__`, `main`
 
-<sub>src/utils/io.py:280</sub>
+<sub>src/utils/io.py:503</sub>
+
+### `_norm_name`
+
+```python
+_norm_name(c)
+```
+
+| argument | default | meaning |
+|---|---|---|
+| `c` |  |  |
+
+**Called by:** `align_scenarios`
+
+<sub>src/utils/io.py:528</sub>
+
+### `align_scenarios`
+
+```python
+align_scenarios(macro, cfg)
+```
+
+Make every scenario match the base scenario, the way people save scenario files (each step is said):
+
+- columns named with other capitals or spaces are matched to the base scenario's names; - a series the scenario lacks is taken from the base scenario (better than losing every model that uses it); - the history (quarters up to sample.hist_end) the scenario lacks - files that hold only the forecast quarters - is taken from the base scenario: history is the same in every scenario; - holes between values in the forecast quarters are interpolated, and a series that ends before the others is held at its last value.
+
+| argument | default | meaning |
+|---|---|---|
+| `macro` |  | {scenario: DataFrame}. |
+| `cfg` |  | configuration. |
+
+**Returns:** {scenario: DataFrame}.
+
+**Config:** `data.macro`, `sample.hist_end`
+
+**Calls:** `_norm_name`, `log`
+
+**Called by:** `load_macro`
+
+<sub>src/utils/io.py:532</sub>
 
 ### `load_metadata`
 
@@ -12592,11 +12801,11 @@ Load the variable metadata (description, geography, theme, expected sign) and re
 
 **Config:** `data.metadata.columns`, `data.metadata.file`, `data.metadata.sheet`
 
-**Calls:** `_need`, `read_table`
+**Calls:** `_need`, `read_table`, `signs`
 
 **Called by:** `_outcome_codes`, `Context.__init__`, `main`
 
-<sub>src/utils/io.py:305</sub>
+<sub>src/utils/io.py:600</sub>
 
 ### `load_financial`
 
@@ -12619,7 +12828,7 @@ The financial variables you chose from the bank file (financial.columns): their 
 
 **Called by:** `Context.__init__`
 
-<sub>src/utils/io.py:327</sub>
+<sub>src/utils/io.py:622</sub>
 
 ### `drop_duplicates`
 
@@ -12641,7 +12850,7 @@ A variable listed twice (two metadata rows, or two columns of a scenario file) w
 
 **Called by:** `Context.__init__`
 
-<sub>src/utils/io.py:357</sub>
+<sub>src/utils/io.py:652</sub>
 
 ### `add_constructed`
 
@@ -12663,7 +12872,7 @@ Build the variables listed under data.constructed in every scenario.
 
 **Called by:** `mdf_with`, `Member.panel_with`, `_panel_with`, `Context.__init__`, `main`
 
-<sub>src/utils/io.py:379</sub>
+<sub>src/utils/io.py:674</sub>
 
 ### `Context`
 
@@ -12681,7 +12890,7 @@ Everything both approaches need: target, macro data, metadata, sample indices.
 
 **Called by:** `run`, `run`, `Story.load`, `Member.__init__`, `make`, `main`
 
-<sub>src/utils/io.py:405</sub>
+<sub>src/utils/io.py:700</sub>
 
 ### `Context.__init__`
 
@@ -12699,7 +12908,7 @@ Load and align everything a run needs: target, organic growth, scenarios, metada
 
 **Calls:** `attach`, `apply_signs`, `load`, `add_constructed`, `drop_duplicates`, `load_bank`, `load_financial`, `load_macro`, `load_metadata`, `log`, `organic_growth`, `where`, `form`, `rate_scale`, `resolve`, `set_form`, `set_reference`, `state`, `state_name`, `describe`, `info`
 
-<sub>src/utils/io.py:408</sub>
+<sub>src/utils/io.py:703</sub>
 
 
 ## src/utils/master.py
@@ -12718,9 +12927,30 @@ Every sheet of an Excel file (cached by path and modification time: the master i
 |---|---|---|
 | `path` |  | file to write or read. |
 
+**Calls:** `_clean`
+
 **Called by:** `extract`, `is_master`, `name_map`, `new_macro`, `target_rows`, `targets`
 
-<sub>src/utils/master.py:70</sub>
+<sub>src/utils/master.py:72</sub>
+
+### `_clean`
+
+```python
+_clean(name, df)
+```
+
+A master sheet as people edit it: blank rows dropped, text trimmed, signs typed as '+' / 'negative' read as 1 / -1, exact repeated rows dropped, and a concept (or code) listed twice for a target: the first row.
+
+| argument | default | meaning |
+|---|---|---|
+| `name` |  | display name. |
+| `df` |  |  |
+
+**Calls:** `all`, `signs`
+
+**Called by:** `_sheets`
+
+<sub>src/utils/master.py:88</sub>
 
 ### `_norm`
 
@@ -12734,7 +12964,7 @@ _norm(df)
 
 **Called by:** `extract`, `name_map`, `new_macro`, `target_rows`, `targets`
 
-<sub>src/utils/master.py:88</sub>
+<sub>src/utils/master.py:114</sub>
 
 ### `is_master`
 
@@ -12752,7 +12982,7 @@ True when path is an Excel file whose models or metadata sheet has a 'target' co
 
 **Called by:** `resolve_master`, `apply`, `name_map`, `new_macro`, `resolve`, `target_rows`, `catalog`
 
-<sub>src/utils/master.py:97</sub>
+<sub>src/utils/master.py:123</sub>
 
 ### `targets`
 
@@ -12770,7 +13000,7 @@ The targets in a master file, with what each one has.
 
 **Called by:** `apply`, `catalog`, `main`
 
-<sub>src/utils/master.py:105</sub>
+<sub>src/utils/master.py:131</sub>
 
 ### `name_map`
 
@@ -12789,7 +13019,7 @@ name_map(master=None, names_file=None)
 
 **Called by:** `apply_names`, `apply`, `extract`
 
-<sub>src/utils/master.py:123</sub>
+<sub>src/utils/master.py:149</sub>
 
 ### `rename_expr`
 
@@ -12806,7 +13036,7 @@ Replace master codes inside an expression or name (whole tokens only: letters, d
 
 **Called by:** `_rename_settings`, `rename_config`, `rename_tree`
 
-<sub>src/utils/master.py:149</sub>
+<sub>src/utils/master.py:175</sub>
 
 ### `_rename_meta`
 
@@ -12821,7 +13051,7 @@ _rename_meta(m, names)
 
 **Called by:** `extract`
 
-<sub>src/utils/master.py:158</sub>
+<sub>src/utils/master.py:184</sub>
 
 ### `_rename_concepts`
 
@@ -12836,7 +13066,7 @@ _rename_concepts(c, names)
 
 **Called by:** `_rename_plain`, `extract`
 
-<sub>src/utils/master.py:165</sub>
+<sub>src/utils/master.py:191</sub>
 
 ### `_rename_settings`
 
@@ -12855,7 +13085,7 @@ Series codes written in the settings sheet's values (e.g. ecm_deflator: CPI.ON).
 
 **Called by:** `_rename_plain`, `extract`
 
-<sub>src/utils/master.py:173</sub>
+<sub>src/utils/master.py:199</sub>
 
 ### `_match`
 
@@ -12872,7 +13102,7 @@ The master's spelling of target (case, spaces, hyphens and underscores ignored).
 
 **Called by:** `tr_row`, `_sign_for`, `apply`, `extract`, `guess`, `targets`, `catalog`
 
-<sub>src/utils/master.py:181</sub>
+<sub>src/utils/master.py:207</sub>
 
 ### `guess`
 
@@ -12891,7 +13121,7 @@ The master target a series most likely is: the same name (case, spaces, hyphens 
 
 **Called by:** `apply`
 
-<sub>src/utils/master.py:191</sub>
+<sub>src/utils/master.py:217</sub>
 
 ### `_blank`
 
@@ -12905,7 +13135,7 @@ _blank(v)
 
 **Called by:** `apply`, `new_macro`
 
-<sub>src/utils/master.py:207</sub>
+<sub>src/utils/master.py:233</sub>
 
 ### `target_rows`
 
@@ -12923,7 +13153,7 @@ The target_names sheet: target, your_name, form, units, label, like, new (True f
 
 **Called by:** `resolve_master`, `tr_row`, `apply`, `extract`, `targets`, `catalog`
 
-<sub>src/utils/master.py:211</sub>
+<sub>src/utils/master.py:237</sub>
 
 ### `new_macro`
 
@@ -12937,11 +13167,11 @@ Macro series you added to macro_names (rows whose source is not 'master'): one r
 |---|---|---|
 | `path` |  | file to write or read. |
 
-**Calls:** `_blank`, `_norm`, `_sheets`, `is_master`
+**Calls:** `parse_sign`, `_blank`, `_norm`, `_sheets`, `is_master`
 
 **Called by:** `extract`
 
-<sub>src/utils/master.py:225</sub>
+<sub>src/utils/master.py:251</sub>
 
 ### `_sign_for`
 
@@ -12958,7 +13188,7 @@ _sign_for(row, target)
 
 **Called by:** `extract`
 
-<sub>src/utils/master.py:248</sub>
+<sub>src/utils/master.py:274</sub>
 
 ### `extract`
 
@@ -12981,7 +13211,7 @@ Write one target's workbook and metadata from the master.
 
 **Called by:** `resolve_master`, `apply`, `resolve`, `main`
 
-<sub>src/utils/master.py:261</sub>
+<sub>src/utils/master.py:287</sub>
 
 ### `_write_if_changed`
 
@@ -13000,7 +13230,7 @@ Write the workbook only when its content changed (keeps the file hash, and so th
 
 **Called by:** `_rename_plain`, `extract`
 
-<sub>src/utils/master.py:351</sub>
+<sub>src/utils/master.py:382</sub>
 
 ### `resolve`
 
@@ -13021,7 +13251,7 @@ path if it is an ordinary file; the target's extracted file if path is a master.
 
 **Called by:** `resolve_master`
 
-<sub>src/utils/master.py:367</sub>
+<sub>src/utils/master.py:398</sub>
 
 ### `apply`
 
@@ -13044,7 +13274,7 @@ Resolve literature.master / a master given as literature.workbook or data.metada
 
 **Called by:** `load_config`
 
-<sub>src/utils/master.py:381</sub>
+<sub>src/utils/master.py:412</sub>
 
 ### `rename_config`
 
@@ -13065,7 +13295,7 @@ Master codes named in the config -> your names: deflator, constructed series, sa
 
 **Called by:** `apply_names`, `apply`
 
-<sub>src/utils/master.py:449</sub>
+<sub>src/utils/master.py:480</sub>
 
 ### `_rename_plain`
 
@@ -13087,7 +13317,7 @@ A plain literature workbook and metadata file with the names map applied (writte
 
 **Called by:** `apply`
 
-<sub>src/utils/master.py:462</sub>
+<sub>src/utils/master.py:493</sub>
 
 ### `rename_tree`
 
@@ -13107,7 +13337,7 @@ Master codes -> your names everywhere in a nested config (strings equal to a cod
 
 **Called by:** `apply_names`
 
-<sub>src/utils/master.py:488</sub>
+<sub>src/utils/master.py:519</sub>
 
 ### `write_names`
 
@@ -13124,7 +13354,7 @@ The names map as a CSV (code, your_name), for runs that start from extracted fil
 
 **Called by:** `apply_names`
 
-<sub>src/utils/master.py:502</sub>
+<sub>src/utils/master.py:533</sub>
 
 
 ## src/utils/multi.py
@@ -13254,7 +13484,7 @@ Collects findings and prints them grouped by area.
 
 **Called by:** `check`
 
-<sub>src/utils/preflight.py:18</sub>
+<sub>src/utils/preflight.py:20</sub>
 
 ### `Report.__init__`
 
@@ -13264,7 +13494,7 @@ __init__()
 
 Start an empty report.
 
-<sub>src/utils/preflight.py:21</sub>
+<sub>src/utils/preflight.py:23</sub>
 
 ### `Report.add`
 
@@ -13281,7 +13511,7 @@ Record one finding.
 | `msg` |  | what was found. |
 | `fix` | `''` | how to fix it. |
 
-<sub>src/utils/preflight.py:25</sub>
+<sub>src/utils/preflight.py:27</sub>
 
 ### `Report.errors`
 
@@ -13291,7 +13521,7 @@ errors()
 
 Findings that stop a run.
 
-<sub>src/utils/preflight.py:34</sub>
+<sub>src/utils/preflight.py:36</sub>
 
 ### `Report.warnings`
 
@@ -13301,7 +13531,7 @@ warnings()
 
 Findings worth a look that do not stop a run.
 
-<sub>src/utils/preflight.py:39</sub>
+<sub>src/utils/preflight.py:41</sub>
 
 ### `Report.text`
 
@@ -13319,7 +13549,7 @@ The report as text, grouped by area.
 
 **Called by:** `Story.s_backtest_design`, `Story.s_funnel`, `Story.s_macro`, `Story.s_overview`, `Story.s_search_rules`, `Story.s_stationarity`, `chart_family_bars`, `SystemStory.s_sur`, `preflight`, `main`, `main`
 
-<sub>src/utils/preflight.py:43</sub>
+<sub>src/utils/preflight.py:45</sub>
 
 ### `_q`
 
@@ -13339,7 +13569,7 @@ A quarter from a config value (None stays None).
 
 **Called by:** `_fit_dates`, `check`
 
-<sub>src/utils/preflight.py:68</sub>
+<sub>src/utils/preflight.py:70</sub>
 
 ### `_gap`
 
@@ -13358,7 +13588,7 @@ Quarters from b to a (a - b).
 
 **Called by:** `_fit_dates`, `check`
 
-<sub>src/utils/preflight.py:82</sub>
+<sub>src/utils/preflight.py:84</sub>
 
 ### `_read`
 
@@ -13382,7 +13612,7 @@ Read a CSV/Excel file, recording an error if it is missing or unreadable.
 
 **Called by:** `check`
 
-<sub>src/utils/preflight.py:94</sub>
+<sub>src/utils/preflight.py:96</sub>
 
 ### `_dates`
 
@@ -13402,11 +13632,11 @@ Parse a date column into quarters, recording problems.
 
 **Returns:** PeriodIndex or None.
 
-**Calls:** `parse_quarters`, `to_quarters`
+**Calls:** `parse_quarters`, `to_quarters`, `years_only`
 
 **Called by:** `check`
 
-<sub>src/utils/preflight.py:118</sub>
+<sub>src/utils/preflight.py:120</sub>
 
 ### `_fit_dates`
 
@@ -13431,7 +13661,7 @@ hist_end after the target's last quarter -> its last quarter; estimation_start b
 
 **Called by:** `check`
 
-<sub>src/utils/preflight.py:150</sub>
+<sub>src/utils/preflight.py:156</sub>
 
 ### `check`
 
@@ -13449,11 +13679,11 @@ Check a loaded config and its input files.
 
 **Config:** `data.backtest_end`, `data.backtest_start`, `data.dummy_quarters`, `data.estimation_start`, `data.fit_dates`, `data.hist_end`, `data.horizon`, `features.allowed_geographies`, `features.deflator`, `features.excluded_themes`, `features.require_sign_prior`, `features.transforms_level`, `features.transforms_rate`, `final_model`, `literature`, `models`, `only`, `oos`, `same_growth`, `sample`, `target`
 
-**Calls:** `window`, `clean_settings`, `load`, `read_workbook`, `Report`, `_dates`, `_fit_dates`, `_gap`, `_q`, `_read`, `rate_scale`, `trim_leading`
+**Calls:** `window`, `clean_settings`, `load`, `read_workbook`, `signs`, `to_number`, `Report`, `_dates`, `_fit_dates`, `_gap`, `_q`, `_read`, `rate_scale`, `trim_leading`
 
 **Called by:** `preflight`, `main`, `main`, `main`
 
-<sub>src/utils/preflight.py:209</sub>
+<sub>src/utils/preflight.py:215</sub>
 
 ### `preflight`
 
@@ -13475,7 +13705,7 @@ Run the check at the start of a run: print problems and stop on errors.
 
 **Called by:** `main`, `main`
 
-<sub>src/utils/preflight.py:621</sub>
+<sub>src/utils/preflight.py:632</sub>
 
 
 ## src/utils/safe.py
@@ -13697,7 +13927,7 @@ explain(ex, cfg_path=None)
 save_error(ex, script, extra='')
 ```
 
-The full details of an error to outputs/last_error.txt (kept for the maintainer). Returns the path.
+The full details of an error to outputs/last_error.txt (kept for the maintainer); the system's temporary folder when the project folder cannot be written (a shared or read-only install). Returns the path, or None.
 
 | argument | default | meaning |
 |---|---|---|
@@ -13707,7 +13937,7 @@ The full details of an error to outputs/last_error.txt (kept for the maintainer)
 
 **Called by:** `message`
 
-<sub>src/utils/safe.py:175</sub>
+<sub>src/utils/safe.py:177</sub>
 
 ### `message`
 
@@ -13715,7 +13945,7 @@ The full details of an error to outputs/last_error.txt (kept for the maintainer)
 message(ex, script, cfg_path=None)
 ```
 
-The plain block printed when a run stops (also what the app shows).
+The plain block printed when a run stops (also what the app shows). Never raises.
 
 | argument | default | meaning |
 |---|---|---|
@@ -13727,7 +13957,7 @@ The plain block printed when a run stops (also what the app shows).
 
 **Called by:** `main`
 
-<sub>src/utils/safe.py:187</sub>
+<sub>src/utils/safe.py:197</sub>
 
 ### `main`
 
@@ -13746,7 +13976,7 @@ Set MF_DEBUG=1 to see the raw traceback instead.
 
 **Calls:** `message`
 
-<sub>src/utils/safe.py:197</sub>
+<sub>src/utils/safe.py:217</sub>
 
 
 ## src/utils/saved.py
@@ -14890,6 +15120,34 @@ Select and estimate every model on data up to hist_end - holdout_quarters; forec
 <sub>src/validation/oos.py:494</sub>
 
 
+## src/validation/plausible.py
+
+Scenario paths that cannot be right: a model that explodes under a scenario far from the history.
+
+### `flag`
+
+```python
+flag(scen, level, form, log=print)
+```
+
+Mark implausible paths.
+
+| argument | default | meaning |
+|---|---|---|
+| `scen` |  | scenario forecasts (model, scenario, date, balance_forecast). |
+| `level` |  | the target's history. |
+| `form` |  | the target form ('dlog', 'diff', 'probit', 'logit', ...). |
+| `log` | `print` | function used to print progress messages. |
+
+**Returns:** (scen with an 'implausible' column, DataFrame of the flagged model / scenario pairs).
+
+**Calls:** `log`
+
+**Called by:** `run`
+
+<sub>src/validation/plausible.py:17</sub>
+
+
 ## src/validation/vintages.py
 
 Macro forecast vintages for a realistic out-of-sample test.
@@ -15425,7 +15683,7 @@ pairs: {target: (workbook or None, metadata or None)}. Writes the master.
 
 **Called by:** `main`, `merge`
 
-<sub>tools/literature_master.py:36</sub>
+<sub>tools/literature_master.py:37</sub>
 
 ### `merge`
 
@@ -15445,7 +15703,7 @@ Add per-target files to an existing master; a target already in it is replaced. 
 
 **Called by:** `main`
 
-<sub>tools/literature_master.py:86</sub>
+<sub>tools/literature_master.py:87</sub>
 
 ### `_tokens`
 
@@ -15459,7 +15717,7 @@ _tokens(x)
 
 **Called by:** `names_sheet`
 
-<sub>tools/literature_master.py:129</sub>
+<sub>tools/literature_master.py:130</sub>
 
 ### `names_sheet`
 
@@ -15478,11 +15736,11 @@ Add or refresh the macro_names sheet (keeps every your_name already filled in). 
 | `log` | `print` | function used to print progress messages. |
 | `accept` | `None` |  |
 
-**Calls:** `log`, `read_table`, `_tokens`, `add_views`, `readme`, `style_inputs`, `target_names_sheet`
+**Calls:** `log`, `read_table`, `signs`, `_tokens`, `add_views`, `readme`, `style_inputs`, `target_names_sheet`
 
 **Called by:** `main`
 
-<sub>tools/literature_master.py:135</sub>
+<sub>tools/literature_master.py:136</sub>
 
 ### `target_names_sheet`
 
@@ -15499,7 +15757,7 @@ The target_names sheet: one row per target of the master (source = master), your
 
 **Called by:** `names_sheet`
 
-<sub>tools/literature_master.py:229</sub>
+<sub>tools/literature_master.py:230</sub>
 
 ### `readme`
 
@@ -15515,7 +15773,7 @@ The README sheet: the 'your data' instructions first, then the master's own desc
 
 **Called by:** `names_sheet`
 
-<sub>tools/literature_master.py:289</sub>
+<sub>tools/literature_master.py:290</sub>
 
 ### `style_inputs`
 
@@ -15531,7 +15789,7 @@ Colour the columns you fill (your_name, and the inputs of new rows), add notes o
 
 **Called by:** `names_sheet`
 
-<sub>tools/literature_master.py:302</sub>
+<sub>tools/literature_master.py:303</sub>
 
 ### `add_views`
 
@@ -15547,7 +15805,7 @@ Next to every master code (concepts.series_name, metadata.mnemonic, sign_matrix.
 
 **Called by:** `names_sheet`
 
-<sub>tools/literature_master.py:344</sub>
+<sub>tools/literature_master.py:345</sub>
 
 ### `from_folder`
 
@@ -15561,7 +15819,7 @@ from_folder(folder)
 
 **Called by:** `main`
 
-<sub>tools/literature_master.py:387</sub>
+<sub>tools/literature_master.py:388</sub>
 
 ### `main`
 
@@ -15571,7 +15829,7 @@ main()
 
 **Calls:** `extract`, `targets`, `build`, `from_folder`, `merge`, `names_sheet`
 
-<sub>tools/literature_master.py:396</sub>
+<sub>tools/literature_master.py:397</sub>
 
 
 ## tools/literature_template.py
@@ -16866,7 +17124,7 @@ Delete a shape from its slide.
 |---|---|---|
 | `shape` |  | python-pptx shape. |
 
-**Called by:** `default_reference`, `process_slide`, `run`, `write`, `write_problems`, `main`
+**Called by:** `default_reference`, `process_slide`, `run`, `write`, `StepCache.__init__`, `StepCache.run`, `write_problems`, `main`
 
 <sub>report/style_deck.py:72</sub>
 

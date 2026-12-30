@@ -287,6 +287,15 @@ def run(cfg, args):
                 + ", ".join(f"{k} (min {v:.2f})" for k, v in _neg.head(6).items())
                 + (" - the censored models (Tobit, two-part) never do" if _zi.get("zero_heavy") else ""))
             comp = comp.assign(below_zero=comp["model"].isin(_neg.index)) if "model" in comp else comp
+    from src.validation import plausible
+    _pl = safe.step("plausibility of the scenario paths",
+                    lambda: plausible.flag(scen, ctx.level, getattr(ctx, "target_form", ""), log), log, default=None)
+    implausible = pd.DataFrame()
+    if _pl is not None:
+        scen, implausible = _pl
+        if len(implausible) and "model" in comp:
+            comp = comp.assign(implausible_scenarios=comp["model"].map(
+                implausible.groupby("model")["scenario"].apply(lambda x: ", ".join(map(str, x)))).fillna(""))
     yearend = scen[scen["date"].str.endswith("Q4")].pivot_table(index=["model", "date"], columns="scenario",
                                                                  values="balance_forecast", sort=False).round(1).reset_index()
     coef_paths = pd.concat([v["coef_path"].assign(model=k).reset_index().rename(columns={"index": "origin"})
@@ -300,6 +309,8 @@ def run(cfg, args):
               "4_diagnostics": diag, "5_scenario_yearend": yearend, "6_scenario_forecasts": scen,
               "7_coefficient_paths": coef_paths, "9_model_list": notes, "12_backtest_forecasts": tests.round(6),
               "14_data_needs": DN, "15_financial_value": FV}
+    if len(implausible):
+        tables["16_implausible_paths"] = implausible
     if hc_choices is not None:
         tables["13_horizon_choices"] = hc_choices
     for k, v in extra.items():
@@ -349,6 +360,10 @@ def run(cfg, args):
             order, why_rec = list(S["model"]), scorecard.why_text(S.iloc[0], S.attrs["weights"], S.attrs["col"])
     except Exception as ex:
         log(f"  scorecard not written ({type(ex).__name__}: {ex})")
+    if order and len(implausible) and order[0] in set(implausible["model"]):
+        sc_ = ", ".join(map(str, implausible.loc[implausible["model"] == order[0], "scenario"]))
+        log(f"\n  WARNING: the recommended model ({order[0]}) has an implausible path in: {sc_}. Check those "
+            "scenarios' values, or use the next model of the ranking for them (comparison/16_implausible_paths.csv)")
     fitted = {k: m_ for k, m_ in all_fitted.items() if formula.has_formula(m_)}
     try:
         formula.write(cfg, ctx, fitted, comp, "backtest", log, order=order, why_rec=why_rec)

@@ -9,6 +9,8 @@ import os
 import numpy as np
 import pandas as pd
 
+from . import io as _io
+
 from .io import read_table, to_quarters
 
 OK, WARN, ERROR = "ok", "warn", "error"
@@ -128,7 +130,11 @@ def _dates(df, col, rep, area, what):
         rep.add(ERROR, area, f"{what}: date column '{col}' not found (columns: {list(df.columns)[:8]} ...)",
                 f"set date_column to one of the column names above")
         return None
-    from .io import parse_quarters
+    from .io import parse_quarters, years_only, YEARS_MSG
+    if years_only(df[col]):
+        rep.add(ERROR, area, f"{what}: " + YEARS_MSG.format(ex=df[col].dropna().astype(str).head(2).tolist()),
+                "one row per quarter, with dates like 2020Q1 or 2020-03-31")
+        return None
     p_ = parse_quarters(df[col])
     bad = np.asarray(p_.isna())
     if bad.any() and bad.mean() <= 0.5:            # footnotes / blank rows: the run leaves them out
@@ -227,8 +233,13 @@ def check(cfg):
         if b["target_column"] not in bank.columns:
             rep.add(ERROR, "data.bank", f"target column '{b['target_column']}' not found; columns: {list(bank.columns)}",
                     "set target_column to the balance you want to forecast")
+        elif q is not None and not _io.to_number(bank[b["target_column"]])[0].notna().any():
+            ex = bank[b["target_column"]].dropna().astype(str).head(3).tolist()
+            rep.add(ERROR, "data.bank", f"no numbers could be read in the target column '{b['target_column']}'"
+                    + (f" (e.g. {ex})" if ex else " (it is empty)"),
+                    "check the column: write plain numbers such as 1234.5 or 1,234.5")
         elif q is not None:
-            v = pd.to_numeric(bank[b["target_column"]], errors="coerce")
+            v = _io.to_number(bank[b["target_column"]])[0]     # the same reader as the run
             v.index = q
             if b.get("frequency", "Q").upper() == "M":
                 v = v.groupby(level=0).last()
@@ -348,7 +359,7 @@ def check(cfg):
             if bad_t:
                 rep.add(WARN, "data.metadata", f"transform values not recognised: {bad_t[:5]}",
                         "use dlog for levels and indexes, diff for rates and percentages")
-            sg = pd.to_numeric(meta["expected_sign"], errors="coerce")
+            sg = _io.signs(meta["expected_sign"])
             if (~sg.isin([-1, 0, 1])).any():
                 rep.add(WARN, "data.metadata", f"{int((~sg.isin([-1, 0, 1])).sum())} expected_sign value(s) not -1, 0 or 1",
                         "blank or other values count as 0 (no prior; not selectable)")
@@ -418,7 +429,7 @@ def check(cfg):
             keep = keep[keep["geography"].astype(str).isin(fe["allowed_geographies"])]
         keep = keep[~keep["theme"].astype(str).isin(fe.get("excluded_themes") or [])]
         if fe.get("require_sign_prior", True):
-            keep = keep[pd.to_numeric(keep["expected_sign"], errors="coerce").fillna(0) != 0]
+            keep = keep[_io.signs(keep["expected_sign"]).fillna(0) != 0]
         rep.add(OK if len(keep) >= 5 else ERROR, "features", f"{len(keep)} variables pass the geography, theme and sign filters",
                 "relax allowed_geographies / excluded_themes, or add expected signs" if len(keep) < 5 else "")
 

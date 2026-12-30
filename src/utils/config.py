@@ -137,18 +137,44 @@ def _merge(base, over):
     return out
 
 
-def _path(p):
-    """Resolve a path relative to the project folder.
+_CFG_DIR = [None]          # folder of the config being read (set by load_config)
+
+
+def _outside_project():
+    """True for a config kept in your own folder: anywhere but the project folder and its config/ folder."""
+    d = _CFG_DIR[0]
+    if not d:
+        return False
+    d = os.path.normcase(os.path.abspath(d))
+    return d not in {os.path.normcase(os.path.abspath(PROJECT_ROOT)),
+                     os.path.normcase(os.path.abspath(os.path.join(PROJECT_ROOT, "config")))}
+
+
+def _path(p, output=False):
+    """Resolve a relative path.
+
+    A config in the project's config/ folder: paths are relative to the project folder. A config in your own
+    folder (anywhere else): relative to that folder. An input file not found there is looked for in the other
+    one, then in the current folder.
 
     Args:
-        p: path or None.
+        p: path or None. output: an output / cache folder rather than an input file.
 
     Returns:
         absolute path or None.
     """
     if p is None:
         return None
-    return p if os.path.isabs(p) else os.path.join(PROJECT_ROOT, p)
+    p = os.path.expanduser(str(p))
+    if os.path.isabs(p):
+        return p
+    if output:
+        return os.path.join(_CFG_DIR[0] if _outside_project() else PROJECT_ROOT, p)
+    order = (_CFG_DIR[0], PROJECT_ROOT) if _outside_project() else (PROJECT_ROOT, _CFG_DIR[0])
+    for d in order + (os.getcwd(),):
+        if d and os.path.exists(os.path.join(d, p)):
+            return os.path.join(d, p)
+    return os.path.join(_CFG_DIR[0] if _outside_project() else PROJECT_ROOT, p)
 
 
 def _norm(name):
@@ -183,6 +209,11 @@ def _check_columns(bank):
             bank[key] = same[0]
             continue
         near = difflib.get_close_matches(str(want), cols, n=4, cutoff=0.5)
+        from .io import parse_quarters
+        if len(cols) > 4 and parse_quarters(pd.Series(cols)).notna().mean() > 0.5:
+            raise ValueError(f"{os.path.basename(bank['file'])} has the dates across the top (one column per "
+                             "quarter, e.g. " + ", ".join(cols[1:3]) + "): put one row per quarter, with the dates in "
+                             "one column and each series in its own column")
         raise ValueError(f"the column '{want}' (data.bank.{key}) is not in {os.path.basename(bank['file'])}"
                          + (f"; did you mean {' or '.join(repr(n) for n in near)}?" if near else
                             f"; its columns are: {', '.join(cols[:12])}{' ...' if len(cols) > 12 else ''}"))
@@ -200,6 +231,7 @@ def load_config(path):
     Raises:
         KeyError / ValueError on missing keys or invalid settings.
     """
+    _CFG_DIR[0] = os.path.dirname(os.path.abspath(path))
     with open(path, encoding="utf-8") as f:
         user = yaml.safe_load(f) or {}
     d_ = user.get("data") or {}
@@ -230,7 +262,7 @@ def load_config(path):
         raise FileNotFoundError(f"bank file not found: {d['bank']['file']}")
     _check_columns(d["bank"])                     # before anything else uses the column names
     from .master import apply as apply_master     # one master file for many targets: take this target's rows
-    used = apply_master(cfg, os.path.join(_path(cfg["output_dir"]), cfg["run_name"], "inputs", "master"))
+    used = apply_master(cfg, os.path.join(_path(cfg["output_dir"], output=True), cfg["run_name"], "inputs", "master"))
     if used:
         lit["target"] = used
     elif not lit.get("source_master"):            # this version always works from a literature master
@@ -258,8 +290,8 @@ def load_config(path):
     cfg["sample"]["dummy_quarters"] = [str(q) for q in cfg["sample"]["dummy_quarters"]]
     H = int(cfg["sample"]["horizon"])                      # the full horizon is always one of the comparison points
     cfg["sample"]["report_horizons"] = sorted({int(h) for h in cfg["sample"]["report_horizons"] if int(h) <= H} | {H})
-    cfg["out_dir"] = os.path.join(_path(cfg["output_dir"]), cfg["run_name"])
-    cfg["cache"]["dir"] = _path(cfg["cache"]["dir"])
+    cfg["out_dir"] = os.path.join(_path(cfg["output_dir"], output=True), cfg["run_name"])
+    cfg["cache"]["dir"] = _path(cfg["cache"]["dir"], output=True)
     if cfg["literature"].get("workbook"):                  # the workbook replaces literature.models and .table
         cfg["literature"]["workbook"] = _path(cfg["literature"]["workbook"])
         if os.path.exists(cfg["literature"]["workbook"]):

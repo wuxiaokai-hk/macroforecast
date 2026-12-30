@@ -35,6 +35,9 @@ def write_tables(folder, tables):
     """
     os.makedirs(folder, exist_ok=True)
     tables = {k: v for k, v in (tables or {}).items() if isinstance(v, pd.DataFrame)}
+    # a table with nothing in it (no financial variables chosen, ...): a header that says so, never an empty file
+    tables = {k: (v if len(v.columns) else pd.DataFrame(columns=["nothing to show in this run"]))
+              for k, v in tables.items()}
     if not tables:
         return
     with pd.ExcelWriter(os.path.join(folder, "tables.xlsx"), engine="openpyxl") as w:

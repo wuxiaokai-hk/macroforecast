@@ -971,7 +971,9 @@ python tests/messy/run_cases.py        # the same cases with a summary table; ad
 
 Deeper checks (10-60 minutes each, described in TEAM_GUIDE.md): `tests/messy/faults.py` (every step made to fail),
 `fuzz.py` (random data, settings and masters), `fuzz_system.py` (random systems), `entry_points.py` (API, command
-line, tools, cache) and `app_flow.py` (the app).
+line, tools, cache), `app_flow.py` (the app), `layouts.py` (54 ways to save a file), `inputs.py` (edited scenario
+files and masters), `workflow.py` (reruns, Ctrl+C, two runs at once, your own folder) and `invariants.py` (other
+units, orders and dates give the same forecasts).
 
 `tests/messy/make_data.py` builds what a real user brings, not the tidy example files. The literature master
 uses different names than the data: most macro series have the provider's names (`your_name` filled), some keep

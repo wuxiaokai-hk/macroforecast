@@ -18,6 +18,8 @@ import os
 
 import pandas as pd
 
+from ..utils.io import parse_sign as _sign, signs as _signs
+
 YES = {"yes", "y", "true", "1", "x"}
 
 
@@ -90,7 +92,7 @@ def read_workbook(path, full=False):
     c = legacy_columns(c)
     csign = {}
     if "concept_id" in c and "expected_sign" in c:
-        csign = {str(k).strip(): v for k, v in zip(c["concept_id"], pd.to_numeric(c["expected_sign"], errors="coerce"))}
+        csign = {str(k).strip(): v for k, v in zip(c["concept_id"], _signs(c["expected_sign"]))}
     m = low["models"].copy()
     m.columns = [str(x).strip().lower() for x in m.columns]
     miss = [x for x in REQUIRED_MODEL_COLS if x not in m.columns]
@@ -103,7 +105,7 @@ def read_workbook(path, full=False):
         for r in g.itertuples():
             f = f"{str(r.variable).strip()}|{str(r.transform).strip()}|L{int(r.lag)}"
             feats.append(f)
-            sg = pd.to_numeric(getattr(r, "expected_sign", None), errors="coerce") if "expected_sign" in m else None
+            sg = _sign(getattr(r, "expected_sign", None)) if "expected_sign" in m else None
             if sg is None or pd.isna(sg):
                 sg = csign.get(str(r.variable).strip())
             if sg is not None and not pd.isna(sg):
@@ -198,7 +200,7 @@ def write_workbook(path, models, concepts, settings=None, references=None):
     from ..features.transforms import parse_feature
     csign = {}
     if concepts is not None and "concept_id" in concepts and "expected_sign" in concepts:
-        csign = dict(zip(concepts["concept_id"].astype(str), pd.to_numeric(concepts["expected_sign"], errors="coerce")))
+        csign = dict(zip(concepts["concept_id"].astype(str), _signs(concepts["expected_sign"])))
     rows = []
     for spec in models:
         for f in spec["features"]:
@@ -259,10 +261,15 @@ def load(cfg):
     t.columns = [c.strip() for c in t.columns]
     t = legacy_columns(t)
     t["concept_id"] = t["concept_id"].astype(str).str.strip()
+    t = t[~t["concept_id"].isin(["", "nan", "None"])]
+    if t["concept_id"].duplicated().any():
+        print(f"  literature: concept(s) listed twice, the first row is used: "
+              f"{sorted(set(t.loc[t['concept_id'].duplicated(), 'concept_id']))[:5]}", flush=True)
+        t = t[~t["concept_id"].duplicated(keep="first")].copy()
     t["mnemonic"] = t["series_name"].fillna("").astype(str).str.strip()
     t["include_flag"] = t["include"].map(_yes)
     t["core_flag"] = t.get("core", pd.Series("no", index=t.index)).map(_yes)
-    t["expected_sign"] = pd.to_numeric(t["expected_sign"], errors="coerce").fillna(0).astype(int)
+    t["expected_sign"] = _signs(t["expected_sign"]).fillna(0).astype(int)
     t["active"] = t["include_flag"] & (t["mnemonic"] != "")
     return t.set_index("concept_id", drop=False)
 

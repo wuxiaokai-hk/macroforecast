@@ -845,16 +845,25 @@ def run(config_path, out_root=None, log=print, no_oos=False):
         scfg["presets"] = "full"                     # your own config decides the models
     root = os.path.dirname(os.path.abspath(config_path))
     proj = PROJECT_ROOT
+    # as for a single target: a config in the project's config/ folder reads paths from the project folder, one
+    # in your own folder from that folder (then the other one, then the current folder)
+    own = os.path.normcase(root) not in {os.path.normcase(os.path.abspath(proj)),
+                                         os.path.normcase(os.path.abspath(os.path.join(proj, "config")))}
 
     def path_of(p):
         if p is None:
             return None
-        for b in (os.getcwd(), proj, root):
+        p = os.path.expanduser(str(p))
+        if os.path.isabs(p):
+            return p
+        for b in ((root, proj) if own else (proj, root)) + (os.getcwd(),):
             q = os.path.join(b, p)
             if os.path.exists(q):
                 return os.path.abspath(q)
-        return _abs(p)
+        return os.path.join(root if own else proj, p)
     out_root = out_root or raw.get("output_dir")      # the config's output_dir, as for a single target
+    if out_root and not os.path.isabs(str(out_root)) and own:
+        out_root = os.path.join(root, str(out_root))
     scfg["_master_path"] = path_of(scfg.get("master") or scfg.get("source_master")) \
         if (scfg.get("master") or scfg.get("source_master")) else None
     for t in scfg["targets"]:

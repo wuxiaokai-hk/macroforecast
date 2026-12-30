@@ -55,6 +55,8 @@ import re
 
 import pandas as pd
 
+from .io import parse_sign, signs
+
 NAMES_SHEET = "macro_names"
 TARGET_SHEET = "target_names"
 
@@ -76,10 +78,34 @@ def _sheets(path):
     if key not in _CACHE:
         try:
             _CACHE.clear()
-            _CACHE[key] = {str(k).strip().lower(): v for k, v in pd.read_excel(path, sheet_name=None).items()}
+            _CACHE[key] = {str(k).strip().lower(): _clean(str(k).strip().lower(), v)
+                           for k, v in pd.read_excel(path, sheet_name=None).items()}
         except Exception:
             return {}
     return {k: v.copy() for k, v in _CACHE[key].items()}
+
+
+def _clean(name, df):
+    """A master sheet as people edit it: blank rows dropped, text trimmed, signs typed as '+' / 'negative' read as
+    1 / -1, exact repeated rows dropped, and a concept (or code) listed twice for a target: the first row."""
+    df = df.copy()
+    df.columns = [str(c).strip() for c in df.columns]
+    df = df.dropna(how="all")
+    for c in df.columns:
+        if df[c].dtype == object or str(df[c].dtype).startswith(("str", "string")):
+            df[c] = df[c].map(lambda v: v.strip() if isinstance(v, str) else v)
+    for c in [c for c in df.columns if c.lower() == "expected_sign"]:
+        df[c] = signs(df[c])
+    df = df.drop_duplicates()
+    key = {"concepts": ["target", "concept_id"], "macro_names": ["code"], "target_names": ["target"]}.get(name)
+    if key and all(k in df.columns for k in key):
+        kk = df[key].astype(str).apply(lambda col: col.str.strip().str.lower())
+        rep = kk.duplicated(keep="first") & df[key].notna().all(axis=1)
+        if rep.any():
+            print(f"  master sheet '{name}': {int(rep.sum())} row(s) repeat a {'/'.join(key)} already listed: the "
+                  f"first is used (e.g. {df.loc[rep, key[-1]].astype(str).head(3).tolist()})", flush=True)
+            df = df[~rep]
+    return df.reset_index(drop=True)
 
 
 VIEW = "view: your name"          # formula columns that show the macro_names map (read only, ignored by the code)
@@ -240,7 +266,7 @@ def new_macro(path):
         rows.append({"mnemonic": code or yn, "description": _blank(r.get("description")) or (code or yn),
                      "geography": _blank(r.get("geography")), "theme": _blank(r.get("theme")) or "Other",
                      "transform": _blank(r.get("transform")) or "dlog",
-                     "expected_sign": pd.to_numeric(r.get("expected_sign"), errors="coerce"),
+                     "expected_sign": parse_sign(r.get("expected_sign")),
                      "signs_by_target": _blank(r.get("signs_by_target"))})
     return pd.DataFrame(rows)
 
@@ -276,6 +302,11 @@ def extract(path, target, folder, names=None):
     for n in ("models", "concepts", "metadata"):
         if n in s and "target" in _norm(s[n]):
             tset |= set(_norm(s[n])["target"].dropna().astype(str).str.strip())
+    _k = lambda x: str(x).strip().lower().replace(" ", "_").replace("-", "_")
+    first = {}
+    for x in sorted(tset, key=lambda x: (x != x.lower(), x)):    # one spelling per target ('Mortgage ' = 'mortgage')
+        first.setdefault(_k(x), x)
+    tset = set(first.values())
     tr = target_rows(path)
     added = {r.target: r for r in tr.itertuples() if r.new and _match(tset, r.target) is None}
     if not target:
@@ -300,7 +331,7 @@ def extract(path, target, folder, names=None):
 
     def rows(name):
         d = _norm(s[name])
-        d = d[d["target"].astype(str).str.strip() == (None if generic else src)].drop(columns="target")
+        d = d[d["target"].map(_k) == (None if generic else _k(src))].drop(columns="target")
         return d.reset_index(drop=True)
 
     out = {"workbook": None, "metadata": None, "target": t, "like": like, "generic": generic}

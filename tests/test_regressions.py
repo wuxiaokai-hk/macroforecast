@@ -207,7 +207,7 @@ def test_safe_step_keeps_going_and_records():
 
 def test_plain_messages():
     from src.utils import safe
-    assert "Close it if it is open in Excel" in safe.explain(PermissionError(13, "denied", "x.xlsx"))[1]
+    assert "Close the file if it is open in Excel" in safe.explain(PermissionError(13, "denied", "x.xlsx"))[1]
     assert "not found" in safe.explain(FileNotFoundError(2, "No such file", "a.csv"))[0]
     import yaml
     try:
@@ -306,3 +306,83 @@ def test_command_line_help_works():
     with pytest.raises(SystemExit) as e:
         cli.main(["--help"])
     assert e.value.code == 0
+
+
+def test_quarter_labels_in_every_common_style():
+    """'Mar-01' was read as the year 1, '4Q99' as 2099, '2000.2' as Q1; bare years as Q1."""
+    from src.utils.io import parse_quarters
+    cases = {("Mar-00", "Jun-00", "Mar-01"): ["2000Q1", "2000Q2", "2001Q1"], ("Q1 00", "Q4 99"): ["2000Q1", "1999Q4"],
+             ("1Q2000", "2Q2000"): ["2000Q1", "2000Q2"], ("1Q00", "4Q99"): ["2000Q1", "1999Q4"],
+             ("20000331", "20000630"): ["2000Q1", "2000Q2"], ("2000.1", "2000.4"): ["2000Q1", "2000Q4"],
+             ("2020 T2", "T3 2020"): ["2020Q2", "2020Q3"], ("2020:1", "2020:04"): ["2020Q1", "2020Q4"],
+             ("31.03.2020", "30.06.2020", "01.10.2020"): ["2020Q1", "2020Q2", "2020Q4"],
+             ("03/31/2020", "04/01/2020"): ["2020Q1", "2020Q2"], ("31/03/2020", "01/04/2020"): ["2020Q1", "2020Q2"],
+             ("01/01/2020", "01/04/2020", "01/07/2020"): ["2020Q1", "2020Q2", "2020Q3"],
+             ("March'20", "Dec 19"): ["2020Q1", "2019Q4"], ("20Q1", "'99 Q4"): ["2020Q1", "1999Q4"],
+             ("2020-03-31", "2020-06-30 00:00:00"): ["2020Q1", "2020Q2"], ("Mar 2020", "2020-06"): ["2020Q1", "2020Q2"]}
+    for k, want in cases.items():
+        assert list(parse_quarters(list(k)).astype(str)) == want, k
+    assert parse_quarters(["2000", "2001"]).isna().all()
+    assert list(parse_quarters(pd.Series([2000.1, 2000.2])).astype(str)) == ["2000Q1", "2000Q2"]
+
+
+def test_numbers_written_in_every_common_style():
+    from src.utils.io import to_number
+    cases = [(["1,234.5", "$1,200", "(120)"], [1234.5, 1200, -120]), (["CAD 1,200.5", "1,000 EUR"], [1200.5, 1000]),
+             (["1'234.5", "12'000"], [1234.5, 12000]), (["1 234,5", "12\u00a0000,25"], [1234.5, 12000.25]),
+             (["1.234,5", "12.000,25"], [1234.5, 12000.25]), (["150.2M", "3.1bn", "12K"], [150.2e6, 3.1e9, 12e3]),
+             (["\u2212120", "120-", "1.2E+05"], [-120, -120, 120000]), (["1,234", "5,678"], [1234, 5678]),
+             (["0,5", "1,25"], [0.5, 1.25]), (["($1,200)", "C$5"], [-1200, 5])]
+    for vals, want in cases:
+        got, _ = to_number(vals)
+        assert np.allclose(got, want), (vals, list(got))
+    assert to_number(["#N/A", "#DIV/0!", "Mar-00"])[0].isna().all()
+
+
+def test_scenarios_aligned_with_the_base():
+    """Future-only scenario files, other capitals, missing series and holes: all made complete, never NaN."""
+    from src.utils import io
+    q = pd.period_range("2024Q1", periods=8, freq="Q")
+    base = pd.DataFrame({"A": np.arange(8.0), "B": np.arange(8.0) * 2}, index=q)
+    sev = pd.DataFrame({" a ": [9.0, np.nan, 11.0, np.nan]}, index=q[4:])
+    cfg = {"data": {"macro": {"base_scenario": "Baseline"}}, "sample": {"hist_end": "2024Q4"}}
+    s = io.align_scenarios({"Baseline": base, "Severe": sev}, cfg)["Severe"]
+    assert list(s.index) == list(q) and s.notna().all().all()
+    assert s.loc[q[:4], "A"].tolist() == [0, 1, 2, 3] and s.loc[q[4:], "A"].tolist() == [9, 10, 11, 11]
+    assert s["B"].tolist() == list(np.arange(8.0) * 2)
+
+
+def test_signs_typed_as_text():
+    from src.utils.io import signs
+    got = signs(["+", "positive", " Pos ", "-", "negative", "\u2212", "-1", "0", "?", "", 2, -0.5]).tolist()
+    assert got[:9] == [1, 1, 1, -1, -1, -1, -1, 0, 0] and np.isnan(got[9]) and got[10:] == [1, -1]
+
+
+def test_damaged_or_unwritable_cache_never_stops_a_run(tmp_path):
+    import glob
+    from src.utils.cache import StepCache
+    c = StepCache(str(tmp_path / "c"))
+    c.run("s", {"a": 1}, lambda: 1, log=lambda *a: None)
+    open(glob.glob(str(tmp_path / "c" / "*.pkl"))[0], "wb").write(b"\x80\x05broken")
+    assert StepCache(str(tmp_path / "c")).run("s", {"a": 1}, lambda: 2, log=lambda *a: None) == 2
+    bad = tmp_path / "file_not_folder"
+    bad.write_text("x")
+    c3 = StepCache(str(bad / "cache"))                      # cannot be created: the cache turns itself off
+    assert c3.enabled is False and c3.run("s", {"a": 1}, lambda: 3, log=lambda *a: None) == 3
+
+
+def test_relative_paths_from_the_configs_own_folder(tmp_path):
+    import shutil
+    import yaml
+    from src.utils.config import load_config
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    c = yaml.safe_load(open(os.path.join(root, "config", "mini_config.yaml"), encoding="utf-8"))
+    own = tmp_path / "my folder é"
+    (own / "data").mkdir(parents=True)
+    shutil.copy(os.path.join(root, c["data"]["bank"]["file"]), own / "data" / "bank_data.csv")
+    c["data"]["bank"]["file"] = "data/bank_data.csv"         # also exists in the project: yours must win
+    p = own / "cfg.yaml"
+    p.write_text(yaml.safe_dump(c), encoding="utf-8")
+    cfg = load_config(str(p))
+    assert cfg["data"]["bank"]["file"] == str(own / "data" / "bank_data.csv")
+    assert cfg["out_dir"].startswith(str(own))

@@ -53,11 +53,11 @@ def main():
     print(f"macroforecast health check ({HERE})\n")
 
     v = sys.version_info
-    if v < (3, 10):
-        say("fix", "Python", f"{v.major}.{v.minor} is too old", "install Python 3.11-3.13 (python.org)")
-    else:
-        say("ok" if v < (3, 14) else "warn", "Python", f"{v.major}.{v.minor}.{v.micro}",
-            "" if v < (3, 14) else "newer than tested (3.13): if something fails, use 3.13")
+    if v < (3, 9):
+        say("fix", "Python", f"{v.major}.{v.minor} is too old", "install Python 3.12 or 3.13 (python.org)")
+    else:                                            # tested: 3.9 to 3.14
+        say("ok" if v < (3, 15) else "warn", "Python", f"{v.major}.{v.minor}.{v.micro}",
+            "" if v < (3, 15) else "newer than tested (3.14): if something fails, use 3.13")
 
     lock = locked()
     for mod, pip in NEEDED.items():

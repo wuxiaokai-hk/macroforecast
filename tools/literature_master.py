@@ -31,6 +31,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
 from src.utils import master as ms  # noqa: E402
+from src.utils.io import signs  # noqa: E402
 
 
 def build(out, pairs):
@@ -143,7 +144,7 @@ def names_sheet(master, macro=None, macro_meta=None, out=None, log=print, accept
     for c in ("description", "geography", "theme", "transform"):
         if c in first:
             rows[c] = rows["code"].map(first[c])
-    sign = md[pd.to_numeric(md["expected_sign"], errors="coerce").fillna(0) != 0].groupby("mnemonic")["target"].nunique()
+    sign = md[signs(md["expected_sign"]).fillna(0) != 0].groupby("mnemonic")["target"].nunique()
     rows["targets_with_a_sign"] = rows["code"].map(sign).fillna(0).astype(int)
     con = sh.get("concepts")
     lit = {}
