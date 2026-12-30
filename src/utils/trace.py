@@ -351,7 +351,7 @@ class Tracer:
 
         @functools.wraps(fn)
         def wrapper(*a, **k):
-            if tr.paused:
+            if tr.paused or not tr.stack:                      # trace finished (or not open): just run
                 return fn(*a, **k)
             if tr.suppress:
                 if library or key in tr.example_keys:
@@ -572,8 +572,12 @@ class Tracer:
         Args:
             msg: text.
         """
-        if not self.suppress:
+        if self.suppress or self.paused or not self.stack:   # after the trace is written: nothing to attach to
+            return
+        try:
             self.nodes[self.stack[-1]]["logs"].append(str(msg))
+        except Exception:                                      # a log line must never stop a run
+            pass
 
     # ---- install into the code
     def install(self, extra_namespaces=(), library=None):
@@ -806,7 +810,10 @@ def finish(tracer, meta=None, log=print):
     """
     if tracer is None:
         return
-    info = tracer.write(meta)
+    try:
+        info = tracer.write(meta)
+    finally:
+        tracer.paused = True                    # later calls and log lines run untraced (nothing left to record)
     try:
         sys.path.insert(0, os.path.join(ROOT, "tools"))
         from trace_to_html import build

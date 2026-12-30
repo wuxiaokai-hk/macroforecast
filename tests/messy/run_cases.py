@@ -66,6 +66,11 @@ def cases(info, oos):
     C["single_mortgage"] = ("run_pipeline.py", write("single_mortgage", base_config(
         info, "messy_mortgage", "Residential Mortgage Balance", oos)), [],
         {"master_target": "mortgage", "out_has": ["Consumer Confidence Index"]})
+    tr = base_config(info, "messy_mortgage_traced", "Residential Mortgage Balance", True,
+                     financial={"columns": ["NIM (%)", "Deposit Balance"]})
+    tr["trace"] = {"enabled": True}                   # what the app does: the run trace is on
+    C["single_traced_with_oos"] = ("run_pipeline.py", write("single_traced_with_oos", tr), [],
+                                   {"master_target": "mortgage", "oos_always": True})
     C["single_deposits"] = ("run_pipeline.py", write("single_deposits", base_config(
         info, "messy_deposits", "Deposit Balance", oos)), [], {"master_target": "deposits"})
     C["single_chargeoffs"] = ("run_pipeline.py", write("single_chargeoffs", base_config(
@@ -173,7 +178,7 @@ def main():
         r = subprocess.run([sys.executable, os.path.join(ROOT, script), "--config", cfg, *extra],
                            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
         log = r.stdout + r.stderr
-        if a.oos and script == "run_pipeline.py" and r.returncode == 0:   # the app's second step
+        if (a.oos or want.get("oos_always")) and script == "run_pipeline.py" and r.returncode == 0:   # 2nd step
             r = subprocess.run([sys.executable, os.path.join(ROOT, "run_oos.py"), "--config", cfg],
                                cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
             log += "\n===== run_oos.py =====\n" + r.stdout + r.stderr

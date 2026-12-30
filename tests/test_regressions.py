@@ -222,3 +222,16 @@ def test_check_fits_template_dates_to_short_data(run_check):
     assert not rep.errors or all("backtest" not in e["message"] for e in rep.errors)
     assert any(w["message"].startswith("backtest_start") or w["message"].startswith("estimation_start")
                for w in rep.warnings)
+
+
+def test_dm_test_with_no_or_few_shared_origins():
+    from src.validation.oos import dm_test
+    assert np.isnan(dm_test([], [], 4)[0]) and np.isnan(dm_test([np.nan] * 5, [1.0] * 5, 1)[0])
+    assert np.isnan(dm_test([1.0] * 10, [1.0] * 10, 1)[0])                # identical errors
+
+
+def test_trace_after_finish_does_not_break_logging():
+    from src.utils import trace
+    t = trace.Tracer.__new__(trace.Tracer)
+    t.suppress, t.paused, t.stack, t.nodes = 0, False, [], []
+    t.log("after the trace is written")                                 # used to raise IndexError

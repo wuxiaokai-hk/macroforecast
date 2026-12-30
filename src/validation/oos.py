@@ -166,14 +166,18 @@ def dm_test(e_model, e_bench, h):
     d = np.asarray(e_model) ** 2 - np.asarray(e_bench) ** 2
     d = d[~np.isnan(d)]
     n = len(d)
+    if n < h + 3:                              # too few origins for this horizon: no reliable test
+        return np.nan, np.nan, n
     corr = n + 1 - 2 * h + h * (h - 1) / n
-    if n < h + 3 or corr <= 0:                 # too few origins for this horizon: no reliable test
+    if corr <= 0:
         return np.nan, np.nan, n
     dbar = d.mean()
     gam = [np.mean((d[k:] - dbar) * (d[:n - k] - dbar)) for k in range(min(h, n - 1))]
     var = (gam[0] + 2 * sum(gam[1:])) / n
     if var <= 0:
         var = gam[0] / n
+    if not var > 0:                            # identical errors: nothing to test
+        return np.nan, np.nan, n
     dm = dbar / np.sqrt(var)
     stat = dm * np.sqrt(corr / n)
     return stat, 2 * stats.t.sf(abs(stat), df=n - 1), n
