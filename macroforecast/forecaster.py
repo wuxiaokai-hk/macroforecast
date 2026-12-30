@@ -66,7 +66,7 @@ class Forecaster:
         self.results = None
 
     # ------------------------------------------------------------------------------------------- fit
-    def fit(self, data, master, *, macro=None, base_scenario=None, events=None,
+    def fit(self, data, master, *, master_target=None, macro=None, base_scenario=None, events=None,
             presets="medium", hyperparameters=None, settings=None, oos=True, deck=False, approach=None,
             base_config=None, force=False, cache=True, check=True):
         """Select drivers, estimate every model, backtest, forecast the scenarios and (by default) run the
@@ -76,6 +76,8 @@ class Forecaster:
             data: file (csv/xlsx) with a date column and the target, or a pandas Series / DataFrame.
             master: the literature master file (.xlsx): its macro_names, target_names, concepts and models sheets
                 give the macro metadata and this target's literature (see tools/literature_master.py).
+            master_target: which of the master's targets this is (e.g. "mortgage"), when the target's name is not
+                one of the master's target names.
             macro: scenario files {"Baseline": f1, "Severe": f2, ...} or one file. Default: the example files.
             base_scenario: scenario whose history is used for estimation (default: the first).
             events: inorganic events file (date, series, amount), or None.
@@ -105,7 +107,7 @@ class Forecaster:
         run_name, out_root = None, None
         if self.path:
             out_root, run_name = os.path.dirname(self.path), os.path.basename(self.path.rstrip(os.sep))
-        self.results = run(data, master, target_column=self.target, date_column=self.date_column,
+        self.results = run(data, master, master_target=master_target, target_column=self.target, date_column=self.date_column,
                            macro=macro, base_scenario=base_scenario, events=events, options=opts,
                            base_config=base_config, run_name=run_name, output_dir=out_root, oos=oos, deck=deck,
                            approach=approach, force=force, cache=cache, check=check)

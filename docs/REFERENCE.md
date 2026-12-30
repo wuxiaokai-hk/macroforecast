@@ -9315,7 +9315,7 @@ Themes not allowed as controls because they are other outcomes of the same econo
 
 **Called by:** `build`, `double_selection`, `_outcome_codes`
 
-<sub>src/selection/double_selection.py:189</sub>
+<sub>src/selection/double_selection.py:192</sub>
 
 ### `double_selection`
 
@@ -9341,7 +9341,7 @@ Controls chosen by double selection around the focus drivers.
 
 **Called by:** `run`
 
-<sub>src/selection/double_selection.py:201</sub>
+<sub>src/selection/double_selection.py:204</sub>
 
 
 ## src/selection/elastic_net.py
@@ -10138,11 +10138,11 @@ _changes(data, targets, date_col)
 | `targets` |  |  |
 | `date_col` |  |  |
 
-**Calls:** `growth`, `set_form`, `spec`
+**Calls:** `growth`, `set_form`, `spec`, `trim_leading`
 
 **Called by:** `resolve`
 
-<sub>src/system/links.py:29</sub>
+<sub>src/system/links.py:30</sub>
 
 ### `_granger`
 
@@ -10161,7 +10161,7 @@ p-value and sign of 'A's past helps predict B'. yb, ya: aligned quarterly change
 
 **Called by:** `resolve`, `select_one`
 
-<sub>src/system/links.py:40</sub>
+<sub>src/system/links.py:42</sub>
 
 ### `_reaches`
 
@@ -10179,7 +10179,7 @@ True if goal can be reached from start following edges {a: {b, ...}} (a -> b).
 
 **Called by:** `resolve`
 
-<sub>src/system/links.py:64</sub>
+<sub>src/system/links.py:66</sub>
 
 ### `resolve`
 
@@ -10204,7 +10204,7 @@ Set every target's `uses` from the config, the data or both (system.links).
 
 **Called by:** `run_chain`
 
-<sub>src/system/links.py:78</sub>
+<sub>src/system/links.py:80</sub>
 
 
 ## src/system/recommend.py
@@ -10354,7 +10354,7 @@ Run one system stage; if it fails, say where (file and line) and go on without i
 
 **Returns:** (fn's result, None) or (None, the error message).
 
-**Calls:** `log`, `note`
+**Calls:** `log`, `_test_failure`, `note`
 
 **Called by:** `run`
 
@@ -10377,7 +10377,7 @@ Each equation's estimation sample, and whether the equations were estimated join
 
 **Called by:** `run`
 
-<sub>src/system/run.py:128</sub>
+<sub>src/system/run.py:130</sub>
 
 ### `sysname`
 
@@ -10391,7 +10391,7 @@ sysname(name)
 
 **Called by:** `Member.panel_with`, `_augment`, `_panel_with`
 
-<sub>src/system/run.py:141</sub>
+<sub>src/system/run.py:143</sub>
 
 ### `order`
 
@@ -10407,7 +10407,7 @@ Targets sorted so every target comes after the ones it uses.
 
 **Called by:** `run_chain`
 
-<sub>src/system/run.py:145</sub>
+<sub>src/system/run.py:147</sub>
 
 ### `settings`
 
@@ -10421,7 +10421,7 @@ settings(scfg)
 
 **Called by:** `run`
 
-<sub>src/system/run.py:166</sub>
+<sub>src/system/run.py:168</sub>
 
 ### `tr_row`
 
@@ -10440,7 +10440,7 @@ The target_names row of a target, or None.
 
 **Called by:** `resolve_master`
 
-<sub>src/system/run.py:173</sub>
+<sub>src/system/run.py:175</sub>
 
 ### `resolve_master`
 
@@ -10463,7 +10463,7 @@ One master file for every target (system.master, or a target's metadata / litera
 
 **Called by:** `run`
 
-<sub>src/system/run.py:181</sub>
+<sub>src/system/run.py:183</sub>
 
 ### `apply_names`
 
@@ -10486,7 +10486,7 @@ Your macro names (the master's macro_names sheet, or system.names) applied to th
 
 **Called by:** `run`
 
-<sub>src/system/run.py:225</sub>
+<sub>src/system/run.py:227</sub>
 
 ### `_augment`
 
@@ -10512,7 +10512,7 @@ Macro scenario files and metadata for one target: the base ones plus the earlier
 
 **Called by:** `run_chain`
 
-<sub>src/system/run.py:246</sub>
+<sub>src/system/run.py:248</sub>
 
 ### `run_chain`
 
@@ -10532,11 +10532,11 @@ Every target through the single-target project, in order. Returns {name: info}.
 
 **Config:** `_master_path`, `base`, `data`, `presets`, `sample`, `target`, `target_oos`, `targets`
 
-**Calls:** `resolve`, `_augment`, `order`, `series_level`, `target_options`, `log`, `spec`
+**Calls:** `resolve`, `_augment`, `order`, `series_level`, `target_options`, `log`, `spec`, `trim_leading`
 
 **Called by:** `run`
 
-<sub>src/system/run.py:298</sub>
+<sub>src/system/run.py:300</sub>
 
 ### `series_level`
 
@@ -10550,7 +10550,7 @@ series_level(s)
 
 **Called by:** `run_chain`
 
-<sub>src/system/run.py:355</sub>
+<sub>src/system/run.py:361</sub>
 
 ### `Member`
 
@@ -10567,7 +10567,7 @@ One target inside the joint backtest: its Context, chosen model and the targets 
 
 **Called by:** `run`
 
-<sub>src/system/run.py:362</sub>
+<sub>src/system/run.py:368</sub>
 
 ### `Member.__init__`
 
@@ -10582,7 +10582,7 @@ __init__(t, info)
 
 **Calls:** `load_config`, `Context`, `load_models`, `set_form`
 
-<sub>src/system/run.py:365</sub>
+<sub>src/system/run.py:371</sub>
 
 ### `Member.panel_with`
 
@@ -10600,7 +10600,7 @@ The model's panel with the earlier targets replaced by their forecasts after the
 
 **Called by:** `joint_forecast`
 
-<sub>src/system/run.py:384</sub>
+<sub>src/system/run.py:390</sub>
 
 ### `joint_forecast`
 
@@ -10623,7 +10623,7 @@ Forecast the chain from one origin. Returns {name: (forecast changes, actual cha
 
 **Called by:** `joint_backtest`, `joint_oos`
 
-<sub>src/system/run.py:398</sub>
+<sub>src/system/run.py:404</sub>
 
 ### `_panel_with`
 
@@ -10641,7 +10641,7 @@ _panel_with(m, mod, upstream)
 
 **Called by:** `joint_forecast`
 
-<sub>src/system/run.py:429</sub>
+<sub>src/system/run.py:435</sub>
 
 ### `_rows`
 
@@ -10661,7 +10661,7 @@ _rows(res, origin, method, test, covid)
 
 **Called by:** `_bvarx_rows`, `joint_backtest`, `joint_oos`
 
-<sub>src/system/run.py:440</sub>
+<sub>src/system/run.py:446</sub>
 
 ### `covid_checker`
 
@@ -10677,7 +10677,7 @@ covid_checker(cfg)
 
 **Called by:** `bvarx_backtest`, `joint_backtest`, `joint_oos`, `run`
 
-<sub>src/system/run.py:456</sub>
+<sub>src/system/run.py:462</sub>
 
 ### `joint_backtest`
 
@@ -10700,7 +10700,7 @@ Rolling joint backtest at the first target's origins and re-estimation schedule.
 
 **Called by:** `run`
 
-<sub>src/system/run.py:467</sub>
+<sub>src/system/run.py:473</sub>
 
 ### `members_by`
 
@@ -10714,7 +10714,7 @@ members_by(members)
 
 **Called by:** `joint_backtest`, `joint_oos`, `reconcile_all`
 
-<sub>src/system/run.py:487</sub>
+<sub>src/system/run.py:493</sub>
 
 ### `joint_oos`
 
@@ -10737,7 +10737,7 @@ Out-of-sample: at each origin every target's drivers are re-selected with data u
 
 **Called by:** `run`
 
-<sub>src/system/run.py:491</sub>
+<sub>src/system/run.py:497</sub>
 
 ### `BVARX`
 
@@ -10758,7 +10758,7 @@ Equation i: y_i,t = c_i + sum_j a_ij y_j,t-1 + b_i' x_t + e_i,t. Prior: a_ij ~ N
 
 **Called by:** `bvarx_backtest`
 
-<sub>src/system/run.py:530</sub>
+<sub>src/system/run.py:536</sub>
 
 ### `BVARX.__init__`
 
@@ -10773,7 +10773,7 @@ __init__(names, forms, exog, lam=0.2)
 | `exog` |  |  |
 | `lam` | `0.2` |  |
 
-<sub>src/system/run.py:538</sub>
+<sub>src/system/run.py:544</sub>
 
 ### `BVARX.fit`
 
@@ -10789,7 +10789,7 @@ Y: DataFrame of changes (columns = targets), X: DataFrame of exogenous features;
 | `X` |  |  |
 | `rows` |  |  |
 
-<sub>src/system/run.py:542</sub>
+<sub>src/system/run.py:548</sub>
 
 ### `BVARX.forecast`
 
@@ -10804,7 +10804,7 @@ y0: last actual changes (n), Xf: exogenous values for the forecast quarters (H x
 | `y0` |  |  |
 | `Xf` |  |  |
 
-<sub>src/system/run.py:563</sub>
+<sub>src/system/run.py:569</sub>
 
 ### `BVARX.table`
 
@@ -10812,7 +10812,7 @@ y0: last actual changes (n), Xf: exogenous values for the forecast quarters (H x
 table()
 ```
 
-<sub>src/system/run.py:571</sub>
+<sub>src/system/run.py:577</sub>
 
 ### `bvarx_inputs`
 
@@ -10832,7 +10832,7 @@ Changes of every target and the exogenous macro drivers (non-system) of the chai
 
 **Called by:** `bvarx_backtest`, `run`
 
-<sub>src/system/run.py:581</sub>
+<sub>src/system/run.py:587</sub>
 
 ### `bvarx_backtest`
 
@@ -10853,7 +10853,7 @@ bvarx_backtest(members, lam, H, keep=None)
 
 **Called by:** `run`
 
-<sub>src/system/run.py:599</sub>
+<sub>src/system/run.py:605</sub>
 
 ### `_bvarx_rows`
 
@@ -10876,7 +10876,7 @@ _bvarx_rows(bv, members, Y, X, o, H, covid, test)
 
 **Called by:** `bvarx_backtest`
 
-<sub>src/system/run.py:619</sub>
+<sub>src/system/run.py:625</sub>
 
 ### `reconcile_levels`
 
@@ -10897,7 +10897,7 @@ WLS (MinT with a diagonal error covariance) for total = sum(parts) at one horizo
 
 **Called by:** `reconcile_all`
 
-<sub>src/system/run.py:639</sub>
+<sub>src/system/run.py:645</sub>
 
 ### `leaderboard`
 
@@ -10912,7 +10912,7 @@ leaderboard(E, hz)
 
 **Called by:** `run`
 
-<sub>src/system/run.py:659</sub>
+<sub>src/system/run.py:665</sub>
 
 ### `scenario_paths`
 
@@ -10937,7 +10937,7 @@ Every target under every scenario: the chain (each target's best model with the 
 
 **Called by:** `run`
 
-<sub>src/system/run.py:681</sub>
+<sub>src/system/run.py:687</sub>
 
 ### `ratio_units_warnings`
 
@@ -10957,7 +10957,7 @@ Ratios whose history is implausibly large or small: most likely the targets are 
 
 **Called by:** `run`
 
-<sub>src/system/run.py:710</sub>
+<sub>src/system/run.py:716</sub>
 
 ### `ratio_table`
 
@@ -10976,7 +10976,7 @@ Ratios such as loan-to-deposit, history and every scenario, with the historical 
 
 **Called by:** `run`
 
-<sub>src/system/run.py:734</sub>
+<sub>src/system/run.py:740</sub>
 
 ### `_fan_chart`
 
@@ -10994,7 +10994,7 @@ SUR fan charts: 5-95% and 25-75% bands of every target, baseline and the most se
 
 **Called by:** `run`
 
-<sub>src/system/run.py:757</sub>
+<sub>src/system/run.py:763</sub>
 
 ### `links_table`
 
@@ -11012,7 +11012,7 @@ How each target responds to the earlier targets in its chosen model (from its dr
 
 **Called by:** `run`
 
-<sub>src/system/run.py:785</sub>
+<sub>src/system/run.py:791</sub>
 
 ### `_chart`
 
@@ -11028,7 +11028,7 @@ _chart(out, paths, members)
 
 **Called by:** `run`
 
-<sub>src/system/run.py:801</sub>
+<sub>src/system/run.py:807</sub>
 
 ### `run`
 
@@ -11049,7 +11049,7 @@ The whole system analysis from a system config (see config/system_example.yaml).
 
 **Calls:** `SURChain.correlation`, `cointegration_tests`, `sur_backtest`, `sur_scenarios`, `vecm_backtest`, `vecm_scenarios`, `write`, `Member`, `_chart`, `_fan_chart`, `_known_relations`, `_log_samples`, `_stage`, `_summary`, `apply_names`, `bvarx_backtest`, `bvarx_inputs`, `covid_checker`, `joint_backtest`, `joint_oos`, `leaderboard`, `links_table`, `ratio_table`, `ratio_units_warnings`, `reconcile_all`, `resolve_master`, `run_chain`, `scenario_paths`, `settings`, `SURStructure.equations`, `backtest`, `select_all`, `drop_undated`, `log`, `read_table`, `to_number`, `to_quarters`
 
-<sub>src/system/run.py:827</sub>
+<sub>src/system/run.py:833</sub>
 
 ### `reconcile_all`
 
@@ -11078,7 +11078,7 @@ For each identity (total = sum of parts): forecast the total on its own (single-
 
 **Called by:** `run`
 
-<sub>src/system/run.py:1030</sub>
+<sub>src/system/run.py:1036</sub>
 
 ### `_summary`
 
@@ -11096,7 +11096,7 @@ _summary(sd, run_name, tables, LB, rec=None)
 
 **Called by:** `run`
 
-<sub>src/system/run.py:1118</sub>
+<sub>src/system/run.py:1124</sub>
 
 
 ## src/system/structure.py
@@ -12337,7 +12337,7 @@ Print a progress message immediately.
 |---|---|---|
 | `msg` |  | text. |
 
-**Called by:** `run`, `financial_value`, `run`, `attach`, `build`, `member_values`, `transform`, `_chg4`, `run`, `exhaustive_search`, `_ic`, `TobitARDL.fit`, `assess`, `skip`, `long_run_column`, `core_plus_addons`, `apply_signs`, `TimeVaryingARDL._kalman`, `twins`, `build`, `literature_models`, `same_growth_models`, `run`, `run`, `run`, `write`, `Story.s_events`, `make`, `resolve_focus`, `rlasso`, `write`, `VECM._ect`, `VECM.forecast`, `cointegration_tests`, `resolve`, `recommend`, `write`, `_log_samples`, `_stage`, `joint_oos`, `reconcile_all`, `run`, `run_chain`, `target_options`, `select_one`, `StepCache.run`, `StepCache.write_manifest`, `refresh`, `Context.__init__`, `add_constructed`, `drop_duplicates`, `load_bank`, `load_financial`, `load_macro`, `preflight`, `section.__exit__`, `step`, `write_problems`, `save_all`, `save_fitted`, `save_origin_models`, `snapshot`, `_z`, `change`, `growth`, `state`, `target_deflator`, `holdout`, `run_oos`, `load`, `build`, `scenario_paths`, `names_sheet`, `build_deck`, `build_metadata`, `match_concepts`, `propose`, `read_bank`, `read_macro`, `write_config`, `make`, `make_driver`, `main`
+**Called by:** `run`, `financial_value`, `run`, `attach`, `build`, `member_values`, `transform`, `_chg4`, `run`, `exhaustive_search`, `_ic`, `TobitARDL.fit`, `assess`, `skip`, `long_run_column`, `core_plus_addons`, `apply_signs`, `TimeVaryingARDL._kalman`, `twins`, `build`, `literature_models`, `same_growth_models`, `run`, `run`, `run`, `write`, `Story.s_events`, `make`, `resolve_focus`, `rlasso`, `write`, `VECM._ect`, `VECM.forecast`, `cointegration_tests`, `resolve`, `recommend`, `write`, `_log_samples`, `_stage`, `joint_oos`, `reconcile_all`, `run`, `run_chain`, `target_options`, `select_one`, `StepCache.run`, `StepCache.write_manifest`, `refresh`, `Context.__init__`, `add_constructed`, `drop_duplicates`, `fill_gaps`, `load_bank`, `load_financial`, `load_macro`, `preflight`, `section.__exit__`, `step`, `write_problems`, `save_all`, `save_fitted`, `save_origin_models`, `snapshot`, `_z`, `change`, `growth`, `state`, `target_deflator`, `holdout`, `run_oos`, `load`, `build`, `scenario_paths`, `names_sheet`, `build_deck`, `build_metadata`, `match_concepts`, `propose`, `read_bank`, `read_macro`, `write_config`, `make`, `make_driver`, `main`
 
 <sub>src/utils/io.py:9</sub>
 
@@ -12507,11 +12507,31 @@ Load the target as a quarterly series (monthly data: last month of each quarter)
 
 **Config:** `data.bank.date_column`, `data.bank.file`, `data.bank.frequency`, `data.bank.sheet`, `data.bank.target_column`, `sample.hist_end`
 
-**Calls:** `_need`, `drop_undated`, `log`, `read_table`, `to_number`, `to_quarters`, `trim_leading`
+**Calls:** `_need`, `drop_undated`, `fill_gaps`, `log`, `read_table`, `to_number`, `to_quarters`, `trim_leading`
 
 **Called by:** `Context.__init__`, `main`
 
 <sub>src/utils/io.py:198</sub>
+
+### `fill_gaps`
+
+```python
+fill_gaps(s)
+```
+
+Quarters missing inside a quarterly series filled by interpolation: geometric when every value is positive (growth spread evenly), else linear.
+
+| argument | default | meaning |
+|---|---|---|
+| `s` |  |  |
+
+**Returns:** (series with every quarter from its first to its last, list of the quarters filled)
+
+**Calls:** `log`
+
+**Called by:** `load_bank`
+
+<sub>src/utils/io.py:239</sub>
 
 ### `organic_growth`
 
@@ -12532,7 +12552,7 @@ y_t = ln((L_t - A_t) / L_{t-1}) for a dlog target, (L_t - A_t) - L_{t-1} for a d
 
 **Called by:** `Context.__init__`, `main`
 
-<sub>src/utils/io.py:233</sub>
+<sub>src/utils/io.py:263</sub>
 
 ### `load_macro`
 
@@ -12554,7 +12574,7 @@ Load every scenario file.
 
 **Called by:** `Context.__init__`, `main`
 
-<sub>src/utils/io.py:250</sub>
+<sub>src/utils/io.py:280</sub>
 
 ### `load_metadata`
 
@@ -12576,7 +12596,7 @@ Load the variable metadata (description, geography, theme, expected sign) and re
 
 **Called by:** `_outcome_codes`, `Context.__init__`, `main`
 
-<sub>src/utils/io.py:275</sub>
+<sub>src/utils/io.py:305</sub>
 
 ### `load_financial`
 
@@ -12599,7 +12619,7 @@ The financial variables you chose from the bank file (financial.columns): their 
 
 **Called by:** `Context.__init__`
 
-<sub>src/utils/io.py:297</sub>
+<sub>src/utils/io.py:327</sub>
 
 ### `drop_duplicates`
 
@@ -12621,7 +12641,7 @@ A variable listed twice (two metadata rows, or two columns of a scenario file) w
 
 **Called by:** `Context.__init__`
 
-<sub>src/utils/io.py:327</sub>
+<sub>src/utils/io.py:357</sub>
 
 ### `add_constructed`
 
@@ -12643,7 +12663,7 @@ Build the variables listed under data.constructed in every scenario.
 
 **Called by:** `mdf_with`, `Member.panel_with`, `_panel_with`, `Context.__init__`, `main`
 
-<sub>src/utils/io.py:349</sub>
+<sub>src/utils/io.py:379</sub>
 
 ### `Context`
 
@@ -12661,7 +12681,7 @@ Everything both approaches need: target, macro data, metadata, sample indices.
 
 **Called by:** `run`, `run`, `Story.load`, `Member.__init__`, `make`, `main`
 
-<sub>src/utils/io.py:369</sub>
+<sub>src/utils/io.py:405</sub>
 
 ### `Context.__init__`
 
@@ -12679,7 +12699,7 @@ Load and align everything a run needs: target, organic growth, scenarios, metada
 
 **Calls:** `attach`, `apply_signs`, `load`, `add_constructed`, `drop_duplicates`, `load_bank`, `load_financial`, `load_macro`, `load_metadata`, `log`, `organic_growth`, `where`, `form`, `rate_scale`, `resolve`, `set_form`, `set_reference`, `state`, `state_name`, `describe`, `info`
 
-<sub>src/utils/io.py:372</sub>
+<sub>src/utils/io.py:408</sub>
 
 
 ## src/utils/master.py
@@ -12980,7 +13000,7 @@ Write the workbook only when its content changed (keeps the file hash, and so th
 
 **Called by:** `_rename_plain`, `extract`
 
-<sub>src/utils/master.py:350</sub>
+<sub>src/utils/master.py:351</sub>
 
 ### `resolve`
 
@@ -13001,7 +13021,7 @@ path if it is an ordinary file; the target's extracted file if path is a master.
 
 **Called by:** `resolve_master`
 
-<sub>src/utils/master.py:366</sub>
+<sub>src/utils/master.py:367</sub>
 
 ### `apply`
 
@@ -13024,7 +13044,7 @@ Resolve literature.master / a master given as literature.workbook or data.metada
 
 **Called by:** `load_config`
 
-<sub>src/utils/master.py:380</sub>
+<sub>src/utils/master.py:381</sub>
 
 ### `rename_config`
 
@@ -13045,7 +13065,7 @@ Master codes named in the config -> your names: deflator, constructed series, sa
 
 **Called by:** `apply_names`, `apply`
 
-<sub>src/utils/master.py:448</sub>
+<sub>src/utils/master.py:449</sub>
 
 ### `_rename_plain`
 
@@ -13067,7 +13087,7 @@ A plain literature workbook and metadata file with the names map applied (writte
 
 **Called by:** `apply`
 
-<sub>src/utils/master.py:461</sub>
+<sub>src/utils/master.py:462</sub>
 
 ### `rename_tree`
 
@@ -13087,7 +13107,7 @@ Master codes -> your names everywhere in a nested config (strings equal to a cod
 
 **Called by:** `apply_names`
 
-<sub>src/utils/master.py:487</sub>
+<sub>src/utils/master.py:488</sub>
 
 ### `write_names`
 
@@ -13104,7 +13124,7 @@ The names map as a CSV (code, your_name), for runs that start from extracted fil
 
 **Called by:** `apply_names`
 
-<sub>src/utils/master.py:501</sub>
+<sub>src/utils/master.py:502</sub>
 
 
 ## src/utils/multi.py
@@ -13455,7 +13475,7 @@ Run the check at the start of a run: print problems and stop on errors.
 
 **Called by:** `main`, `main`
 
-<sub>src/utils/preflight.py:617</sub>
+<sub>src/utils/preflight.py:621</sub>
 
 
 ## src/utils/safe.py
@@ -13511,7 +13531,7 @@ For tests: MF_FAIL="chart:,model: AR(1)" makes every step whose name contains on
 |---|---|---|
 | `name` |  | display name. |
 
-**Called by:** `section.check`, `step`
+**Called by:** `_stage`, `section.check`, `step`
 
 <sub>src/utils/safe.py:55</sub>
 
@@ -14507,7 +14527,7 @@ The target without its leading zeros (unless target.leading_zeros: keep). Return
 
 **Config:** `target`
 
-**Called by:** `load_bank`, `check`
+**Called by:** `_changes`, `run_chain`, `load_bank`, `check`
 
 <sub>src/utils/zeros.py:14</sub>
 
@@ -16610,7 +16630,7 @@ main()
 
 Run the step-by-step walkthrough on the mini example data and write walkthrough.html.
 
-**Config:** `cache.dir`, `data.bank.file`, `data.bank.target_column`, `data.constructed`, `data.events.amount_column`, `data.events.date_column`, `data.events.file`, `data.events.series_column`, `data.macro.base_scenario`, `en_first.group_corr`, `en_first.l1_ratio`, `en_first.primary_geography`, `en_first.rep_tolerance`, `en_first.sign_constraints`, `en_first.stability`, `en_first.target_n`, `features.adf_p`, `features.allowed_geographies`, `features.deflator`, `features.excluded_themes`, `features.max_lag`, `features.real_themes`, `features.require_sign_prior`, `features.transforms_level`, `features.transforms_rate`, `final_model.max_vars`, `final_model.min_vars`, `final_model.one_per_theme`, `final_model.selection_tolerance`, `final_model.t_min`, `final_model.vif_max`, `oos.first_origin`, `oos.step`, `out_dir`, `run_name`, `sample.backtest_start`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.hist_end`, `sample.horizon`, `screen_first.cluster_corr`, `screen_first.primary_geography`, `screen_first.rep_tolerance`, `screen_first.screen_p`, `screen_first.shortlist_max`
+**Config:** `cache.dir`, `data.bank.file`, `data.bank.target_column`, `data.constructed`, `data.events.amount_column`, `data.events.date_column`, `data.events.file`, `data.events.series_column`, `data.macro.base_scenario`, `en_first.group_corr`, `en_first.l1_ratio`, `en_first.primary_geography`, `en_first.rep_tolerance`, `en_first.sign_constraints`, `en_first.stability`, `en_first.target_n`, `features.adf_p`, `features.allowed_geographies`, `features.deflator`, `features.excluded_themes`, `features.max_lag`, `features.real_themes`, `features.require_sign_prior`, `features.transforms_level`, `features.transforms_rate`, `final_model.max_vars`, `final_model.min_vars`, `final_model.one_per_theme`, `final_model.selection_tolerance`, `final_model.t_min`, `final_model.vif_max`, `oos.first_origin`, `oos.step`, `out_dir`, `run_name`, `sample.backtest_start`, `sample.dummy_quarters`, `sample.estimation_start`, `sample.hist_end`, `sample.horizon`, `sample.report_horizons`, `screen_first.cluster_corr`, `screen_first.primary_geography`, `screen_first.rep_tolerance`, `screen_first.screen_p`, `screen_first.shortlist_max`
 
 **Calls:** `all_features`, `candidate_forms`, `describe`, `parse_feature`, `transform`, `all`, `ARDL`, `make_panel`, `ols_np`, `vif`, `evaluate`, `exhaustive_search`, `run`, `run`, `cluster`, `representatives`, `_prepare`, `elastic_net_select`, `stability_selection`, `controls`, `screen`, `StepCache`, `load_config`, `Context`, `add_constructed`, `load_bank`, `load_macro`, `load_metadata`, `log`, `organic_growth`, `read_table`, `to_quarters`, `run_oos`, `summarise`, `Recorder`, `Recorder.step`, `_cell`, `chart`, `kv`, `note`, `table`, `text`
 

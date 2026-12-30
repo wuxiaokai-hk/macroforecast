@@ -175,6 +175,9 @@ def resolve_focus(cfg, ctx, F, forms, log=print):
                                 "sign, one per theme"})
             if len(rows) == 3:
                 break
+    if not rows:
+        raise ValueError("no focus drivers: none named, none in the literature, and no variable has an expected sign "
+                         "(set signs in the master, or name focus drivers under impact.focus)")
     out = pd.DataFrame(rows).drop_duplicates("feature")
     tt = single_t(ctx, F, list(out["feature"]))
     out["expected_sign"] = [feature_sign(ctx.meta, f) for f in out["feature"]]

@@ -1006,7 +1006,7 @@ try:                                          # the page: any error is explained
         cfg_path = os.path.join(HERE, "config", f"{name}.yaml")
     else:
         cfgs = sorted(glob.glob(os.path.join(HERE, "config", "*.yaml")))
-        pick = st.sidebar.selectbox("Configuration", [os.path.basename(c) for c in cfgs])
+        pick = st.sidebar.selectbox("Configuration", [os.path.basename(c) for c in cfgs], key="existing_cfg")
         cfg_path = os.path.join(HERE, "config", pick)
         name = os.path.splitext(pick)[0]
         kind = config_kind(cfg_path)

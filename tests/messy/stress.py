@@ -150,6 +150,8 @@ def value_mismatch(cfg_path, bank, col):
     q = pd.PeriodIndex(pd.to_datetime(bank[DCOL]), freq="Q")
     want = pd.Series(bank[col].values, index=q).dropna()
     want = want[want.index.isin(got.index)]
+    filled = pd.PeriodIndex(got.attrs.get("filled_quarters") or [], freq="Q")   # gaps the run interpolates
+    want = want[~want.index.isin(filled)]
     if len(want) < 0.9 * len(got):
         return f"{len(got)} quarters read, {len(want)} expected"
     d = (got.reindex(want.index) - want).abs() / want.abs().clip(lower=1e-9)

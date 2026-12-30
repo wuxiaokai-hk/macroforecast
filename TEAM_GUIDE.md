@@ -115,6 +115,20 @@ python tests/messy/run_cases.py           # the end-to-end cases with a summary 
 python tests/messy/stress.py              # broken input files, one way per case
 ```
 
+Deeper checks, before a release or after a big change (each runs for 10-60 minutes):
+
+```bash
+python tests/messy/faults.py              # makes each step fail on purpose; the run must still finish
+python tests/messy/fuzz.py                # 50 random data files, settings and broken masters
+python tests/messy/fuzz_system.py         # random systems: 2-4 targets, links, ratios, identities
+python tests/messy/entry_points.py        # the Python API, Forecaster, command line, tools, reruns, cache
+python tests/messy/app_flow.py            # the app's single, system and existing-config flows
+```
+
+Each prints one line per case and ends with "N of N passed". "ok" means the run finished, or stopped with a plain
+message that is right for that input (for example "dlog with zeros: use diff"). A FAIL names the case; its log is
+in `tests/messy/logs/`.
+
 - `tests/messy/make_data.py` builds a realistic user's data. The master names differ from the data, and the user
   has added targets and series. The data has gaps, late starts, zeros, rates and mismatched units.
 - `tests/messy/stress.py` breaks the bank file in 18 ways. Each case must finish, or stop with a plain message.

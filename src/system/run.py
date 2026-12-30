@@ -110,6 +110,8 @@ def _stage(name, fn, log=print):
     """
     import traceback
     try:
+        from ..utils import safe
+        safe._test_failure(f"system: {name}")       # tests: MF_FAIL can make this stage fail
         return fn(), None
     except Exception as ex:
         tb = traceback.extract_tb(ex.__traceback__)
@@ -311,6 +313,10 @@ def run_chain(scfg, base_cfg, data, out_dir, log=print):
     for t in targets:
         col = t["column"]
         s = data[col].dropna()
+        from ..utils import zeros as _zeros            # as a single-target run: zeros before it starts are not data
+        s, _nz = _zeros.trim_leading(s, {"target": {**(base_cfg.get("target") or {}), **(t.get("target") or {})}})
+        if _nz:
+            log(f"  {t['name']}: {_nz} zero quarter(s) before the series starts are left out (it starts {s.index[0]})")
         form = tg.spec(t.get("transform", "auto"), s, float(t.get("bound_eps", (base_cfg.get("target") or {})
                                                                  .get("bound_eps", 1e-4))))
         t = {**t, "form": form}

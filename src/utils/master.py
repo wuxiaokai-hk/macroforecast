@@ -287,7 +287,8 @@ def extract(path, target, folder, names=None):
         t = _match(list(added), target)
         if t is None:
             raise ValueError(f"target '{target}' is not in {os.path.basename(path)}; set literature.target to one "
-                             f"of: {', '.join(sorted(tset | set(added)))} (or add it to the target_names sheet)")
+                             f"of: {', '.join(sorted(tset | set(added)))} (in Python: master_target=...; or add it to the "
+                             f"target_names sheet)")
         like = _match(tset, added[t].like) if added[t].like else None
         if added[t].like and like is None:
             raise ValueError(f"target_names: '{t}' is like '{added[t].like}', which is not a target of the master")

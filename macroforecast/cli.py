@@ -16,10 +16,12 @@ def main(argv=None):
     a.add_argument("--target", required=True, help="balance file (csv/xlsx) with a date column and the balance")
     a.add_argument("--master", required=True, help="literature master file (.xlsx): macro names and each target's "
                                                      "literature")
+    a.add_argument("--master-target", default=None,
+                   help="which of the master's targets this is (e.g. mortgage), when the column name is not one of them")
     a.add_argument("--target-column", default=None)
     a.add_argument("--target-form", choices=["auto", "dlog", "diff", "probit", "logit"], default="auto",
                    help="dlog = log growth (balances, volumes); diff = quarterly change (interest rates, spreads); "
-                        "probit / logit = a rate between 0 and 1 or 0-100% (default, delinquency, charge-off rates)")
+                        "probit / logit = a rate between 0 and 1 or 0-100%% (default, delinquency, charge-off rates)")
     a.add_argument("--label", default=None, help="name used in titles, e.g. 'Ontario deposit balance'")
     a.add_argument("--units", default=None, help="units of the target, e.g. '$ millions' or '%%'")
     a.add_argument("--presets", choices=["fast", "medium", "best", "full"], default="full",
@@ -67,7 +69,7 @@ def main(argv=None):
     if x.set:
         from .api import parse_options, _merge
         options = _merge(options, parse_options(x.set))
-    res = run(x.target, x.master, target_column=x.target_column, date_column=x.date_column,
+    res = run(x.target, x.master, master_target=x.master_target, target_column=x.target_column, date_column=x.date_column,
               macro=macro, base_scenario=x.base_scenario, events=x.events, options=options or None,
               base_config=x.base_config, run_name=x.run_name, output_dir=x.output_dir, oos=not x.no_oos,
               deck=x.deck, approach=x.approach, force=x.force, cache=not x.no_cache,

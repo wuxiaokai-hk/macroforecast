@@ -279,8 +279,9 @@ def check(cfg):
                 rep.add(WARN, "data.bank", "the target has zero or negative values: it is modelled as a change (diff)",
                         "set target.transform: dlog only for a series that is always positive")
             if len(gaps):
-                rep.add(WARN, "data.bank", f"{len(gaps)} missing quarters, e.g. {[str(g) for g in gaps[:3]]}",
-                        "fill them, or start the sample after the gap")
+                rep.add(WARN, "data.bank", f"{len(gaps)} missing quarter(s) inside the history, e.g. "
+                        f"{[str(g) for g in gaps[:3]]}: the run fills them by interpolation",
+                        "fill them with the real values if you have them")
             rep.add(OK, "data.bank", f"'{b['target_column']}': {level.index[0]} to {level.index[-1]} ({len(level)} quarters)")
 
     # ---------------------------------------------------------------- events
@@ -559,7 +560,8 @@ def check(cfg):
                             "re-create it with python tools/literature_template.py (keeps your models and concepts)")
                 defl = st_.get("ecm_deflator") or "inflation"
                 if st_["ecm_enabled"] and defl not in cids and defl not in names:
-                    rep.add(ERROR, "literature", f"settings: ecm_deflator '{defl}' is neither a concept nor a series",
+                    rep.add(WARN, "literature", f"settings: ecm_deflator '{defl}' is neither a concept nor a series: "
+                            "the error-correction model uses features.deflator instead (or is left out without one)",
                             "use a concept_id (e.g. inflation) or your CPI series name")
                 thr_raw = str(raw_.get("regime_threshold", "") or "").strip()
                 thr = st_["regime_threshold"]
@@ -567,19 +569,21 @@ def check(cfg):
                     rep.add(WARN, "literature", f"settings: regime_threshold '{thr_raw}' is not variable|transform|Llag: the default is used",
                             "write e.g. house_prices|dlog|L1, or leave it empty")
                 elif thr and thr.split("|")[0] not in cids and thr.split("|")[0] not in names:
-                    rep.add(ERROR, "literature", f"settings: regime_threshold '{thr}' cannot be resolved",
+                    rep.add(WARN, "literature", f"settings: regime_threshold '{thr}' cannot be resolved: the regime "
+                            "models use the literature core's first driver instead",
                             "use a concept_id or one of your series, e.g. house_prices|dlog|L1")
                 for key in ("channels", "ecm_short_run"):
                     if isinstance(st_[key], list):
                         unk = [x for x in st_[key] if x.split("|")[0] not in cids | set(names)]
                         if unk:
-                            rep.add(ERROR, "literature", f"settings: {key} has unknown variables {unk}",
+                            rep.add(WARN, "literature", f"settings: {key} has unknown variables {unk}: they are left out",
                                     "use 'table' / 'core', or a comma list of concepts")
                 lr = st_["ecm_long_run"]
                 if lr != "table":
                     bad = [x for x in lr if x.split(":")[0] not in cids | set(names)]
                     if bad:
-                        rep.add(ERROR, "literature", f"settings: ecm_long_run has unknown variables {bad}",
+                        rep.add(WARN, "literature", f"settings: ecm_long_run has unknown variables {bad}: they are "
+                                "left out of the long run (no long run left: no error-correction model)",
                                 "use 'table' or a comma list of concepts / series")
             except Exception as ex:
                 rep.add(ERROR, "literature", f"workbook cannot be read: {ex}", "use the template: python tools/literature_template.py")

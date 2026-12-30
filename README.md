@@ -177,6 +177,9 @@ The one-call function and the terminal do the same:
 import macroforecast as mf
 res = mf.run(target="data/bank_data.csv", target_column="loan_balance",
              master="config/literature_master_example.xlsx", options={"sample.horizon": 8})
+# a column name the master does not know: say which of its targets it is
+res = mf.run(target="data/bank_data.csv", target_column="Residential Mortgage Balance",
+             master="config/literature_master_example.xlsx", master_target="mortgage")
 ```
 ```
 macroforecast --target data/example_deposit_rate.csv --master config/literature_master_example.xlsx \
@@ -965,6 +968,10 @@ python -m pytest tests -q              # quick checks (seconds): one per bug fou
 python -m pytest tests -q --messy      # also every end-to-end case below (several minutes)
 python tests/messy/run_cases.py        # the same cases with a summary table; add --oos for the out-of-sample test
 ```
+
+Deeper checks (10-60 minutes each, described in TEAM_GUIDE.md): `tests/messy/faults.py` (every step made to fail),
+`fuzz.py` (random data, settings and masters), `fuzz_system.py` (random systems), `entry_points.py` (API, command
+line, tools, cache) and `app_flow.py` (the app).
 
 `tests/messy/make_data.py` builds what a real user brings, not the tidy example files. The literature master
 uses different names than the data: most macro series have the provider's names (`your_name` filled), some keep

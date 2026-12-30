@@ -226,8 +226,38 @@ def load_bank(cfg):
     s = s.sort_index().loc[:pd.Period(cfg["sample"]["hist_end"], freq="Q")].dropna()
     from . import zeros
     s, n = zeros.trim_leading(s, cfg)                 # zeros before the series starts are not observations
+    s, filled = fill_gaps(s)                          # every quarter present, so changes are one quarter each
+    if filled:
+        log(f"  target: {len(filled)} missing quarter(s) inside the history filled by interpolation "
+            f"({', '.join(str(q) for q in filled[:6])}{' ...' if len(filled) > 6 else ''}): a change across a gap is "
+            "spread over its quarters instead of counted as one quarter's change")
     s.attrs["leading_zeros"] = n
+    s.attrs["filled_quarters"] = [str(q) for q in filled]
     return s
+
+
+def fill_gaps(s):
+    """Quarters missing inside a quarterly series filled by interpolation: geometric when every value is positive
+    (growth spread evenly), else linear.
+
+    Returns:
+        (series with every quarter from its first to its last, list of the quarters filled)
+    """
+    if len(s) < 2:
+        return s, []
+    full = pd.period_range(s.index[0], s.index[-1], freq="Q")
+    if len(full) == len(s):
+        return s, []
+    filled = list(full.difference(s.index))
+    attrs = dict(s.attrs)
+    r = s.reindex(full)
+    if (s > 0).all():
+        r = np.exp(np.log(r).interpolate(limit_area="inside"))
+    else:
+        r = r.interpolate(limit_area="inside")
+    r.attrs.update(attrs)
+    r.name = s.name
+    return r, filled
 
 
 def organic_growth(cfg, level):
@@ -356,7 +386,13 @@ def add_constructed(cfg, macro, meta):
         try:
             for name in macro:
                 env = {"log": np.log, "exp": np.exp}
-                macro[name][c["name"]] = macro[name].eval(c["expression"], local_dict=env, engine="python")
+                d = macro[name]
+                expr = str(c["expression"])
+                # only the columns the expression names, without the frame's attrs: pandas copies attrs once per
+                # column inside eval, which on a wide frame made every call slow (the system's scenarios call it a lot)
+                sub = d[[k for k in d.columns if isinstance(k, str) and k in expr]]
+                sub.attrs = {}
+                d[c["name"]] = sub.eval(expr, local_dict=env, engine="python")
         except Exception as e:
             log(f"  constructed variable {c.get('name')} skipped: {e}")
             continue

@@ -621,7 +621,8 @@ def main():
         cache = StepCache(cfg["cache"]["dir"], enabled=False)
         E, picks, H = OOS.run_oos(cfg, ctx, {"screen_first": screen_first, "en_first": en_first},
                                   {"screen_first": chosen_a, "en_first": chosen_b}, cache)
-        bh, summ, dmt, stab = OOS.summarise(E, picks, H)
+        hz = sorted({h for h in cfg["sample"]["report_horizons"] if h <= H} or {H})
+        bh, summ, dmt, stab = OOS.summarise(E, picks, H, hz, float(cfg["oos"].get("min_origin_share", 0.8)))
         W.step("Evaluate", "Out-of-sample test with re-selection",
                "E, picks, H = run_oos(cfg, ctx, approaches, full_sample_drivers, cache)",
                [OOS.run_oos, OOS.select_at, OOS.truncated, OOS.dm_test],

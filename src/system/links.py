@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 
 from ..utils import target as tg
+from ..utils import zeros
 
 
 def _changes(data, targets, date_col):
@@ -31,6 +32,7 @@ def _changes(data, targets, date_col):
     out = {}
     for t in targets:
         s = data[t["column"]].dropna().astype(float)
+        s, _ = zeros.trim_leading(s, {"target": t.get("target") or {}})   # zeros before the series starts
         tg.set_form(tg.spec(t.get("transform", "auto"), s))
         g = tg.growth(s)
         out[t["name"]] = g

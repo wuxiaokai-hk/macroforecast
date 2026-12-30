@@ -243,7 +243,7 @@ class Results:
 
 
 # ----------------------------------------------------------------------------------------------- run
-def build_config(target, master=None, *, target_column=None, date_column=None, macro=None,
+def build_config(target, master=None, *, master_target=None, target_column=None, date_column=None, macro=None,
                  base_scenario=None, events=None, options=None, base_config=None, run_name=None,
                  output_dir=None):
     """The configuration a run will use (without running anything).
@@ -254,6 +254,8 @@ def build_config(target, master=None, *, target_column=None, date_column=None, m
     with open(_abs(base_config) if base_config else DEFAULT_BASE, encoding="utf-8") as f:
         cfg = yaml.safe_load(f) or {}
     opts = parse_options(options)
+    if master_target:                              # which of the master's targets this series is
+        opts.setdefault("literature", {})["target"] = str(master_target)
     cfg = _merge(cfg, opts)
 
     # the example config's same-growth models name mortgage concepts: keep those the workbook has
@@ -347,7 +349,7 @@ def _script(name):
     return importlib.import_module(name)
 
 
-def run(target, master=None, *, target_column=None, date_column=None, macro=None,
+def run(target, master=None, *, master_target=None, target_column=None, date_column=None, macro=None,
         base_scenario=None, events=None, options=None, base_config=None, run_name=None, output_dir=None,
         oos=True, deck=False, approach=None, force=False, cache=True, check=True):
     """Run the whole project: selection, every model, backtest, scenarios, formula and (by default) the
@@ -359,6 +361,8 @@ def run(target, master=None, *, target_column=None, date_column=None, macro=None
         master: the literature master file (.xlsx; required, here or as literature.master in base_config):
             its macro_names give the macro metadata, its target_names / concepts / models this target's
             literature (matched by the column name, or literature.target in options).
+        master_target: which of the master's targets this series is (e.g. "mortgage"), when the column name
+            is not one of the master's target names.
         target_column / date_column: needed only when the file has several numeric columns / no 'date' column.
         macro: scenario files: {"Baseline": path, "Severe": path, ...} or one path. Default: the example scenario
             files of the base config (data/scenario_*.csv in the project).
@@ -376,7 +380,7 @@ def run(target, master=None, *, target_column=None, date_column=None, macro=None
     Returns:
         Results.
     """
-    cfg, out_dir = build_config(target, master, target_column=target_column,
+    cfg, out_dir = build_config(target, master, master_target=master_target, target_column=target_column,
                                 date_column=date_column, macro=macro, base_scenario=base_scenario, events=events,
                                 options=options, base_config=base_config, run_name=run_name,
                                 output_dir=output_dir)

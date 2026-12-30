@@ -272,3 +272,37 @@ def test_old_approaches_are_left_out(tmp_path, capsys):
         yaml.safe_dump(c, f)
     cfg = load_config(str(p))
     assert "bayes_first" not in cfg["approaches"] and "screen_first" in cfg["approaches"]
+
+
+def test_missing_quarters_inside_the_history_are_filled():
+    """A gap used to be skipped: the change across it counted as one quarter, and later quarters shifted."""
+    from src.utils.io import fill_gaps
+    q = pd.period_range("2020Q1", periods=6, freq="Q")
+    s = pd.Series([100.0, 110.0, np.nan, np.nan, 133.1, 140.0], index=q).dropna()
+    f, filled = fill_gaps(s)
+    assert [str(x) for x in filled] == ["2020Q3", "2020Q4"] and len(f) == 6
+    g = (133.1 / 110.0) ** (1 / 3)                                                        # the same growth each quarter
+    assert np.allclose(f.values[1:5], [110.0, 110.0 * g, 110.0 * g ** 2, 133.1], rtol=1e-9)
+    s2 = pd.Series([1.0, -1.0, 3.0], index=q[[0, 1, 3]])
+    f2, _ = fill_gaps(s2)
+    assert f2.loc[q[2]] == 1.0                                                            # linear: (-1 + 3) / 2
+
+
+def test_system_link_screen_drops_leading_zeros():
+    """A system target whose history starts with zeros (a product launched later) is not rejected for dlog."""
+    import pandas as pd
+    from src.system import links
+    q = pd.period_range("2010Q1", periods=20, freq="Q")
+    data = pd.DataFrame({"a": [0.0] * 4 + list(range(100, 116)), "b": range(200, 220)}, index=q, dtype=float)
+    out = links._changes(data, [{"name": "a", "column": "a", "transform": "dlog"},
+                                {"name": "b", "column": "b", "transform": "dlog"}], None)
+    assert out["a"].dropna().index[0] == q[5] and len(out["a"].dropna()) == 15
+
+
+def test_command_line_help_works():
+    """A '%' in a help text made `macroforecast --help` crash."""
+    import pytest
+    from macroforecast import cli
+    with pytest.raises(SystemExit) as e:
+        cli.main(["--help"])
+    assert e.value.code == 0
