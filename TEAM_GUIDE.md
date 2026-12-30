@@ -3,6 +3,10 @@
 For anyone who uses macroforecast, and for whoever looks after it. The README explains the methods; this page
 covers setting it up, using it day to day, and what to do when something goes wrong.
 
+`main` is the **light version**: one target or a system of related targets, always from a literature master file,
+with screen-first and Elastic Net selection. Panels of several banks, the run trace and the Bayesian, factors and
+stable-first approaches are on the `full` branch (`git checkout full`).
+
 ## 1. First time on a computer (10 minutes)
 
 ```bash
@@ -21,7 +25,7 @@ to `requirements.txt` (which allows newer versions) unless you have a reason.
 ## 2. Everyday use
 
 ```bash
-streamlit run app.py              # the app: upload data, choose single / system / panel, run, download results
+streamlit run app.py              # the app: upload data and the master, choose single / system, run, download results
 ```
 
 Or from the command line, with a config made in the app or copied from `config/`:
@@ -31,8 +35,13 @@ Or from the command line, with a config made in the app or copied from `config/`
 | One target | `python run_pipeline.py --config config/<name>.yaml` then `python run_oos.py --config ...` |
 | Several targets in one file | `python run_targets.py --config ... --all` |
 | Related targets together | `python run_system.py --config config/<name>_system.yaml` |
-| Several banks | `python run_panel.py --config ...` |
 | Check a config and its data | `python tools/check_config.py --config ...` (seconds) |
+| Look at or build a master | `python tools/literature_master.py list|split|build|merge ...` |
+
+**Every run needs a literature master** (`literature.master` in a config, `system.master` for a system, the master
+upload in the app). It holds your target and macro names, each macro series' metadata and expected signs, and each
+target's literature. Start from `config/literature_master_example.xlsx`; when your data use other names, fill
+`your_name` in its `target_names` and `macro_names` sheets.
 
 Results go to `outputs/<run name>/`. Each run also lists, at the end of its log, any **steps it skipped**: a
 model, a chart or a report that failed. The rest of the run is complete, and the list is also saved as
@@ -107,7 +116,7 @@ python tests/messy/stress.py              # broken input files, one way per case
 ```
 
 - `tests/messy/make_data.py` builds a realistic user's data. The master names differ from the data, and the user
-  has added targets and series. The data has gaps, late starts, zeros, rates, mismatched units and three banks.
+  has added targets and series. The data has gaps, late starts, zeros, rates and mismatched units.
 - `tests/messy/stress.py` breaks the bank file in 18 ways. Each case must finish, or stop with a plain message.
   Where the values are known, they must be read exactly.
 - `MF_FAIL="chart:,model: AR(1) benchmark"` makes the named steps fail on purpose, to check that a run survives
@@ -143,7 +152,8 @@ lines in `tests/messy/stress.py`; a quick test goes in `tests/test_regressions.p
 | keeping runs going, plain errors | `src/utils/safe.py` |
 | target forms (dlog, diff, probit, logit) | `src/utils/target.py` |
 | models | `src/models/` (built in `zoo.py`) |
-| systems, panels | `src/system/`, `src/panel/` |
+| systems | `src/system/` |
+| the literature master | `src/utils/master.py`, `tools/literature_master.py` |
 | health check | `tools/doctor.py` |
 
 The function reference (`docs/reference.html`) is rebuilt automatically when the code changes.

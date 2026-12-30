@@ -40,7 +40,7 @@ from ..features.transforms import split_drivers
 CODE = ["features/transforms.py", "selection/screening.py", "selection/clustering.py", "selection/elastic_net.py",
         "modelling/search.py", "modelling/ardl.py", "pipelines/screen_first.py", "pipelines/en_first.py",
         "validation/oos.py", "models/zoo.py", "selection/double_selection.py", "pipelines/focus_first.py",
-        "features/factors.py", "pipelines/factors_first.py", "selection/stability.py"]
+        "features/factors.py"]
 PRETTY = zoo.APPROACH_NAMES
 
 

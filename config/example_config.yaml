@@ -30,7 +30,6 @@ data:
     date_column: date               # quarter labels (2020Q1) or dates (2020-03-31)
     target_column: loan_balance     # the balance to forecast
     frequency: Q                    # Q, or M for monthly data (quarter-end value is used)
-    panel_column: null              # several banks in one file: the column naming the bank (run_panel.py)
 
   events:                           # optional: inorganic events removed from the target
     file: data/bank_events.csv      # set to null if you have none
@@ -38,7 +37,6 @@ data:
     date_column: date
     series_column: series           # rows whose series = target_column are used
     amount_column: amount           # size of the jump, same units as the balance
-    bank_column: null               # panel runs: the column naming the bank of each event
 
   macro:                            # one file per scenario: history + scenario path
     date_column: date
@@ -51,7 +49,7 @@ data:
     base_scenario: Baseline         # the scenario whose history is used for estimation
 
   metadata:                         # one row per macro variable
-    file: data/macro_metadata.csv
+    file: null                      # null = from the master (literature.master)
     sheet: null
     columns:                        # map YOUR column names to the names the code uses
       mnemonic: mnemonic
@@ -118,7 +116,7 @@ features:                           # shared by both approaches
   lags: null                        # null = 0..max_lag; or a list, e.g. [0, 1, 4]
 
 # Theme factors (src/features/factors.py): one index per theme from all its series (targeted principal component),
-# added as candidates FAC.<THEME> for every approach, and the 'factors_first' approach built from them only.
+# added as candidates FAC.<THEME> for every approach.
 factors:
   enabled: true
   targeted: true                    # only series related to the target (|t| >= t_threshold) enter a factor
@@ -126,21 +124,9 @@ factors:
   min_members: 3                    # themes with fewer series get no factor
   n_factors: 1                      # principal components per theme
   exclude_outcomes: true            # no factors from credit/deposit themes (other outcomes of the economy)
-  max_vars: 4                       # factors_first: at most this many factors in the model
 
-# Stability selection (src/selection/stability.py): the 'stable_first' approach keeps the variables a lasso picks in
-# most half-samples of the history; closely related variables vote together.
-stability:
-  enabled: true
-  draws: 100
-  q: 8                              # variables recorded per draw (the first to enter the lasso path)
-  threshold: 0.6                    # kept if picked in at least 60% of the draws
-  block: 4                          # quarters are drawn in blocks of 4
-  cluster_corr: 0.75                # variables whose best features correlate above this vote as one group
-  max_vars: 4
-
-approaches: [screen_first, en_first, bayes_first]   # any of these; factors_first, stable_first and focus_first
-                                    #   are added when factors / stability / impact are enabled
+approaches: [screen_first, en_first]   # either or both (the explanatory focus_first model is added when
+                                    #   impact is enabled; Bayesian, factors and stable first are in the 'full' branch)
 
 # -----------------------------------------------------------------------------
 # Models from the literature: EVERYTHING is in the workbook (sheets models, concepts, settings, references).
@@ -150,11 +136,10 @@ approaches: [screen_first, en_first, bayes_first]   # any of these; factors_firs
 #   settings   the error-correction model, the channels hybrid, the regime threshold, the sign rule
 #   references the studies behind them
 # Template: python tools/literature_template.py (or download it in the app).
-literature:
-  workbook: config/literature_workbook.xlsx
-  # One master file for every target instead (literature_master.xlsx: each sheet has a 'target' column):
-  #   master: config/literature_master.xlsx    # literature workbook AND metadata (data.metadata.file can be left out)
-  #   target: mortgage                         # which target's rows (default: run_name)
+literature:                         # required: ONE master file for every target (each sheet has a 'target' column)
+  master: config/literature_master_example.xlsx   # gives the macro metadata AND this target's literature
+  target: mortgage                  # which target's rows; null = matched from target_column (target_names your_name)
+  source_master: null               # written by the app: the master the literature table below was taken from
 
 models:                             # which model families compete (all use the same backtest and OOS test)
   only: []                          # run only these: model names or families, e.g. [Literature, "Screen first",
@@ -229,24 +214,9 @@ oos:                                # out-of-sample test (python run_oos.py): re
     missing: actual                 # series not in the vintages: actual (realised path, reported) or hold (flat)
     rank_on: forecast               # recommend the model on these errors (forecast) or on the realised-macro ones
 
-trace:                              # detailed log of every function call (outputs/<run>/trace/<date_time>/trace.html)
-  enabled: true
-  preview_rows: 20                  # rows shown per table in the page
-  save_tables: true                 # save returned tables as CSV
-  max_table_cells: 200000           # bigger tables are previewed but not saved
-  detail_calls: 1                   # repeated calls from the same place recorded in full
-  local_variables: true             # record each call's local variables (like a debugger)
-  local_preview_rows: 8             # rows shown per local table
-  library_functions: default        # library routines to trace: default, [] for none, or a list "module:function"
-  distinct_labels: 8                # calls with different text arguments (step names) shown separately
-  keep_runs: 10                     # trace folders kept
-  follow: auto                      # variable followed through the data story (trace.html, "Data story" view):
-                                    #   auto = the first driver chosen; or a feature such as HPI.ON|dlog|L1
-
 docs:                               # function reference (docs/reference.html), rebuilt at the end of each run
   enabled: true                     #   when the code has changed; also: python tools/make_docs.py --watch
   folder: docs
-  examples: true                    # show each function's inputs and output from the latest run trace
 
 save:                               # what is kept after each run (outputs/<run>/)
   fitted_models: true               # fitted/models.pkl: every estimated model, reusable without re-running
@@ -284,21 +254,6 @@ en_first:                           # Elastic Net -> group correlated picks -> s
   rep_tolerance: 0.75
 
 
-bayes_first:                        # approach C: Bayesian model averaging over the candidates
-  g: bric                           # g-prior: bric = max(n, K^2) (Fernandez, Ley & Steel 2001), uip = n
-  model_size: 4                     # prior mean number of drivers (beta-binomial prior, Ley & Steel 2009)
-  max_vars: 6                       # no model with more drivers
-  max_candidates: 40                # one form and lag per variable, near-duplicates grouped, the strongest 40
-  candidate_corr: 0.75              # |corr| above which candidates are near-duplicates (one kept)
-  iterations: 20000                 # MC3 draws (after burn_in)
-  burn_in: 2000
-  seed: 42
-  threshold: 0.5                    # inclusion probability for the final search (median probability model)
-  group_corr: 0.75
-  primary_geography: null
-  rep_tolerance: 0.75
-  average: {enabled: true, mass: 0.9, max_models: 20}   # 'Bayesian model average': top models up to 90% probability
-
 financial:                        # your other series in the bank file: what do they add? (src/models/financial.py)
   columns: []                     # e.g. [mortgage_rate, deposit_balance]: used only at the forecast origin (direct
                                   #   forecasts, one regression per horizon) in three benchmark models
@@ -320,34 +275,6 @@ final_model:                        # shared final step for both approaches
   required_themes: []               # e.g. [Interest rates] to force a rate driver
   n_oos_candidates: 300
   selection_tolerance: 0.05         # simplest model within 5% of the best error wins
-
-panel:                              # used only when data.bank.panel_column is set (python run_panel.py)
-  models: [separate, pooled, partial, topdown]   # separate | pooled (fixed effects) | partial (shrinkage) | topdown
-  driver_sets: [panel, core]        # panel = chosen on all banks together; core = literature core model
-  min_obs: 20                       # quarters a bank needs for its own equation (fewer: fully pooled)
-  dk_lags: 4                        # Bartlett lags of the Driscoll-Kraay standard errors
-  n_search_candidates: 20           # driver combinations (lowest pooled BIC) backtested in the search
-  banks: []                         # [] = every bank; or a list of names
-  per_bank_full: false              # true (every bank) or a list of banks: also their complete single-series
-                                    # project, in <run>/banks/<bank>/ (slower; reused when the bank is unchanged)
-  drop_exited: false                # true = leave out banks that stopped reporting (exited, failed, acquired)
-  exited_after_missing: 2           # quarters without data at the end that count as having stopped reporting
-  sample: auto                      # which credit unions to estimate on: auto (compare the four below and keep
-                                    # the one that forecasts the active credit unions best), all, weighted (all,
-                                    # weighted by size), comparable (active + exited of comparable size), active
-  sample_tolerance: 0.02            # auto keeps all unless another sample is more than 2% better
-  comparable_pct: 25                # comparable: exited banks at least as large as the 25th percentile of active ones
-  workers: auto                     # out-of-sample origins in parallel: auto (CPU cores, up to 8) or a number
-  evaluation:                       # how the panel models are compared (redone from the saved errors in the
-                                    # app or with tools/panel_compare.py, no re-estimation needed)
-    metric: mape                    # mape | rmse | p90 | cvar (average of the worst tail_share) | worst | combined
-    banks: active                   # active (still reporting, the default), all, or a list of credit unions
-    horizon: null                   # quarters 1..h (null: all)
-    tail_share: 0.10                # the "worst 10%" for cvar and combined
-    penalty: 0.5                    # combined = mape + penalty x (cvar - mape)
-    weighting: equal                # equal (every credit union counts the same) or size (latest balance)
-    benchmark: null                 # model for the "vs" columns (null: the AR(1) benchmark)
-    exclude_covid: true             # leave out the forecasts that cover the dummy (COVID) quarters
 
 # How the economy affects the target (src/impact, tools/impact.py): an explanatory model (focus drivers always in,
 # controls by double selection) plus sensitivities, what-if shocks, scenario attribution and reliability checks.

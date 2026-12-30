@@ -42,7 +42,7 @@ def columns(cfg):
     b = cfg["data"]["bank"]
     df = read_table(b["file"], b.get("sheet"))
     dc = b["date_column"]
-    skip = {dc, b.get("panel_column")}
+    skip = {dc}
     num = [c for c in df.columns if c not in skip and pd.to_numeric(df[c], errors="coerce").notna().mean() > 0.5]
     out = df[num].apply(pd.to_numeric, errors="coerce")
     out.index = to_quarters(df[dc])

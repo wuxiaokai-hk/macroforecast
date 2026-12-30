@@ -5,7 +5,7 @@ the chosen equations are then estimated jointly (SUR) and forecast together, lik
 1. Selection, one target at a time. The candidate pool is the target's own macro candidates plus every other
    target's level history as a series "SYS.<NAME>", offered only at lags of one quarter or more (its past
    values, never the same quarter). The selection approach is the same as the target's chain model (screen
-   first, elastic net first, Bayesian first, factors first or stable first; screen first when the chain model
+   first or elastic net first; screen first when the chain model
    is not data-driven). A cross-target driver's expected sign is the config's `uses` sign where one is given
    (the other target -> this one), otherwise the sign found in the data (the pairwise test of links.py).
    Selection decides which other targets enter, and at which lag; feedback both ways is allowed.
@@ -37,8 +37,7 @@ from ..utils import target as tg
 from . import joint
 from .links import _granger
 
-APPROACH_OF = [("screen_first", "screen first"), ("en_first", "elastic net first"),
-               ("bayes_first", "bayesian first"), ("factors_first", "factors first"), ("stable_first", "stable first")]
+APPROACH_OF = [("screen_first", "screen first"), ("en_first", "elastic net first")]
 
 
 def sysname(name):
@@ -55,9 +54,8 @@ def approach_of(best):
 
 
 def _pipelines():
-    from ..pipelines import bayes_first, en_first, factors_first, screen_first, stable_first
-    return {"screen_first": screen_first, "en_first": en_first, "bayes_first": bayes_first,
-            "factors_first": factors_first, "stable_first": stable_first}
+    from ..pipelines import en_first, screen_first
+    return {"screen_first": screen_first, "en_first": en_first}
 
 
 def _aug(frame, members, me, levels=None):

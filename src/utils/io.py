@@ -7,7 +7,7 @@ import pandas as pd
 
 
 def log(msg):
-    """Print a progress message immediately (also captured by the trace).
+    """Print a progress message immediately.
 
     Args:
         msg: text.

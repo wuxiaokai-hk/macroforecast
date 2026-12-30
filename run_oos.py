@@ -26,42 +26,36 @@ import warnings  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from src.features.transforms import all_features, candidate_forms  # noqa: E402
-from src.pipelines import bayes_first, en_first, factors_first, focus_first, screen_first, stable_first  # noqa: E402
-from src.reporting import formula, report, story  # noqa: E402
+from src.pipelines import en_first, focus_first, screen_first  # noqa: E402
+from src.reporting import formula, report  # noqa: E402
 from src.utils.cache import StepCache, hash_code, hash_frame, hash_obj  # noqa: E402
 from src.utils.config import load_config  # noqa: E402
 from src.utils.io import Context, log  # noqa: E402
-from src.utils import docs, safe, saved, trace  # noqa: E402
+from src.utils import docs, safe, saved  # noqa: E402
 from src.utils.preflight import preflight  # noqa: E402
 from src.models import horizon, zoo  # noqa: E402
 from src.validation import oos, vintages  # noqa: E402
 from src.features.transforms import split_drivers
 
 warnings.filterwarnings("ignore")
-APPROACHES = {"screen_first": screen_first, "en_first": en_first, "bayes_first": bayes_first,
-              "focus_first": focus_first, "factors_first": factors_first, "stable_first": stable_first}
+APPROACHES = {"screen_first": screen_first, "en_first": en_first, "focus_first": focus_first}
 
 
 def main():
     """Command line entry for the out-of-sample test."""
     ap = argparse.ArgumentParser(description="Out-of-sample test with re-selection at each origin")
     ap.add_argument("--config", default=os.path.join(HERE, "config", "example_config.yaml"))
-    ap.add_argument("--approach", choices=["both", "all", "screen_first", "en_first", "bayes_first", "focus_first", "factors_first", "stable_first"], default=None)
+    ap.add_argument("--approach", choices=["both", "all", "screen_first", "en_first"], default=None)
     ap.add_argument("--force", action="store_true", help="recompute every origin")
     ap.add_argument("--no-cache", action="store_true")
     ap.add_argument("--skip-check", action="store_true", help="do not stop on errors found by the pre-flight check")
-    ap.add_argument("--no-trace", action="store_true", help="do not write the detailed trace")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
-    cfg["trace"]["folder"] = "trace_oos"
     preflight(cfg, log, strict=not args.skip_check)         # names, files and dates checked in seconds
-    tracer = safe.step("run trace", lambda: trace.start(cfg, "run_oos.py", globals(), enabled=not args.no_trace), log)
     try:
         run(cfg, args)
     finally:
-        safe.step("run trace", lambda: trace.finish(tracer, {"config": os.path.relpath(cfg["config_file"], HERE),
-                                                            "run_name": cfg["run_name"]}, log), log)
         safe.step("function reference", lambda: docs.refresh(cfg, log), log)
         safe.write_problems(os.path.join(cfg["out_dir"], "oos"), log)
 
@@ -210,7 +204,6 @@ def run(cfg, args):
         safe.step("chart: holdout", lambda: report.chart_holdout(
             os.path.join(out, "holdout.png"), hold, ctx.level, report.best_per_family(summ, max(hz))), log)
 
-    safe.step("trace story", lambda: trace.add_story(lambda: story.build_oos(cfg, picks, summ, dm, hold, H), log), log)
     log(f"\nOut-of-sample results (re-selected at every origin; dummy quarters excluded; "
         f"{len(picks['origin'].unique()) if len(picks) else 0} origins; average error over 1–h quarters):")
     log(f"  {'model':<46s} {'family':<20s} " + " ".join(f"{'1-' + str(h):>7s}" for h in hz) + "  Theil U")

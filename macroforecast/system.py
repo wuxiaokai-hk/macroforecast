@@ -49,29 +49,10 @@ class System:
     def load(cls, path):
         return cls(path=path)
 
-    @property
-    def is_panel(self):
-        """True for a panel system (several banks, system.panel_column)."""
-        return bool(self.path) and os.path.isdir(os.path.join(self.path, "system_panel"))
-
     def _t(self, name):
         if not self.path:
             raise RuntimeError("call fit() first, or System.load(path)")
-        return pd.read_csv(os.path.join(self.path, "system_panel" if self.is_panel else "system", f"{name}.csv"))
-
-    def by_bank(self, target=None, bank=None):
-        """Panel system: accuracy of every target for every bank (chain and chain with actual inputs)."""
-        T = self._t("2_by_bank")
-        for k, v in (("target", target), ("bank", bank)):
-            if v is not None:
-                T = T[T[k] == v]
-        return T.reset_index(drop=True)
-
-    def target_leaderboard(self, name, bank=None):
-        """Panel system: one target's panel models ranked across banks (or for one bank)."""
-        d = os.path.join(self.path, "targets", name, "panel")
-        T = pd.read_csv(os.path.join(d, "2_leaderboard_by_bank.csv" if bank else "1_leaderboard_overall.csv"))
-        return T[T["bank"] == bank].reset_index(drop=True) if bank else T
+        return pd.read_csv(os.path.join(self.path, "system", f"{name}.csv"))
 
     def chain(self):
         return self._t("0_chain")
@@ -130,14 +111,11 @@ class System:
         return self._t("7e_cointegration")
 
     def target(self, name):
-        """One target's complete single-target results (a panel system: use target_leaderboard)."""
-        if self.is_panel:
-            return self.target_leaderboard(name)
+        """One target's complete single-target results."""
         return Forecaster.load(os.path.join(self.path, "targets", name))
 
     def __repr__(self):
         if not self.path:
             return f"System({self.config!r}, not fitted)"
         c = self.chain()
-        kind = "panel system" if self.is_panel else "system"
-        return f"System({self.path}, {kind})\n" + "\n".join(f"  {r.order}. {r.target}: {r.best_model}" for r in c.itertuples())
+        return f"System({self.path})\n" + "\n".join(f"  {r.order}. {r.target}: {r.best_model}" for r in c.itertuples())

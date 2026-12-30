@@ -230,8 +230,45 @@ def test_dm_test_with_no_or_few_shared_origins():
     assert np.isnan(dm_test([1.0] * 10, [1.0] * 10, 1)[0])                # identical errors
 
 
-def test_trace_after_finish_does_not_break_logging():
-    from src.utils import trace
-    t = trace.Tracer.__new__(trace.Tracer)
-    t.suppress, t.paused, t.stack, t.nodes = 0, False, [], []
-    t.log("after the trace is written")                                 # used to raise IndexError
+# ------------------------------------------------------------------ light version: the master is required
+def test_config_without_master_stops_plainly(tmp_path):
+    import yaml
+    from src.utils.config import load_config
+    from src.utils import safe
+    c = yaml.safe_load(open(os.path.join(ROOT, "config", "example_config.yaml"), encoding="utf-8"))
+    c["literature"] = {"master": None, "workbook": None}
+    c["data"]["metadata"]["file"] = os.path.join(ROOT, "data", "macro_metadata.csv")
+    c["output_dir"] = str(tmp_path)
+    p = tmp_path / "c.yaml"
+    with open(p, "w") as f:
+        yaml.safe_dump(c, f)
+    with pytest.raises(ValueError) as e:
+        load_config(str(p))
+    assert "no literature master" in str(e.value)
+    assert "no literature master" in safe.explain(e.value)[0]
+
+
+def test_panel_settings_are_explained(tmp_path):
+    import yaml
+    from src.utils.config import load_config
+    c = yaml.safe_load(open(os.path.join(ROOT, "config", "example_config.yaml"), encoding="utf-8"))
+    c["data"]["bank"]["panel_column"] = "bank"
+    c["output_dir"] = str(tmp_path)
+    p = tmp_path / "c.yaml"
+    with open(p, "w") as f:
+        yaml.safe_dump(c, f)
+    with pytest.raises(ValueError, match="full"):
+        load_config(str(p))
+
+
+def test_old_approaches_are_left_out(tmp_path, capsys):
+    import yaml
+    from src.utils.config import load_config
+    c = yaml.safe_load(open(os.path.join(ROOT, "config", "example_config.yaml"), encoding="utf-8"))
+    c["approaches"] = ["screen_first", "bayes_first", "stable_first"]
+    c["output_dir"] = str(tmp_path)
+    p = tmp_path / "c.yaml"
+    with open(p, "w") as f:
+        yaml.safe_dump(c, f)
+    cfg = load_config(str(p))
+    assert "bayes_first" not in cfg["approaches"] and "screen_first" in cfg["approaches"]

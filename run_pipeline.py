@@ -40,17 +40,16 @@ from src.features.transforms import all_features, candidate_forms  # noqa: E402
 from src.modelling.ardl import ARDL  # noqa: E402
 from src.modelling.evaluate import evaluate, horizon_summary  # noqa: E402
 from src.models import horizon, zoo  # noqa: E402
-from src.pipelines import bayes_first, en_first, factors_first, focus_first, screen_first, stable_first  # noqa: E402
-from src.reporting import formula, report, story  # noqa: E402
+from src.pipelines import en_first, focus_first, screen_first  # noqa: E402
+from src.reporting import formula, report  # noqa: E402
 from src.utils.config import load_config  # noqa: E402
 from src.utils.cache import StepCache, hash_code, hash_frame, hash_obj  # noqa: E402
 from src.utils.io import Context, log  # noqa: E402
-from src.utils import docs, safe, saved, trace  # noqa: E402
+from src.utils import docs, safe, saved  # noqa: E402
 from src.utils.preflight import preflight  # noqa: E402
 
 warnings.filterwarnings("ignore")
-APPROACHES = {"screen_first": screen_first, "en_first": en_first, "bayes_first": bayes_first,
-              "focus_first": focus_first, "factors_first": factors_first, "stable_first": stable_first}
+APPROACHES = {"screen_first": screen_first, "en_first": en_first, "focus_first": focus_first}
 
 
 def financial_value(comp, cfg, log=print):
@@ -86,27 +85,23 @@ def financial_value(comp, cfg, log=print):
 
 
 def main():
-    """Command line entry: parse arguments, load the config, start the trace and run the pipeline."""
+    """Command line entry: parse arguments, load the config, check it and run the pipeline."""
     ap = argparse.ArgumentParser(description="Macro-driver forecasting pipeline")
     ap.add_argument("--config", default=os.path.join(HERE, "config", "example_config.yaml"))
-    ap.add_argument("--approach", choices=["both", "all", "screen_first", "en_first", "bayes_first", "focus_first", "factors_first", "stable_first"], default=None,
+    ap.add_argument("--approach", choices=["both", "all", "screen_first", "en_first"], default=None,
                     help="overrides 'approaches' in the config")
     ap.add_argument("--force", action="store_true", help="recompute every step (ignore the cache)")
     ap.add_argument("--force-step", action="append", default=[],
                     help="recompute one step: features, screen_first, en_first or evaluate (repeatable)")
     ap.add_argument("--no-cache", action="store_true", help="do not read or write the cache")
     ap.add_argument("--skip-check", action="store_true", help="do not stop on errors found by the pre-flight check")
-    ap.add_argument("--no-trace", action="store_true", help="do not write the detailed trace (outputs/<run>/trace/)")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
     preflight(cfg, log, strict=not args.skip_check)         # names, files and dates checked in seconds
-    tracer = safe.step("run trace", lambda: trace.start(cfg, "run_pipeline.py", globals(), enabled=not args.no_trace), log)
     try:
         run(cfg, args)
     finally:
-        safe.step("run trace", lambda: trace.finish(tracer, {"config": os.path.relpath(cfg["config_file"], HERE),
-                                                            "run_name": cfg["run_name"]}, log), log)
         safe.step("function reference", lambda: docs.refresh(cfg, log), log)   # if the code changed
         safe.write_problems(cfg["out_dir"], log)
 
@@ -140,9 +135,7 @@ def run(cfg, args):
     h_y, h_level, h_meta = hash_frame(ctx.y), hash_frame(ctx.level), hash_frame(ctx.meta)
     h_hist = hash_frame(ctx.hist)
     h_scen = {k: hash_frame(v) for k, v in ctx.macro.items()}
-    cs = {k: hash_obj(cfg[k]) for k in ("sample", "features", "screen_first", "en_first", "bayes_first", "final_model")}
-    cs["factors_first"] = hash_obj(cfg["factors"])
-    cs["stable_first"] = hash_obj(cfg["stability"])
+    cs = {k: hash_obj(cfg[k]) for k in ("sample", "features", "screen_first", "en_first", "final_model")}
     cs["focus_first"] = hash_obj({k: cfg["impact"].get(k) for k in ("focus", "max_controls", "control_corr", "controls_same_theme", "excluded_control_themes", "control_t")}
                                  | {"literature": cfg["literature"].get("models")})
     log("Steps (cached = loaded because nothing it depends on changed):")
@@ -167,11 +160,7 @@ def run(cfg, args):
                          "modelling/ardl.py", "pipelines/screen_first.py"],
         "en_first": ["selection/elastic_net.py", "selection/screening.py", "selection/clustering.py",
                      "modelling/search.py", "modelling/ardl.py", "pipelines/en_first.py"],
-        "bayes_first": ["selection/bayes.py", "selection/screening.py", "selection/clustering.py",
-                        "modelling/search.py", "modelling/ardl.py", "pipelines/bayes_first.py"],
         "focus_first": ["selection/double_selection.py", "pipelines/focus_first.py"],
-        "factors_first": ["features/factors.py", "selection/small_search.py", "pipelines/factors_first.py"],
-        "stable_first": ["selection/stability.py", "selection/small_search.py", "pipelines/stable_first.py"],
     }
     results, skipped = [], []
     for a in approaches:
@@ -330,8 +319,6 @@ def run(cfg, args):
         os.path.join(cdir, "scenarios.png"), scen, ctx.level, report.scenario_models(comp, H)), log)
     safe.step("summary.md", lambda: report.summary_md(os.path.join(out, "summary.md"), cfg, results, comp, diag,
                                                       overlap), log)
-    safe.step("trace story", lambda: trace.add_story(
-        lambda: story.build(cfg, ctx, forms, F, results, models, notes, ev, comp), log), log)
 
     log(f"\nResults (balance error, dummy quarters excluded; average over 1–h quarters):")
     log(f"  {'model':<44s} {'family':<20s} " + " ".join(f"{'1-' + str(h):>7s}" for h in hz))

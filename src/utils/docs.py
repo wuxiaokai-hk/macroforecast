@@ -32,7 +32,7 @@ GROUPS = [("Run scripts", ("run_",)), ("Data and configuration", ("src/utils/io"
           ("Features", ("src/features",)), ("Selection approaches", ("src/pipelines", "src/selection")),
           ("Estimation and evaluation", ("src/modelling",)), ("Competing models", ("src/models",)),
           ("Out-of-sample test", ("src/validation",)), ("Reporting", ("src/reporting",)),
-          ("Cache, trace and docs", ("src/utils",)), ("Tools", ("tools/",)), ("Presentation deck", ("report/",))]
+          ("Cache and docs", ("src/utils",)), ("Tools", ("tools/",)), ("Presentation deck", ("report/",))]
 # Meaning of the argument names used the same way throughout the project; shown (marked "standard") when a
 # docstring does not describe the argument itself. Keys "prefix:name" apply only to files starting with prefix.
 GLOSSARY = {

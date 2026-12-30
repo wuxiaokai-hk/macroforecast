@@ -330,7 +330,14 @@ def run_chain(scfg, base_cfg, data, out_dir, log=print):
             opts.setdefault("data", {})["constructed"] = list(base_cfg["data"].get("constructed") or []) + cons
         series = s.rename(col)
         series.index = series.index.astype(str)
-        res = mf.run(series.rename_axis("date"), meta_f, t.get("literature"), target_column=col, macro=macro,
+        src_m = t.get("_master") or scfg.get("_master_path")
+        if not src_m:
+            raise ValueError(f"system target {t['name']}: no literature master - set system.master (or a target's "
+                             "metadata / literature) to your master file")
+        opts = mf.api._merge(opts, {"literature": {"master": None, "workbook": t.get("literature"),
+                                                   "source_master": src_m},
+                                    "data": {"metadata": {"file": meta_f}}})
+        res = mf.run(series.rename_axis("date"), None, target_column=col, macro=macro,
                      events=t.get("events"), options=opts, run_name=t["name"], base_config=scfg.get("base"),
                      output_dir=os.path.join(out_dir, "targets"), oos=bool(scfg.get("target_oos")))
         best = (res.best or {}).get("best_model")
@@ -484,11 +491,10 @@ def members_by(members):
 def joint_oos(members, scfg, H, log=print):
     """Out-of-sample: at each origin every target's drivers are re-selected with data up to the origin, then the
     chain forecasts itself."""
-    from ..pipelines import bayes_first, en_first, factors_first, focus_first, screen_first, stable_first
+    from ..pipelines import en_first, focus_first, screen_first
     from ..utils.cache import StepCache
     from ..validation import oos
-    APP = {"screen_first": screen_first, "en_first": en_first, "bayes_first": bayes_first, "focus_first": focus_first,
-           "factors_first": factors_first, "stable_first": stable_first}
+    APP = {"screen_first": screen_first, "en_first": en_first, "focus_first": focus_first}
     c0 = members[0].cfg
     first = pd.Period(c0["oos"]["first_origin"], freq="Q")
     end = members[0].ctx.idx[members[0].ctx.end]
@@ -823,9 +829,9 @@ def run(config_path, out_root=None, log=print, no_oos=False):
     from macroforecast.api import DEFAULT_BASE, PROJECT_ROOT, _abs
     with open(config_path, encoding="utf-8") as f:
         raw = yaml.safe_load(f)
-    if (raw.get("system") or {}).get("panel_column"):          # several banks: the panel system
-        from . import panel as psys
-        return psys.run(config_path, out_root, log)
+    if (raw.get("system") or {}).get("panel_column"):
+        raise ValueError("system.panel_column: panels (several banks) are not part of this version - "
+                         "use the 'full' branch of the project for a panel system")
     scfg = settings(raw["system"])
     if no_oos:                                       # a quicker run: no out-of-sample test of the system
         scfg["oos"], scfg["target_oos"] = False, False
@@ -843,6 +849,8 @@ def run(config_path, out_root=None, log=print, no_oos=False):
                 return os.path.abspath(q)
         return _abs(p)
     out_root = out_root or raw.get("output_dir")      # the config's output_dir, as for a single target
+    scfg["_master_path"] = path_of(scfg.get("master") or scfg.get("source_master")) \
+        if (scfg.get("master") or scfg.get("source_master")) else None
     for t in scfg["targets"]:
         if str(t.get("literature")).strip().lower() in ("none", "no", "false"):   # no literature models
             t["literature"], t["_no_literature"] = None, True
@@ -1033,8 +1041,14 @@ def reconcile_all(scfg, base_cfg, data, members, outs, E, paths, out_dir, H, log
         opts.setdefault("target", {}).update(transform="dlog", label=idn["name"])
         s = tot.rename(idn["name"])
         s.index = s.index.astype(str)
-        res = mf.run(s.rename_axis("date"), idn.get("metadata") and os.path.abspath(idn["metadata"]) or
-                     members_by(members)[parts[0]].t["metadata"], idn.get("literature"), target_column=idn["name"],
+        meta_ = idn.get("metadata") and os.path.abspath(idn["metadata"]) or members_by(members)[parts[0]].t["metadata"]
+        opts = mf.api._merge(opts, {"literature": {"master": None, "workbook": idn.get("literature"),
+                                                   "source_master": scfg.get("_master_path")
+                                                   or members_by(members)[parts[0]].t.get("_master")},
+                                    "data": {"metadata": {"file": meta_}}})
+        if not idn.get("literature"):              # the total: macro drivers only, no theory-based models
+            opts = mf.api._merge(opts, {"models": {"literature": False, "hybrids": False, "same_growth": []}})
+        res = mf.run(s.rename_axis("date"), None, target_column=idn["name"],
                      macro=base_cfg["data"]["macro"]["scenarios"], options=opts, run_name=idn["name"],
                      base_config=scfg.get("base"),
                      output_dir=os.path.join(out_dir, "targets"), oos=False)

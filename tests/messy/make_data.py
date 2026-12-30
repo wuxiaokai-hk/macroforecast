@@ -22,8 +22,6 @@ Bank file (dates as quarter-end dates, column "Quarter End")
   - Residential Mortgage Balance in $000 with a 2-quarter gap; Deposit Balance starting 2006; CRE Loans missing
     the last quarter; Card Charge-offs about 40% zeros with leading zeros; HELOC Balance zero until 2008;
     two other financial columns (Branch Count, NIM (%)).
-
-Panel file: three banks, one starting in 2009, one with leading zeros and a gap.
 """
 import os
 import shutil
@@ -196,27 +194,6 @@ def make_bank(folder, rng):
     return p
 
 
-def make_panel(folder, rng):
-    """Three banks in one long file; one starts in 2009, one has leading zeros and a gap."""
-    s = pd.read_csv(os.path.join(ROOT, "data", "system_data.csv"))
-    q = pd.PeriodIndex(s["date"], freq="Q")
-    rows = []
-    for bank, scale, wobble in (("North Bank", 1.0, 0.004), ("Lakeshore CU", 0.35, 0.008), ("Prairie Trust", 0.2, 0.01)):
-        v = s["mortgage_balance"].values * scale * np.exp(wobble * rng.normal(size=len(q)).cumsum())
-        if bank == "Lakeshore CU":
-            v[q < pd.Period("2009Q1", "Q")] = np.nan
-        if bank == "Prairie Trust":
-            v[q < pd.Period("2002Q1", "Q")] = 0.0
-            v[(q >= pd.Period("2012Q1", "Q")) & (q <= pd.Period("2012Q2", "Q"))] = np.nan
-        nim = 2.2 + 0.4 * np.sin(np.arange(len(q)) / 6 + scale) + 0.05 * rng.normal(size=len(q))
-        for p_, v_, n_ in zip(q, v, nim):
-            rows.append({"Quarter End": p_.end_time.strftime("%Y-%m-%d"), "Institution": bank,
-                         "Residential Mortgage Balance": v_, "NIM (%)": round(n_, 3)})
-    p = os.path.join(folder, "panel_data.csv")
-    pd.DataFrame(rows).to_csv(p, index=False)
-    return p
-
-
 def build(folder=None, seed=11):
     """Write every messy file to folder. Returns a dict of the paths and what was made messy."""
     folder = folder or os.path.join(ROOT, "tests", "messy", "data")
@@ -228,7 +205,7 @@ def build(folder=None, seed=11):
     in_data = make_master(os.path.join(ROOT, "config", "literature_master_example.xlsx"), master, rng)
     macro, messy = make_macro(folder, in_data, rng)
     return {"folder": folder, "master": master, "macro": macro, "bank": make_bank(folder, rng),
-            "panel": make_panel(folder, rng), "messy_macro": messy}
+            "messy_macro": messy}
 
 
 if __name__ == "__main__":

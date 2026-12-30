@@ -1,21 +1,21 @@
 {
  "run_pipeline.main": {
-  "hash": "76e0a269b32b",
+  "hash": "395277f25cf8",
   "added": "",
   "changed": "2026-12-29"
  },
  "run_pipeline.run": {
-  "hash": "3def3208ee19",
+  "hash": "c4e8288ba796",
   "added": "",
   "changed": "2026-12-29"
  },
  "run_oos.main": {
-  "hash": "40cd0adba9d7",
+  "hash": "fb983db204de",
   "added": "",
   "changed": "2026-12-29"
  },
  "run_oos.run": {
-  "hash": "722cb30e06ee",
+  "hash": "789e7fc6e19d",
   "added": "",
   "changed": "2026-12-29"
  },
@@ -565,9 +565,9 @@
   "changed": ""
  },
  "src.models.zoo.selection_info": {
-  "hash": "f3e3c6858503",
+  "hash": "c928103e3fa9",
   "added": "",
-  "changed": "2026-11-24"
+  "changed": "2026-12-29"
  },
  "src.models.zoo._valid": {
   "hash": "a8f49b7ade60",
@@ -585,7 +585,7 @@
   "changed": ""
  },
  "src.models.zoo.build": {
-  "hash": "4803b88bd2d0",
+  "hash": "2d63ea756d7c",
   "added": "",
   "changed": "2026-12-29"
  },
@@ -750,7 +750,7 @@
   "changed": ""
  },
  "src.utils.config.load_config": {
-  "hash": "74adcbea0553",
+  "hash": "541a7f6590ec",
   "added": "",
   "changed": "2026-12-29"
  },
@@ -979,126 +979,6 @@
   "added": "",
   "changed": "2026-12-29"
  },
- "src.utils.trace._cell": {
-  "hash": "80c73f8add03",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace._is_fit_result": {
-  "hash": "74e0feadb194",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace.summarize": {
-  "hash": "7fd35f524f6a",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace.table_json": {
-  "hash": "eaff6aaac750",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace.coef_table": {
-  "hash": "bd6787050e82",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace.tables_in": {
-  "hash": "6cfaedfdcc19",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace.compact": {
-  "hash": "73f34f2b99d2",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace._project_function": {
-  "hash": "67a5e0111df7",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace.Tracer": {
-  "hash": "7d26e8e13f22",
-  "added": "",
-  "changed": "2026-12-29"
- },
- "src.utils.trace.Tracer.__init__": {
-  "hash": "6719406716a9",
-  "added": "",
-  "changed": "2026-10-27"
- },
- "src.utils.trace.Tracer._register": {
-  "hash": "3c2c6d3e5948",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace.Tracer.wrap": {
-  "hash": "a5a2d6e92fc3",
-  "added": "",
-  "changed": "2026-12-29"
- },
- "src.utils.trace.Tracer._safe": {
-  "hash": "02c8a3f577fd",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace.Tracer._args": {
-  "hash": "88ce6ac5fd15",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace.Tracer._example_call": {
-  "hash": "5686608ba722",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace.Tracer._locals": {
-  "hash": "23d4af7c998a",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace.Tracer._result": {
-  "hash": "4f0c9ebd36b0",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace.Tracer.log": {
-  "hash": "0b53c3763a14",
-  "added": "",
-  "changed": "2026-12-29"
- },
- "src.utils.trace.Tracer.install": {
-  "hash": "bda24910a250",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace.Tracer._tidy": {
-  "hash": "7f5a1c657de6",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace.Tracer.write": {
-  "hash": "9f60bea43803",
-  "added": "",
-  "changed": "2026-10-31"
- },
- "src.utils.trace.Tracer._text": {
-  "hash": "4269faf838b8",
-  "added": "",
-  "changed": ""
- },
- "src.utils.trace.start": {
-  "hash": "f358d9d9e6ce",
-  "added": "",
-  "changed": "2026-10-27"
- },
- "src.utils.trace.finish": {
-  "hash": "2754febfd8cc",
-  "added": "",
-  "changed": "2026-12-29"
- },
  "src.validation.oos.inner_window": {
   "hash": "2a9e80e1153e",
   "added": "",
@@ -1191,16 +1071,6 @@
  },
  "tools.simulate_data.build_macro": {
   "hash": "3d12fcbe5c07",
-  "added": "",
-  "changed": ""
- },
- "tools.trace_to_html.build": {
-  "hash": "f5fbeee13bb7",
-  "added": "",
-  "changed": "2026-10-31"
- },
- "tools.trace_to_html.main": {
-  "hash": "d19dae573db4",
   "added": "",
   "changed": ""
  },
@@ -1785,9 +1655,9 @@
   "changed": "2026-10-27"
  },
  "tools.new_data_setup.read_bank": {
-  "hash": "4a36f9e8a7b6",
+  "hash": "423e8909b2cd",
   "added": "2026-10-27",
-  "changed": "2026-11-12"
+  "changed": "2026-12-29"
  },
  "tools.new_data_setup.scenario_name": {
   "hash": "76635f7c9046",
@@ -1855,59 +1725,19 @@
   "changed": "2026-10-27"
  },
  "tools.new_data_setup.main": {
-  "hash": "107059b5d17a",
+  "hash": "c230530bf946",
   "added": "2026-10-27",
-  "changed": "2026-11-18"
- },
- "src.reporting.story.fmt": {
-  "hash": "eed3d9b34946",
-  "added": "2026-10-27",
-  "changed": "2026-10-27"
- },
- "src.reporting.story.tbl": {
-  "hash": "124a6df70513",
-  "added": "2026-10-27",
-  "changed": "2026-10-27"
- },
- "src.reporting.story.step": {
-  "hash": "56799248e194",
-  "added": "2026-10-27",
-  "changed": "2026-10-27"
- },
- "src.reporting.story._pick_follow": {
-  "hash": "d396b1115fc3",
-  "added": "2026-10-27",
-  "changed": "2026-10-27"
- },
- "src.reporting.story.build": {
-  "hash": "946ee4211191",
-  "added": "2026-10-27",
-  "changed": "2026-11-24"
- },
- "src.reporting.story._model_steps": {
-  "hash": "0b904661f082",
-  "added": "2026-10-27",
-  "changed": "2026-11-18"
- },
- "src.reporting.story.build_oos": {
-  "hash": "c402fe0bf5f8",
-  "added": "2026-10-27",
-  "changed": "2026-11-03"
- },
- "src.utils.trace.add_story": {
-  "hash": "9c99a81e55d0",
-  "added": "2026-10-27",
-  "changed": "2026-10-27"
+  "changed": "2026-12-29"
  },
  "tools.new_data_setup.propose": {
-  "hash": "ede01e30c9fa",
+  "hash": "2c839d281af4",
   "added": "2026-10-28",
-  "changed": "2026-11-18"
+  "changed": "2026-12-29"
  },
  "tools.new_data_setup.write_config": {
-  "hash": "3b823dc8f11e",
+  "hash": "3849eeb0c6a2",
   "added": "2026-10-28",
-  "changed": "2026-11-25"
+  "changed": "2026-12-29"
  },
  "src.modelling.evaluate.driver_sensitivity": {
   "hash": "32a737d6dfe0",
@@ -2364,11 +2194,6 @@
   "added": "2026-11-03",
   "changed": "2026-11-03"
  },
- "src.reporting.story._rank": {
-  "hash": "945cdd26f5f4",
-  "added": "2026-11-03",
-  "changed": "2026-11-03"
- },
  "src.utils.target.set_form": {
   "hash": "4f774f084dde",
   "added": "2026-11-03",
@@ -2544,216 +2369,6 @@
   "added": "2026-11-03",
   "changed": "2026-11-03"
  },
- "src.panel.data.load_long": {
-  "hash": "261c4a397f69",
-  "added": "2026-11-04",
-  "changed": "2026-12-29"
- },
- "src.panel.data.bank_events": {
-  "hash": "575b01b983db",
-  "added": "2026-11-04",
-  "changed": "2026-12-29"
- },
- "src.panel.data.organic": {
-  "hash": "885d9389a7c2",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.data.aggregate": {
-  "hash": "d812b26ed7a6",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.data.Panel": {
-  "hash": "57e751e7ae7b",
-  "added": "2026-11-04",
-  "changed": "2026-12-29"
- },
- "src.panel.data.Panel.__init__": {
-  "hash": "71b61d21d753",
-  "added": "2026-11-04",
-  "changed": "2026-12-29"
- },
- "src.panel.data.Panel._bank_ctx": {
-  "hash": "0a7dfebb0e9a",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.data.Panel.pos": {
-  "hash": "e2175b7110ba",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.data.Panel.window": {
-  "hash": "0910113d2635",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.data.Panel.active": {
-  "hash": "efb02acb704d",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.estimate.ols": {
-  "hash": "4b9d92cd3e22",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.estimate.driscoll_kraay": {
-  "hash": "c329fe766b97",
-  "added": "2026-11-04",
-  "changed": "2026-11-24"
- },
- "src.panel.estimate.PanelModel": {
-  "hash": "69481cc2e0fa",
-  "added": "2026-11-04",
-  "changed": "2026-11-24"
- },
- "src.panel.estimate.PanelModel.__init__": {
-  "hash": "eca030b8877a",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.estimate.PanelModel.fit": {
-  "hash": "f87547322343",
-  "added": "2026-11-04",
-  "changed": "2026-11-12"
- },
- "src.panel.estimate.PanelModel._own": {
-  "hash": "462b4c0b1019",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.estimate.PanelModel._pooled": {
-  "hash": "1672d43e2bb8",
-  "added": "2026-11-04",
-  "changed": "2026-11-24"
- },
- "src.panel.estimate.PanelModel._shrink": {
-  "hash": "55bbfe8a77fd",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.estimate.PanelModel._topdown": {
-  "hash": "d293b9ff00a9",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.estimate.PanelModel.forecast": {
-  "hash": "c369069b2a5f",
-  "added": "2026-11-04",
-  "changed": "2026-11-12"
- },
- "src.panel.estimate.PanelModel.fitted": {
-  "hash": "ce3ad4d97c89",
-  "added": "2026-11-04",
-  "changed": "2026-11-12"
- },
- "src.panel.estimate.PanelModel.coefficient_rows": {
-  "hash": "079607d44f2c",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.run.settings": {
-  "hash": "9f71025e9295",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.run.build_models": {
-  "hash": "48915a37fa04",
-  "added": "2026-11-04",
-  "changed": "2026-12-17"
- },
- "src.panel.run._hist": {
-  "hash": "934aef95ca73",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.run._covid": {
-  "hash": "a96e6f4d74d4",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.run.forecast_rows": {
-  "hash": "13f9f26e47c0",
-  "added": "2026-11-04",
-  "changed": "2026-12-29"
- },
- "src.panel.run.summarise": {
-  "hash": "cf300e98aa7e",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.run.backtest": {
-  "hash": "1c91c5de8501",
-  "added": "2026-11-04",
-  "changed": "2026-11-12"
- },
- "src.panel.run.scenarios": {
-  "hash": "fe248e6ada9e",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.run.fitted_values": {
-  "hash": "843d8222ee50",
-  "added": "2026-11-04",
-  "changed": "2026-11-12"
- },
- "src.panel.run.run_oos": {
-  "hash": "dcf1cf33e79c",
-  "added": "2026-11-04",
-  "changed": "2026-11-24"
- },
- "src.panel.run._charts": {
-  "hash": "0239d9aad6f1",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.run.run": {
-  "hash": "b349b1d530af",
-  "added": "2026-11-04",
-  "changed": "2026-12-29"
- },
- "src.panel.run._summary": {
-  "hash": "fa34ab92bcf6",
-  "added": "2026-11-04",
-  "changed": "2026-12-17"
- },
- "src.panel.select._controls": {
-  "hash": "ade858b08d43",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
- "src.panel.select.screen": {
-  "hash": "c93bfcb308a2",
-  "added": "2026-11-04",
-  "changed": "2026-11-24"
- },
- "src.panel.select.shortlist": {
-  "hash": "370b9f1a5431",
-  "added": "2026-11-04",
-  "changed": "2026-11-12"
- },
- "src.panel.select.pooled_fit": {
-  "hash": "c3d804e9d7c7",
-  "added": "2026-11-04",
-  "changed": "2026-11-24"
- },
- "src.panel.select.search": {
-  "hash": "9babb4611b48",
-  "added": "2026-11-04",
-  "changed": "2026-11-24"
- },
- "src.panel.select.quick_error": {
-  "hash": "e79b234bf028",
-  "added": "2026-11-04",
-  "changed": "2026-12-29"
- },
- "src.panel.select.select": {
-  "hash": "5bc89487d997",
-  "added": "2026-11-04",
-  "changed": "2026-11-04"
- },
  "src.system.run.sysname": {
   "hash": "f78720712c4b",
   "added": "2026-11-04",
@@ -2775,7 +2390,7 @@
   "changed": "2026-12-29"
  },
  "src.system.run.run_chain": {
-  "hash": "4f058fe775af",
+  "hash": "1c45b8226f11",
   "added": "2026-11-04",
   "changed": "2026-12-29"
  },
@@ -2830,9 +2445,9 @@
   "changed": "2026-11-04"
  },
  "src.system.run.joint_oos": {
-  "hash": "5395ae0a5f25",
+  "hash": "c542cf128c34",
   "added": "2026-11-04",
-  "changed": "2026-11-25"
+  "changed": "2026-12-29"
  },
  "src.system.run.BVARX": {
   "hash": "a3dc4882f2a9",
@@ -2905,14 +2520,14 @@
   "changed": "2026-11-04"
  },
  "src.system.run.run": {
-  "hash": "ec6a6138d25f",
+  "hash": "e57fe19d4a3c",
   "added": "2026-11-04",
   "changed": "2026-12-29"
  },
  "src.system.run.reconcile_all": {
-  "hash": "4fcc4e1c3881",
+  "hash": "ef1387a988cc",
   "added": "2026-11-04",
-  "changed": "2026-12-16"
+  "changed": "2026-12-29"
  },
  "src.system.run._summary": {
   "hash": "884586f87372",
@@ -3049,131 +2664,6 @@
   "added": "2026-11-04",
   "changed": "2026-11-04"
  },
- "src.panel.estimate.stacked": {
-  "hash": "7231a985df2d",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.panel.estimate.of_bank": {
-  "hash": "0520e1702e37",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.panel.run._arr": {
-  "hash": "97fd5491d308",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.panel.select.BankFeatures": {
-  "hash": "57bc777bc5d3",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.panel.select.BankFeatures.__init__": {
-  "hash": "cf72bcf2fdda",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.panel.select.BankFeatures.array": {
-  "hash": "b0d063451f5c",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.panel.select.BankFeatures.stacked": {
-  "hash": "91a0f2b7e487",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.panel.select.BankFeatures.frame": {
-  "hash": "c8d361be85ba",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.panel.select.BankFeatures.meta": {
-  "hash": "dd999b7dae20",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.panel.select._fs": {
-  "hash": "2fac9a200b65",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.system.panel._target_cfg": {
-  "hash": "59e32bbcc473",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.system.panel.sys_names": {
-  "hash": "68485dbc457d",
-  "added": "2026-11-12",
-  "changed": "2026-12-29"
- },
- "src.system.panel.bank_sys_frame": {
-  "hash": "a45dfaa87a36",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.system.panel.sys_cube": {
-  "hash": "78d410f1475d",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.system.panel.sys_meta": {
-  "hash": "475b00fedbf6",
-  "added": "2026-11-12",
-  "changed": "2026-12-29"
- },
- "src.system.panel.Node": {
-  "hash": "cc7618c4d44f",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.system.panel.Node.__init__": {
-  "hash": "be6069d9eb73",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.system.panel.Node.bank_X": {
-  "hash": "632e6cd70c09",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.system.panel.build_node": {
-  "hash": "ceb6a0d0f486",
-  "added": "2026-11-12",
-  "changed": "2026-12-16"
- },
- "src.system.panel.chain_forecast": {
-  "hash": "827e0deca03f",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.system.panel._err_rows": {
-  "hash": "99312d883a7a",
-  "added": "2026-11-12",
-  "changed": "2026-12-29"
- },
- "src.system.panel.links": {
-  "hash": "f982e2fe856e",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.system.panel.run": {
-  "hash": "aa483f441767",
-  "added": "2026-11-12",
-  "changed": "2026-12-18"
- },
- "src.system.panel._chart": {
-  "hash": "8a79fef5213a",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "src.system.panel._summary": {
-  "hash": "587ba94ec7f3",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
  "src.system.run.resolve_master": {
   "hash": "f83a734b1f59",
   "added": "2026-11-12",
@@ -3239,21 +2729,6 @@
   "added": "2026-11-12",
   "changed": "2026-11-18"
  },
- "tools.new_data_setup.find_panel_column": {
-  "hash": "e89ae67f3da9",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "tools.new_data_setup.bank_summary": {
-  "hash": "f4f7940d4b74",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
- "tools.new_data_setup._events_bank_column": {
-  "hash": "089122c72a25",
-  "added": "2026-11-12",
-  "changed": "2026-11-12"
- },
  "src.reporting.process_story.tr_words": {
   "hash": "953020fe2025",
   "added": "2026-11-18",
@@ -3285,9 +2760,9 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story": {
-  "hash": "a9438cd2e960",
+  "hash": "8243527f6724",
   "added": "2026-11-18",
-  "changed": "2026-12-18"
+  "changed": "2026-12-29"
  },
  "src.reporting.process_story.Story.__init__": {
   "hash": "c145cee124cb",
@@ -3325,9 +2800,9 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story.load": {
-  "hash": "52b25575d03f",
+  "hash": "6f88b9c0a261",
   "added": "2026-11-18",
-  "changed": "2026-12-18"
+  "changed": "2026-12-29"
  },
  "src.reporting.process_story.Story._n_vars": {
   "hash": "7be895c18434",
@@ -3340,9 +2815,9 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story.build": {
-  "hash": "67a3289defd0",
+  "hash": "58c4d2d8d9bc",
   "added": "2026-11-18",
-  "changed": "2026-12-17"
+  "changed": "2026-12-29"
  },
  "src.reporting.process_story.Story.s_title": {
   "hash": "13ff62fcb0d8",
@@ -3450,9 +2925,9 @@
   "changed": "2026-12-18"
  },
  "src.reporting.process_story.Story.s_search_pick": {
-  "hash": "ebca2cd49fb4",
+  "hash": "8b234b6424ee",
   "added": "2026-11-18",
-  "changed": "2026-12-18"
+  "changed": "2026-12-29"
  },
  "src.reporting.process_story.Story.s_families": {
   "hash": "a15804b64d2d",
@@ -3490,14 +2965,14 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story.s_oos_gap": {
-  "hash": "3a7ff961c563",
+  "hash": "ef63da991db1",
   "added": "2026-11-18",
-  "changed": "2026-11-26"
+  "changed": "2026-12-29"
  },
  "src.reporting.process_story.Story.s_driver_stability": {
-  "hash": "56d2b8490eb7",
+  "hash": "8e69814728b6",
   "added": "2026-11-18",
-  "changed": "2026-12-18"
+  "changed": "2026-12-29"
  },
  "src.reporting.process_story.Story.s_holdout": {
   "hash": "6bbcd140bbf9",
@@ -3685,9 +3160,9 @@
   "changed": "2026-11-18"
  },
  "src.utils.multi.columns": {
-  "hash": "590e195bfd65",
+  "hash": "c32389a197b3",
   "added": "2026-11-18",
-  "changed": "2026-11-18"
+  "changed": "2026-12-29"
  },
  "src.utils.multi.suggest_form": {
   "hash": "d5199233c72d",
@@ -3805,9 +3280,9 @@
   "changed": "2026-12-15"
  },
  "src.utils.master.rename_config": {
-  "hash": "56967819c812",
+  "hash": "f54868f223ed",
   "added": "2026-11-18",
-  "changed": "2026-11-18"
+  "changed": "2026-12-29"
  },
  "src.utils.master._rename_plain": {
   "hash": "adfbb8542ed2",
@@ -3849,81 +3324,6 @@
   "added": "2026-11-19",
   "changed": "2026-11-19"
  },
- "src.panel.data.exited": {
-  "hash": "66afba669829",
-  "added": "2026-11-23",
-  "changed": "2026-11-23"
- },
- "src.panel.reuse._file_hash": {
-  "hash": "e48f43017c47",
-  "added": "2026-11-23",
-  "changed": "2026-11-23"
- },
- "src.panel.reuse._canon": {
-  "hash": "68eb8fcae73e",
-  "added": "2026-11-23",
-  "changed": "2026-11-23"
- },
- "src.panel.reuse.code_hash": {
-  "hash": "b575bc8515ed",
-  "added": "2026-11-23",
-  "changed": "2026-11-23"
- },
- "src.panel.reuse._settings": {
-  "hash": "6790246e2f19",
-  "added": "2026-11-23",
-  "changed": "2026-11-24"
- },
- "src.panel.reuse._bank_data": {
-  "hash": "7ab627c9351d",
-  "added": "2026-11-23",
-  "changed": "2026-11-23"
- },
- "src.panel.reuse.panel_components": {
-  "hash": "ace18363575e",
-  "added": "2026-11-23",
-  "changed": "2026-11-23"
- },
- "src.panel.reuse.bank_components": {
-  "hash": "3a0f6e2fbf7a",
-  "added": "2026-11-23",
-  "changed": "2026-11-23"
- },
- "src.panel.reuse.compare": {
-  "hash": "9a6c18f21b98",
-  "added": "2026-11-23",
-  "changed": "2026-11-23"
- },
- "src.panel.reuse.save": {
-  "hash": "6ccd448f9f1c",
-  "added": "2026-11-23",
-  "changed": "2026-11-23"
- },
- "src.panel.reuse.panel_path": {
-  "hash": "230981818e30",
-  "added": "2026-11-23",
-  "changed": "2026-11-23"
- },
- "src.panel.reuse.bank_path": {
-  "hash": "2fbcbb2f2c65",
-  "added": "2026-11-23",
-  "changed": "2026-11-23"
- },
- "src.panel.reuse.own_run_banks": {
-  "hash": "306c0d19b03a",
-  "added": "2026-11-23",
-  "changed": "2026-11-23"
- },
- "src.panel.reuse.status": {
-  "hash": "713dfd4360bd",
-  "added": "2026-11-23",
-  "changed": "2026-11-23"
- },
- "src.panel.run._reused": {
-  "hash": "dcb7f902b305",
-  "added": "2026-11-23",
-  "changed": "2026-11-23"
- },
  "src.utils.master._blank": {
   "hash": "fd869a43150b",
   "added": "2026-11-24",
@@ -3961,166 +3361,6 @@
  },
  "src.system.run.tr_row": {
   "hash": "fc34815857bd",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.pipelines.bayes_first.run": {
-  "hash": "2cbf806a291a",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.reporting.process_story.Story.s_bayes": {
-  "hash": "c638ef6064fb",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.selection.bayes.prepare": {
-  "hash": "951bbb9b2694",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.selection.bayes._Space": {
-  "hash": "9a2134884693",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.selection.bayes._Space.__init__": {
-  "hash": "e683892183d9",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.selection.bayes._Space.logpost": {
-  "hash": "c0cf3a03e274",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.selection.bayes.mc3": {
-  "hash": "6ec61934b5ff",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.selection.bayes.bma_select": {
-  "hash": "8e5638f04e34",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.compare.settings": {
-  "hash": "2a8cec1db87c",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.compare.describe": {
-  "hash": "8e30d9d41f34",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.compare._one": {
-  "hash": "fb3504f11838",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.compare.load_errors": {
-  "hash": "bd29273896ab",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.compare.evaluate": {
-  "hash": "48242160c98d",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.compare.one_bank": {
-  "hash": "f4c9180cec52",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.compare.write": {
-  "hash": "8477321ef6bb",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.run._re_evaluate": {
-  "hash": "207ca5ec1283",
-  "added": "2026-11-24",
-  "changed": "2026-12-17"
- },
- "tools.panel_compare.main": {
-  "hash": "2dfb29e5bd3e",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.run._eval_lines": {
-  "hash": "6a8cbc2dbcb6",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.estimate.sqrt_w": {
-  "hash": "b660bce33c66",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.run._workers": {
-  "hash": "fe92e63f6175",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.run._oos_origin": {
-  "hash": "94191840ae04",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.run._sample_lines": {
-  "hash": "54e9655fd36a",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.sample.describe": {
-  "hash": "cb5167b44084",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.sample.candidates": {
-  "hash": "58de9a81a4c7",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.sample.weights": {
-  "hash": "8713458eabec",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.sample.restrict": {
-  "hash": "c10691a4f8d3",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.sample.choose": {
-  "hash": "2041e1eca324",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.select._FastPooled": {
-  "hash": "e3b778c9d602",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.select._FastPooled.__init__": {
-  "hash": "7d5afc284c8c",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.select._FastPooled._sample": {
-  "hash": "fd0cfc419916",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.select._FastPooled.slopes": {
-  "hash": "da781de55fb1",
-  "added": "2026-11-24",
-  "changed": "2026-11-24"
- },
- "src.panel.select._FastPooled.tstats": {
-  "hash": "1185bd084664",
   "added": "2026-11-24",
   "changed": "2026-11-24"
  },
@@ -4295,9 +3535,9 @@
   "changed": "2026-11-24"
  },
  "src.impact.analysis.reliability": {
-  "hash": "3da1dea2856d",
+  "hash": "bfc7066b5644",
   "added": "2026-11-24",
-  "changed": "2026-11-24"
+  "changed": "2026-12-29"
  },
  "src.impact.analysis.episode_macro": {
   "hash": "7cb77d330787",
@@ -4524,55 +3764,10 @@
   "added": "2026-11-25",
   "changed": "2026-11-25"
  },
- "src.pipelines.factors_first.run": {
-  "hash": "c39cd23b9295",
-  "added": "2026-11-25",
-  "changed": "2026-11-25"
- },
- "src.pipelines.stable_first.run": {
-  "hash": "f3862c7a3285",
-  "added": "2026-11-25",
-  "changed": "2026-11-25"
- },
- "src.selection.small_search.best_forms": {
-  "hash": "8aff9f3fa90f",
-  "added": "2026-11-25",
-  "changed": "2026-11-25"
- },
- "src.selection.small_search.subset_search": {
-  "hash": "b04d19f8cd07",
-  "added": "2026-11-25",
-  "changed": "2026-12-18"
- },
- "src.selection.stability.settings": {
-  "hash": "9a9d69a7af53",
-  "added": "2026-11-25",
-  "changed": "2026-11-25"
- },
- "src.selection.stability._groups": {
-  "hash": "d7f8b374d0dd",
-  "added": "2026-11-25",
-  "changed": "2026-11-25"
- },
- "src.selection.stability.select": {
-  "hash": "c11796c4adcc",
-  "added": "2026-11-25",
-  "changed": "2026-11-25"
- },
  "src.reporting.process_story.Story._chosen": {
   "hash": "4c6f7cb95c09",
   "added": "2026-11-25",
   "changed": "2026-12-18"
- },
- "src.reporting.process_story.Story.s_factors": {
-  "hash": "5df8a2197094",
-  "added": "2026-11-25",
-  "changed": "2026-11-25"
- },
- "src.reporting.process_story.Story.s_stable": {
-  "hash": "2f364380610c",
-  "added": "2026-11-25",
-  "changed": "2026-11-25"
  },
  "src.features.factors.register": {
   "hash": "cc25c889577e",
@@ -4611,16 +3806,6 @@
  },
  "src.features.factors._theme": {
   "hash": "1a073bd3e406",
-  "added": "2026-11-25",
-  "changed": "2026-11-25"
- },
- "tools.new_data_setup.single_bank": {
-  "hash": "45597300d5d1",
-  "added": "2026-11-25",
-  "changed": "2026-11-25"
- },
- "tools.new_data_setup.extract_single_bank": {
-  "hash": "3caea06b4352",
   "added": "2026-11-25",
   "changed": "2026-11-25"
  },
@@ -4775,9 +3960,9 @@
   "changed": "2026-12-07"
  },
  "src.system.structure._pipelines": {
-  "hash": "e58e127ab3e0",
+  "hash": "054698b0507d",
   "added": "2026-12-07",
-  "changed": "2026-12-07"
+  "changed": "2026-12-29"
  },
  "src.system.structure._aug": {
   "hash": "a76135899f24",
@@ -5184,56 +4369,6 @@
   "added": "2026-12-17",
   "changed": "2026-12-17"
  },
- "src.panel.data.load_financial_long": {
-  "hash": "77ed55d039ff",
-  "added": "2026-12-17",
-  "changed": "2026-12-29"
- },
- "src.panel.financial.PanelDirect": {
-  "hash": "0312d84ddfe1",
-  "added": "2026-12-17",
-  "changed": "2026-12-17"
- },
- "src.panel.financial.PanelDirect.__init__": {
-  "hash": "0314acd67293",
-  "added": "2026-12-17",
-  "changed": "2026-12-17"
- },
- "src.panel.financial.PanelDirect._fin": {
-  "hash": "c779d78e251c",
-  "added": "2026-12-17",
-  "changed": "2026-12-17"
- },
- "src.panel.financial.PanelDirect.fit": {
-  "hash": "666c3c2938b6",
-  "added": "2026-12-17",
-  "changed": "2026-12-17"
- },
- "src.panel.financial.PanelDirect.forecast": {
-  "hash": "d500a68a456d",
-  "added": "2026-12-17",
-  "changed": "2026-12-17"
- },
- "src.panel.financial.PanelDirect.fitted": {
-  "hash": "0468e35fb0c4",
-  "added": "2026-12-17",
-  "changed": "2026-12-17"
- },
- "src.panel.financial.PanelDirect.coefficient_rows": {
-  "hash": "be048631b202",
-  "added": "2026-12-17",
-  "changed": "2026-12-17"
- },
- "src.panel.run.best_of_bank": {
-  "hash": "609f721b6cde",
-  "added": "2026-12-17",
-  "changed": "2026-12-17"
- },
- "src.panel.run.financial_lines": {
-  "hash": "68bf816f8dda",
-  "added": "2026-12-17",
-  "changed": "2026-12-17"
- },
  "src.models.theta_overlay._dummies": {
   "hash": "692742a06079",
   "added": "2026-12-18",
@@ -5440,7 +4575,7 @@
   "changed": "2026-12-29"
  },
  "src.utils.config._check_columns": {
-  "hash": "4471f028d9bf",
+  "hash": "b9d04f3f0166",
   "added": "2026-12-29",
   "changed": "2026-12-29"
  },
@@ -5575,1001 +4710,6 @@
   "changed": "2026-12-29"
  },
  "_log": [
-  {
-   "date": "2026-12-16",
-   "id": "src.utils.master.guess",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.utils.master.apply",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.reporting.process_story.Story",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.reporting.process_story.Story.s_rec_fit",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.reporting.process_story.Story.s_scen_inputs",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.reporting.process_story.Story.s_contrib",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.utils.io.drop_duplicates",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.utils.io.Context",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.utils.io.Context.__init__",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.features.transforms.candidate_forms",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.panel.sys_meta",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.panel.build_node",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.run._augment",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.features.transforms.as_list",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.features.transforms.candidate_forms",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.utils.io.Context",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.utils.io.Context.__init__",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "run_pipeline.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.modelling.search.exhaustive_search",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.reporting.process_story.Story",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.reporting.process_story.Story.s_search_rules",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.joint.SURChain",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.joint.SURChain.fit",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.joint.SURChain.table",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.run.target_options",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.run._log_samples",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.run.run_chain",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.run.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.joint.SURChain",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.joint.SURChain.fit",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.joint.sur_backtest",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.joint.vecm_backtest",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.run.BVARX",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.run.BVARX.fit",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.run.bvarx_backtest",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.run.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.system.structure.backtest",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "run_pipeline.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.data_needs.settings",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.data_needs.sample_sizes",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.data_needs.coefficients",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.data_needs.need",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.data_needs.assess",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.data_needs.skip",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.selection.scorecard.score",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.data_needs.coefficients",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.data_needs.need",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.data_needs.assess",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.data_needs.skip",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.data_needs.need",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.reporting.process_story.Story",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.reporting.process_story.Story.read",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.reporting.process_story.Story.load",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.reporting.process_story.Story.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.reporting.process_story.Story.s_data_needs",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.censored._Levels",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.censored._Levels.__init__",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.censored._Levels.panel",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.censored._Levels.drivers",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.censored._Levels.spec",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.censored._Levels._X",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.censored.TobitARDL",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.censored.TobitARDL.fit",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.censored.TobitARDL.forecast",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.censored.TwoPart",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.censored.TwoPart.fit",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.censored.TwoPart.forecast",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.models.zoo.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.utils.io.load_bank",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.utils.io.Context",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.utils.io.Context.__init__",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.utils.zeros.trim_leading",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.utils.zeros.info",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.utils.zeros.describe",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.utils.io.Context",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.utils.io.Context.__init__",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "run_pipeline.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.reporting.process_story.Story",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.reporting.process_story.Story.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-16",
-   "id": "src.reporting.process_story.Story.s_zeros",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.models.financial.DirectFinancial",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.models.financial.DirectFinancial.__init__",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.models.financial.DirectFinancial.panel",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.models.financial.DirectFinancial.drivers",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.models.financial.DirectFinancial.spec",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.models.financial.DirectFinancial.fit",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.models.financial.DirectFinancial.forecast",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.models.zoo.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.selection.scorecard.score",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.utils.io.load_financial",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.utils.io.Context",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.utils.io.Context.__init__",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "run_pipeline.financial_value",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "run_pipeline.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.reporting.process_story.Story",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.reporting.process_story.Story.load",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.reporting.process_story.Story.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.reporting.process_story.Story.s_financial",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.selection.scorecard.score",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.data.load_financial_long",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.data.Panel",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.data.Panel.__init__",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.financial.PanelDirect",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.financial.PanelDirect.__init__",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.financial.PanelDirect._fin",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.financial.PanelDirect.fit",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.financial.PanelDirect.forecast",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.financial.PanelDirect.fitted",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.financial.PanelDirect.coefficient_rows",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.run.build_models",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.run.best_of_bank",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.run.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.run._re_evaluate",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.run.financial_lines",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-17",
-   "id": "src.panel.run._summary",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.theta_overlay._dummies",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.theta_overlay.theta_params",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.theta_overlay.theta_forecast",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.theta_overlay.one_step",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.theta_overlay.ThetaOverlay",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.theta_overlay.ThetaOverlay.__init__",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.theta_overlay.ThetaOverlay.spec",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.theta_overlay.ThetaOverlay.drivers",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.theta_overlay.ThetaOverlay.panel",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.theta_overlay.ThetaOverlay._target",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.theta_overlay.ThetaOverlay._surprises",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.theta_overlay.ThetaOverlay.fit",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.theta_overlay.ThetaOverlay.parts",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.theta_overlay.ThetaOverlay.forecast",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.theta_overlay.ThetaOverlay.detail_rows",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.zoo.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.reporting.process_story.Story",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.reporting.process_story.Story.s_families",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "run_pipeline.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.pipelines.en_first.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.selection.elastic_net._select_at_target",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.validation.oos.models_at",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "run_pipeline.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.validation.oos.select_at",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.reporting.report.chart_scenarios",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "run_oos.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.validation.oos.summarise",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "run_oos.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.run._stage",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.run.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.utils.preflight.check",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.run._known_relations",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.run.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "run_oos.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.features.transforms.split_drivers",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.modelling.search.exhaustive_search",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.autoardl.levels_counterpart",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.zoo._why_unusable",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.models.zoo.literature_models",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.reporting.process_story.Story",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.reporting.process_story.Story.load",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.reporting.process_story.Story._n_vars",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.reporting.process_story.Story.s_funnel",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.reporting.process_story.Story.s_search_rank",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.reporting.process_story.Story.s_search_pick",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.reporting.process_story.Story.s_twins",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.reporting.process_story.Story.s_driver_stability",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.reporting.process_story.Story._chosen",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.reporting.report.chart_driver_timeline",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.selection.scorecard._n_drivers",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.selection.scorecard._codes",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.selection.small_search.subset_search",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.joint.SURChain",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.joint.SURChain.forecast",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.joint.VECM",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.joint.VECM._ect",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.joint.vecm_scenarios",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.panel.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.run.scenario_paths",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.run.ratio_units_warnings",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.run.ratio_table",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.run.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.structure.SURStructure",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.system.structure.SURStructure.forecast",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.utils.io.Context",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.utils.io.Context.__init__",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.utils.preflight.check",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-18",
-   "id": "src.validation.oos.summarise",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.modelling.evaluate.backtest",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.modelling.search.fast_backtest",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.modelling.search.exhaustive_search",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.models.autoardl.LevelsARDL",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.models.autoardl.LevelsARDL.target_label",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.models.censored.FractionalResponse",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.models.censored.FractionalResponse.__init__",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.models.censored.FractionalResponse.spec",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.models.censored.FractionalResponse.panel",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.models.censored.FractionalResponse._G",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.models.censored.FractionalResponse.fit",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.models.censored.FractionalResponse.forecast",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.models.horizon._splice",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.models.zoo.build",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.panel.data.Panel",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.panel.data.Panel.__init__",
-   "what": "changed"
-  },
   {
    "date": "2026-12-29",
    "id": "src.panel.run.forecast_rows",
@@ -7073,6 +5213,1001 @@
   {
    "date": "2026-12-29",
    "id": "src.validation.oos.dm_test",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "run_pipeline.main",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "run_pipeline.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "run_oos.main",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "run_oos.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.impact.analysis.reliability",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.models.zoo.selection_info",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.models.zoo.build",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.process_story.Story",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.process_story.Story.load",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.process_story.Story.build",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.process_story.Story.s_search_pick",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.process_story.Story.s_oos_gap",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.process_story.Story.s_driver_stability",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.run.run_chain",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.run.joint_oos",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.run.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.structure._pipelines",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.config._check_columns",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.config.load_config",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.master.rename_config",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.multi.columns",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "tools.new_data_setup.read_bank",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "tools.new_data_setup.propose",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "tools.new_data_setup.write_config",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "tools.new_data_setup.main",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace._cell",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace._is_fit_result",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.summarize",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.table_json",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.coef_table",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.tables_in",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.compact",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace._project_function",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.Tracer",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.Tracer.__init__",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.Tracer._register",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.Tracer.wrap",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.Tracer._safe",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.Tracer._args",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.Tracer._example_call",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.Tracer._locals",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.Tracer._result",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.Tracer.log",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.Tracer.install",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.Tracer._tidy",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.Tracer.write",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.Tracer._text",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.start",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.finish",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "tools.trace_to_html.build",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "tools.trace_to_html.main",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.story.fmt",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.story.tbl",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.story.step",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.story._pick_follow",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.story.build",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.story._model_steps",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.story.build_oos",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.utils.trace.add_story",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.story._rank",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.data.load_long",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.data.bank_events",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.data.organic",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.data.aggregate",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.data.Panel",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.data.Panel.__init__",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.data.Panel._bank_ctx",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.data.Panel.pos",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.data.Panel.window",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.data.Panel.active",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.estimate.ols",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.estimate.driscoll_kraay",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.estimate.PanelModel",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.estimate.PanelModel.__init__",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.estimate.PanelModel.fit",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.estimate.PanelModel._own",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.estimate.PanelModel._pooled",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.estimate.PanelModel._shrink",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.estimate.PanelModel._topdown",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.estimate.PanelModel.forecast",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.estimate.PanelModel.fitted",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.estimate.PanelModel.coefficient_rows",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run.settings",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run.build_models",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run._hist",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run._covid",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run.forecast_rows",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run.summarise",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run.backtest",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run.scenarios",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run.fitted_values",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run.run_oos",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run._charts",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run.run",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run._summary",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select._controls",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select.screen",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select.shortlist",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select.pooled_fit",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select.search",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select.quick_error",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select.select",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.estimate.stacked",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.estimate.of_bank",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run._arr",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select.BankFeatures",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select.BankFeatures.__init__",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select.BankFeatures.array",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select.BankFeatures.stacked",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select.BankFeatures.frame",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select.BankFeatures.meta",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select._fs",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.panel._target_cfg",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.panel.sys_names",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.panel.bank_sys_frame",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.panel.sys_cube",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.panel.sys_meta",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.panel.Node",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.panel.Node.__init__",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.panel.Node.bank_X",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.panel.build_node",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.panel.chain_forecast",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.panel._err_rows",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.panel.links",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.panel.run",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.panel._chart",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.panel._summary",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "tools.new_data_setup.find_panel_column",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "tools.new_data_setup.bank_summary",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "tools.new_data_setup._events_bank_column",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.data.exited",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.reuse._file_hash",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.reuse._canon",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.reuse.code_hash",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.reuse._settings",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.reuse._bank_data",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.reuse.panel_components",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.reuse.bank_components",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.reuse.compare",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.reuse.save",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.reuse.panel_path",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.reuse.bank_path",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.reuse.own_run_banks",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.reuse.status",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run._reused",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.pipelines.bayes_first.run",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.process_story.Story.s_bayes",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.selection.bayes.prepare",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.selection.bayes._Space",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.selection.bayes._Space.__init__",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.selection.bayes._Space.logpost",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.selection.bayes.mc3",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.selection.bayes.bma_select",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.compare.settings",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.compare.describe",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.compare._one",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.compare.load_errors",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.compare.evaluate",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.compare.one_bank",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.compare.write",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run._re_evaluate",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "tools.panel_compare.main",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run._eval_lines",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.estimate.sqrt_w",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run._workers",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run._oos_origin",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run._sample_lines",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.sample.describe",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.sample.candidates",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.sample.weights",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.sample.restrict",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.sample.choose",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select._FastPooled",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select._FastPooled.__init__",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select._FastPooled._sample",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select._FastPooled.slopes",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.select._FastPooled.tstats",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.pipelines.factors_first.run",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.pipelines.stable_first.run",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.selection.small_search.best_forms",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.selection.small_search.subset_search",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.selection.stability.settings",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.selection.stability._groups",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.selection.stability.select",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.process_story.Story.s_factors",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.reporting.process_story.Story.s_stable",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "tools.new_data_setup.single_bank",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "tools.new_data_setup.extract_single_bank",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.data.load_financial_long",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.financial.PanelDirect",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.financial.PanelDirect.__init__",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.financial.PanelDirect._fin",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.financial.PanelDirect.fit",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.financial.PanelDirect.forecast",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.financial.PanelDirect.fitted",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.financial.PanelDirect.coefficient_rows",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run.best_of_bank",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.panel.run.financial_lines",
+   "what": "removed"
+  },
+  {
+   "date": "2026-12-29",
+   "id": "src.system.run.reconcile_all",
    "what": "changed"
   }
  ]

@@ -23,7 +23,7 @@ data:
       Severe: data/mini/macro_severe.csv
     base_scenario: Baseline
   metadata:
-    file: data/mini/macro_metadata.csv
+    file: null                      # from the master below
   constructed:
     - name: SPREAD_MORT_GOV5Y.CA
       expression: "`RATE_MORT5Y.CA` - `RATE_GOV5Y.CA`"
@@ -102,3 +102,7 @@ oos:
 cache:
   enabled: false
   dir: cache
+
+literature:                         # the master file (here: the 12 macro variables, no literature models)
+  master: config/mini_literature_master.xlsx
+  target: loan_balance

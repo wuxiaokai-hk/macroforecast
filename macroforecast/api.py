@@ -1,11 +1,10 @@
-"""One call that runs the whole project: give the target series, the macro metadata and the literature workbook;
-everything else has a default and can be changed in `options`. (macroforecast.Forecaster wraps this.)
+"""One call that runs the whole project: give the target series and the literature master file; everything else
+has a default and can be changed in `options`. (macroforecast.Forecaster wraps this.)
 
     import macroforecast as mf
 
-    res = mf.run(target="data/bank_data.csv",                 # date + balance columns (csv or xlsx)
-                 metadata="data/macro_metadata.csv",
-                 literature="config/literature_workbook.xlsx")
+    res = mf.run(target="data/bank_data.csv",                          # date + balance columns (csv or xlsx)
+                 master="config/literature_master_example.xlsx")        # macro names + literature of each target
     res.comparison          # every model ranked by backtest error
     res.oos                 # out-of-sample test (re-selection at each origin)
     res.best                # recommended model, its error and the basis
@@ -224,9 +223,9 @@ class Results:
         return open(p, encoding="utf-8").read() if os.path.exists(p) else ""
 
     def files(self, pattern="*"):
-        """Output files (not saved runs, traces or the cache), relative to out_dir."""
+        """Output files (not saved runs or the cache), relative to out_dir."""
         hits = glob.glob(os.path.join(self.out_dir, "**", pattern), recursive=True)
-        skip = ("saved_runs", "trace")
+        skip = ("saved_runs",)
         return sorted(os.path.relpath(h, self.out_dir) for h in hits
                       if os.path.isfile(h) and not os.path.relpath(h, self.out_dir).startswith(skip))
 
@@ -244,9 +243,9 @@ class Results:
 
 
 # ----------------------------------------------------------------------------------------------- run
-def build_config(target, metadata, literature=None, *, target_column=None, date_column=None, macro=None,
+def build_config(target, master=None, *, target_column=None, date_column=None, macro=None,
                  base_scenario=None, events=None, options=None, base_config=None, run_name=None,
-                 output_dir=None, panel=None):
+                 output_dir=None):
     """The configuration a run will use (without running anything).
 
     Returns:
@@ -261,9 +260,9 @@ def build_config(target, metadata, literature=None, *, target_column=None, date_
     if base_config is None and "same_growth" not in (opts.get("models") or {}):
         cfg.setdefault("models", {})
         keep = []
-        if literature is not None:
+        if master is not None:
             try:
-                cs = pd.read_excel(_abs(literature), sheet_name="concepts")
+                cs = pd.read_excel(_abs(master), sheet_name="concepts")
                 lt = (opts.get("literature") or {}).get("target") or run_name
                 if "target" in cs and lt:                      # a master file: this target's concepts
                     k = lambda x: str(x).strip().lower().replace(" ", "_").replace("-", "_")
@@ -286,15 +285,12 @@ def build_config(target, metadata, literature=None, *, target_column=None, date_
         bank.update(file=f, target_column=col, date_column=dcol, sheet=None)
         if events is None and base_config is None:
             d["events"] = {"file": None}
-    if panel:                                    # several banks in one file: the column naming the bank
-        bank["panel_column"] = panel
-        d.setdefault("events", {}).setdefault("bank_column", panel)
     cfg["run_name"] = run_name or (cfg.get("run_name") if base_config else f"{bank['target_column']}")
     if events is not None:
         d.setdefault("events", {})["file"] = _abs(events)
 
-    if metadata is not None:
-        d.setdefault("metadata", {})["file"] = _abs(metadata)
+    if master is not None:                       # the master holds the macro metadata too
+        d.setdefault("metadata", {})["file"] = _abs(master)
     if macro is not None:
         scen = {"Baseline": macro} if isinstance(macro, (str, os.PathLike)) else dict(macro)
         d.setdefault("macro", {})["scenarios"] = {k: _abs(v) for k, v in scen.items()}
@@ -316,18 +312,15 @@ def build_config(target, metadata, literature=None, *, target_column=None, date_
             d[key]["file"] = os.path.join(PROJECT_ROOT, p)
 
     lit = cfg.setdefault("literature", {})
-    if literature is not None:
-        lit["workbook"] = _abs(literature)
-    elif base_config is None:                                # no workbook: the theory-based models are off
-        lit["workbook"] = None
-        m = cfg.setdefault("models", {})
-        m.setdefault("literature", False)
-        m["literature"] = (opts.get("models") or {}).get("literature", False)
-        m["hybrids"] = (opts.get("models") or {}).get("hybrids", False)
-        aa = m.setdefault("auto_ardl", {})
-        aa["on"] = [x for x in aa.get("on", ["core", "screen_first"]) if x != "core"] or ["screen_first"]
-    elif lit.get("workbook") and not os.path.isabs(lit["workbook"]):
-        lit["workbook"] = os.path.join(PROJECT_ROOT, lit["workbook"])
+    if master is not None:
+        lit["master"] = _abs(master)
+        if "target" not in (opts.get("literature") or {}):
+            lit["target"] = None                     # matched from the target column (not the template's)
+    elif lit.get("master") and not os.path.isabs(lit["master"]):
+        lit["master"] = os.path.join(PROJECT_ROOT, lit["master"])
+    if not lit.get("master") and not lit.get("source_master"):
+        raise ValueError("a literature master file is needed (master=...): it names the macro series and gives "
+                         "each target's literature - see config/literature_master_example.xlsx")
 
     given = (opts.get("sample") or {})
     if base_config is None or target is not None:
@@ -354,17 +347,18 @@ def _script(name):
     return importlib.import_module(name)
 
 
-def run(target, metadata, literature=None, *, target_column=None, date_column=None, macro=None,
+def run(target, master=None, *, target_column=None, date_column=None, macro=None,
         base_scenario=None, events=None, options=None, base_config=None, run_name=None, output_dir=None,
-        oos=True, deck=False, approach=None, force=False, cache=True, trace=False, check=True, panel=None):
+        oos=True, deck=False, approach=None, force=False, cache=True, check=True):
     """Run the whole project: selection, every model, backtest, scenarios, formula and (by default) the
     out-of-sample test. Returns a Results object.
 
     Args:
         target: the series to forecast: a csv/xlsx file with a date column and the balance, or a pandas Series /
             DataFrame indexed by quarter. Inorganic events are not removed unless `events` is given.
-        metadata: macro metadata file (mnemonic, description, geography, theme, transform, expected_sign).
-        literature: literature workbook (.xlsx). None switches the literature, hybrid and same-growth models off.
+        master: the literature master file (.xlsx; required, here or as literature.master in base_config):
+            its macro_names give the macro metadata, its target_names / concepts / models this target's
+            literature (matched by the column name, or literature.target in options).
         target_column / date_column: needed only when the file has several numeric columns / no 'date' column.
         macro: scenario files: {"Baseline": path, "Severe": path, ...} or one path. Default: the example scenario
             files of the base config (data/scenario_*.csv in the project).
@@ -377,15 +371,15 @@ def run(target, metadata, literature=None, *, target_column=None, date_column=No
         run_name: output folder name (default: the target column). output_dir: parent folder (default outputs/).
         oos: also run the out-of-sample test. deck: also build the PowerPoint deck (needs Quarto).
         approach: "screen_first", "en_first" or None (the config's list). force: recompute every step.
-        cache: reuse unchanged steps. trace: write the detailed function trace. check: stop on pre-flight errors.
+        cache: reuse unchanged steps. check: stop on pre-run check errors.
 
     Returns:
         Results.
     """
-    cfg, out_dir = build_config(target, metadata, literature, target_column=target_column,
+    cfg, out_dir = build_config(target, master, target_column=target_column,
                                 date_column=date_column, macro=macro, base_scenario=base_scenario, events=events,
                                 options=options, base_config=base_config, run_name=run_name,
-                                output_dir=output_dir, panel=panel)
+                                output_dir=output_dir)
     os.makedirs(out_dir, exist_ok=True)
     cfg_file = os.path.join(out_dir, "run_config.yaml")
     with open(cfg_file, "w", encoding="utf-8") as f:
@@ -395,43 +389,20 @@ def run(target, metadata, literature=None, *, target_column=None, date_column=No
     from src.utils.config import load_config
     from src.utils.io import log
     from src.utils.preflight import preflight
-    from src.utils import docs, trace as tr
+    from src.utils import docs
     s = cfg["sample"]
     log(f"macroforecast: target {cfg['data']['bank']['target_column']}, sample {s['estimation_start']}-"
         f"{s['hist_end']}, backtest from {s['backtest_start']} -> {out_dir}")
     args = SimpleNamespace(approach=approach, force=force, force_step=[], no_cache=not cache,
-                           skip_check=not check, no_trace=not trace)
-    if cfg["data"]["bank"].get("panel_column"):      # several banks: the panel run
-        c = load_config(cfg_file)
-        one = _only_bank(c)
-        if one is not None:                           # one bank is not a panel: its single-series run
-            log(f"Only one bank ('{one}') in the panel file or in panel.banks: running it as a single series "
-                "(the full project), not as a panel")
-            o, series, ef = _single_bank_inputs(c, cfg, one, out_dir)
-            return run(series.rename_axis("date"), o["data"]["metadata"]["file"],
-                       (o.get("literature") or {}).get("workbook"), target_column=c["data"]["bank"]["target_column"],
-                       events=ef, options=o, run_name=os.path.basename(out_dir),
-                       output_dir=os.path.dirname(out_dir), oos=oos, deck=deck, approach=approach, force=force,
-                       cache=cache, trace=trace, check=check)
-        _script("run_panel").check(c, strict=check)
-        from src.panel import run as panel_run
-        panel_run.run(c, out_dir, oos=oos, log=log, force=force)
-        if (c.get("panel") or {}).get("per_bank_full"):
-            _per_bank_full(c, cfg, out_dir, oos, check, force=force)
-        return Results(out_dir, cfg_file)
-    steps = [("run_pipeline", "run_pipeline.py", "trace")] + ([("run_oos", "run_oos.py", "trace_oos")] if oos else [])
-    for mod_name, script, folder in steps:
+                           skip_check=not check)
+    steps = ["run_pipeline"] + (["run_oos"] if oos else [])
+    for mod_name in steps:
         mod = _script(mod_name)
         c = load_config(cfg_file)
-        c["trace"]["folder"] = folder
         if not oos:                                    # no out-of-sample test in this run: its dates are not checked
             c.setdefault("oos", {})["enabled"] = False
         preflight(c, log, strict=check)
-        tracer = tr.start(c, script, vars(mod), enabled=trace)
-        try:
-            mod.run(c, args)
-        finally:
-            tr.finish(tracer, {"config": cfg_file, "run_name": c["run_name"]}, log)
+        mod.run(c, args)
     docs.refresh(load_config(cfg_file), log)
     if deck:
         subprocess.call([sys.executable, os.path.join(PROJECT_ROOT, "tools", "make_deck.py"), "--config", cfg_file])
@@ -439,95 +410,6 @@ def run(target, metadata, literature=None, *, target_column=None, date_column=No
     with open(os.path.join(out_dir, "macroforecast_result.json"), "w", encoding="utf-8") as f:
         json.dump({"config": cfg_file, "best": res.best, "oos": bool(oos)}, f, indent=1)
     return res
-
-
-def _only_bank(c):
-    """The bank's name when the panel file (after panel.banks) holds just one bank, else None."""
-    from src.panel.data import load_long
-    try:
-        levels = load_long(c)
-    except Exception:
-        return None
-    return next(iter(levels)) if len(levels) == 1 else None
-
-
-def _single_bank_inputs(c, cfg, b, out_dir):
-    """Options, series and events file for bank b's single-series run (no panel settings).
-
-    Returns:
-        (options dict, level series indexed by quarter string, events file or None).
-    """
-    import copy as _copy
-    from src.panel.data import bank_events, load_long
-    lvl = load_long(c)[b]
-    ev = bank_events(c, b)
-    o = _copy.deepcopy(cfg)
-    for k in ("out_dir", "config_file"):
-        o.pop(k, None)
-    o["data"]["bank"].pop("panel_column", None)
-    o.pop("panel", None)
-    inp = os.path.join(out_dir, "banks", "_inputs")
-    os.makedirs(inp, exist_ok=True)
-    ef = None
-    if ev:
-        ef = os.path.join(inp, f"{b}_events.csv".replace(" ", "_"))
-        pd.DataFrame({"date": [str(q) for q in ev], "series": c["data"]["bank"]["target_column"],
-                      "amount": list(ev.values())}).to_csv(ef, index=False)
-    series = lvl.rename(c["data"]["bank"]["target_column"])
-    series.index = series.index.astype(str)
-    for k in ("hist_end", "estimation_start", "backtest_start", "backtest_end"):
-        o["sample"].pop(k, None)
-    o.setdefault("oos", {})["first_origin"] = None
-    return o, series, ef
-
-
-def _per_bank_full(c, cfg, out_dir, oos, check, force=False):
-    """The complete single-series project for the chosen banks (every model family), in <out>/banks/<bank>/.
-
-    panel.per_bank_full: true (every bank in the panel) or a list of bank names. A bank whose data, events,
-    macro files, literature, settings and code are unchanged since its last run is not run again.
-    """
-    import copy as _copy
-    from src.panel import reuse
-    from src.panel.data import bank_events, load_long
-    from src.utils.io import log
-    levels = load_long(c)
-    chosen = reuse.own_run_banks(c, levels)
-    skipped = [b for b in levels if b not in chosen]
-    if skipped:
-        log(f"Own single-series runs: {', '.join(chosen) or 'none'} (not requested: {', '.join(skipped)})")
-    for b in chosen:
-        lvl = levels[b]
-        ev = bank_events(c, b)
-        comps = reuse.bank_components(c, b, lvl, ev)
-        fp = reuse.bank_path(out_dir, b)
-        ok, why = reuse.compare(comps, fp, need_oos=oos)
-        done = os.path.exists(os.path.join(os.path.dirname(fp), "macroforecast_result.json"))
-        if ok and done and not force:
-            log(f"Full single-series run for {b}: nothing changed ({why}) - reusing it")
-            continue
-        log(f"Full single-series run for {b} ({'forced' if force else why}) ...")
-        o = _copy.deepcopy(cfg)
-        for k in ("out_dir", "config_file"):
-            o.pop(k, None)
-        o["data"]["bank"].pop("panel_column", None)
-        o.pop("panel", None)
-        inp = os.path.join(out_dir, "banks", "_inputs")
-        os.makedirs(inp, exist_ok=True)
-        ef = None
-        if ev:
-            ef = os.path.join(inp, f"{b}_events.csv".replace(" ", "_"))
-            pd.DataFrame({"date": [str(q) for q in ev], "series": c["data"]["bank"]["target_column"],
-                          "amount": list(ev.values())}).to_csv(ef, index=False)
-        series = lvl.rename(c["data"]["bank"]["target_column"])
-        series.index = series.index.astype(str)
-        for k in ("hist_end", "estimation_start", "backtest_start", "backtest_end"):
-            o["sample"].pop(k, None)
-        o.setdefault("oos", {})["first_origin"] = None
-        run(series.rename_axis("date"), o["data"]["metadata"]["file"], (o.get("literature") or {}).get("workbook"),
-            target_column=c["data"]["bank"]["target_column"], events=ef, options=o, run_name=str(b).replace(" ", "_"),
-            output_dir=os.path.join(out_dir, "banks"), oos=oos, check=check, force=force)
-        reuse.save(fp, comps, oos, {"bank": b})
 
 
 def load(out_dir):

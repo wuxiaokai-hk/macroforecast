@@ -456,9 +456,6 @@ def rename_config(cfg, names):
     m = cfg.get("models") or {}
     if m.get("same_growth"):
         m["same_growth"] = [rename_expr(v, names) if isinstance(v, str) else v for v in m["same_growth"]]
-    tr = cfg.get("trace") or {}
-    if isinstance(tr.get("follow"), str):
-        tr["follow"] = rename_expr(tr["follow"], names)
 
 
 def _rename_plain(cfg, names, folder):

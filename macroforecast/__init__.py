@@ -4,8 +4,8 @@ Balances, deposits, investment, prices (log growth) or interest rates and spread
 selection, model zoo, backtest, out-of-sample test, scenario forecasts and saved fitted models.
 
     from macroforecast import Forecaster
-    fc = Forecaster(target="loan_balance").fit(data="data/bank_data.csv", metadata="data/macro_metadata.csv",
-                                               literature="config/literature_workbook.xlsx",
+    fc = Forecaster(target="loan_balance").fit(data="data/bank_data.csv",
+                                               master="config/literature_master_example.xlsx",
                                                hyperparameters={"sample.horizon": 8})
     fc.leaderboard(); fc.predict(); fc.coefficients(); fc.fitted_values()
 
@@ -29,6 +29,6 @@ from .api import DEFAULT_BASE, PROJECT_ROOT, Results, build_config, infer_dates,
 from .forecaster import PRESETS, Forecaster  # noqa: E402,F401
 from .system import System  # noqa: E402,F401
 
-__version__ = "2.0.0"
+__version__ = "3.0.0-light"
 __all__ = ["Forecaster", "System", "PRESETS", "run", "load", "build_config", "infer_dates", "parse_options", "Results",
            "DEFAULT_BASE", "PROJECT_ROOT"]

@@ -38,13 +38,26 @@ DEEP = ["tide", "nhits", "tft", "nbeats", "tsmixer"]
 
 
 # --------------------------------------------------------------------------------------------- helpers
+def _wide():
+    """The 'full width' option of this Streamlit version: width='stretch' (1.46+; use_container_width is being
+    removed), else **WIDE."""
+    try:
+        v = tuple(int(x) for x in st.__version__.split(".")[:2])
+    except Exception:
+        v = (1, 0)
+    return {"width": "stretch"} if v >= (1, 46) else {"use_container_width": True}
+
+
+WIDE = _wide()
+
+
 def wide_image(path):
     """Show an image at the page width, whatever the Streamlit version (the setting was renamed in 1.40).
 
     Args:
         path: image file.
     """
-    for kw in ({"use_container_width": True}, {"use_column_width": True}, {}):
+    for kw in (WIDE, {"use_container_width": True}, {"use_column_width": True}, {}):
         try:
             return st.image(path, **kw)
         except TypeError:
@@ -151,7 +164,7 @@ def show_report(rep):
         box = st.error if i["level"] == "error" else st.warning
         box(f"**{i['area']}** · {i['message']}" + (f"\n\n→ {i['fix']}" if i["fix"] else ""))
     with st.expander(f"All {len(rep.items)} checks"):
-        st.dataframe(pd.DataFrame(rep.items), hide_index=True, use_container_width=True)
+        st.dataframe(pd.DataFrame(rep.items), hide_index=True, **WIDE)
 
 
 def multi_key(x):
@@ -178,7 +191,7 @@ def recommendation_section(out):
                  "direction", "scenario_agreement"]
         if len(S):
             st.dataframe(S[cols + [c for c in extra if c in S.columns]].round(3), hide_index=True,
-                         use_container_width=True)
+                         **WIDE)
         w = j.get("weights", {})
         st.caption(f"Score = {w.get('accuracy', 0):.0%} accuracy + {w.get('interpretation', 0):.0%} interpretation + "
                    f"{w.get('sensitivity', 0):.0%} sensitivity. Eligible: error within {j.get('max_error_ratio')}x the "
@@ -212,10 +225,10 @@ def impact_section(out, cfg_path):
             wide_image(os.path.join(d, p))
     with st.expander("Reliability checks and the models compared"):
         if len(rel):
-            st.dataframe(rel, hide_index=True, use_container_width=True)
+            st.dataframe(rel, hide_index=True, **WIDE)
         t = read_result(os.path.join(d, "1_tied_models.csv"))
         if len(t):
-            st.dataframe(t, hide_index=True, use_container_width=True)
+            st.dataframe(t, hide_index=True, **WIDE)
     with st.form("what_if_form"):
         st.markdown("**What-if**: shift one or more variables and see the response (about 15 seconds).")
         opts = list(dict.fromkeys(list(sens["concept"]) + list(sens["series"])))
@@ -253,9 +266,9 @@ def impact_section(out, cfg_path):
                                                                        values="balance_effect", sort=False)
             rng = w[w["balance_effect"].abs() > 1e-9].groupby(["shock", "quarter"])["balance_effect"].agg(
                 ["min", "max", "count"]).round(2)
-            st.dataframe(ex.round(2).add_prefix("after q"), use_container_width=True)
+            st.dataframe(ex.round(2).add_prefix("after q"), **WIDE)
             with st.expander("Range across models"):
-                st.dataframe(rng, use_container_width=True)
+                st.dataframe(rng, **WIDE)
             if os.path.exists(os.path.join(d, "what_if.png")):
                 wide_image(os.path.join(d, "what_if.png"))
 
@@ -374,48 +387,18 @@ def error_where(lines):
     return out + "\n\nThe full log is in the box above."
 
 
-def is_panel(cfg):
-    """True when the config's target file holds several banks (data.bank.panel_column)."""
-    return bool(((cfg.get("data") or {}).get("bank") or {}).get("panel_column"))
-
-
 def run_check(cfg_path):
-    """Pre-flight check of a config; a panel config is checked on the total of its banks."""
-    cfg = load_config(cfg_path)
-    if is_panel(cfg):
-        from run_panel import total_cfg
-        return check(total_cfg(cfg)[0])
-    return check(cfg)
+    """Pre-run check of a config."""
+    return check(load_config(cfg_path))
 
 
 def run_buttons(cfg_path, key=""):
-    """The run buttons: panel analysis for a panel config, otherwise the pipeline and the out-of-sample test."""
-    cfg = load_config(cfg_path)
-    if is_panel(cfg):
-        try:
-            from src.panel.reuse import status
-            stt = status(cfg)
-            n_re = int((stt["panel"] != "reuse").iloc[0]) if len(stt) else 1
-            st.markdown("**What a run would do** (results are reused when nothing they depend on changed)")
-            st.dataframe(stt, hide_index=True, use_container_width=True)
-            if not n_re:
-                st.caption("The panel results are up to date: running again only reloads them, unless you force it. "
-                           "With the out-of-sample test, they are reused only if the last run had it too.")
-        except Exception as e:
-            st.caption(f"Cannot compare with the last run: {e}")
-        force = st.checkbox("Re-estimate everything, even what is unchanged", False, key=f"pf{key}")
-        extra = ["--force"] if force else []
-        c1, c2 = st.columns(2)
-        if c1.button("Run the panel analysis (selection on all banks, backtest, scenarios)", type="primary", key=f"rp{key}"):
-            run_script("run_panel.py", cfg_path, ["--no-oos", *extra])
-        if c2.button("Run it with the out-of-sample test (slower: re-selects at every origin)", key=f"rpo{key}"):
-            run_script("run_panel.py", cfg_path, extra)
-    else:
-        c1, c2 = st.columns(2)
-        if c1.button("Run the pipeline (selection, backtest, scenarios)", type="primary", key=f"rr{key}"):
-            run_script("run_pipeline.py", cfg_path)
-        if c2.button("Run the out-of-sample test (slower: re-selects at every origin)", key=f"ro{key}"):
-            run_script("run_oos.py", cfg_path)
+    """The run buttons: the pipeline and the out-of-sample test."""
+    c1, c2 = st.columns(2)
+    if c1.button("Run the pipeline (selection, backtest, scenarios)", type="primary", key=f"rr{key}"):
+        run_script("run_pipeline.py", cfg_path)
+    if c2.button("Run the out-of-sample test (slower: re-selects at every origin)", key=f"ro{key}"):
+        run_script("run_oos.py", cfg_path)
 
 
 def sys_name(col):
@@ -501,6 +484,7 @@ def write_system_config(P, name, base_path, targets, links, master=None, lit_fir
            "system": {"data": rel(P["bank"]["file"]), "date_column": P["bank"]["date_column"],
                       "base": rel(base_path), "links": links,
                       **({"master": rel(master)} if master and not per_target else {}),
+                      **({"source_master": rel(master)} if master and per_target else {}),
                       "targets": tl}}
     path = os.path.join(HERE, "config", f"{name}_system.yaml")
     head = ("# System set-up written by the app: the targets below are forecast together (run_system.py).\n"
@@ -533,7 +517,7 @@ def propose_targets(P, rows, macro, meta_up, sheet, name, folder, master, log):
         md = md or P["metadata"]["file"]
         if wb:
             Q = setup.propose(P["bank"]["file"], macro, md, None, sheet, col, None, name, log=lambda *_: None,
-                              literature=wb, panel="")
+                              literature=wb)
             Q["meta_file"], Q["source"] = Q["metadata"]["file"], src
         else:
             Q = {"lit": P["lit"].iloc[0:0].copy(), "lit_models": [], "lit_settings": {}, "lit_refs": None,
@@ -614,7 +598,7 @@ def system_run_section(cfg_path, raw, key=""):
             "(run_system.py). Each target runs the complete single-target project, then the system models "
             "(chain, BVARX, SUR, selected structure, VECM) are compared in one joint backtest.")
     T, probs = system_check(raw)
-    st.dataframe(T, hide_index=True, use_container_width=True)
+    st.dataframe(T, hide_index=True, **WIDE)
     st.caption(f"Links between targets: **{scfg.get('links', 'config')}** · settings for every target: "
                + (f"your config `{scfg['base']}`" if scfg.get("base") else f"preset **{scfg.get('presets', 'fast')}**")
                + (f" · master file `{scfg['master']}`" if scfg.get("master") else ""))
@@ -676,7 +660,7 @@ def system_results(out, raw):
             columns={"method": "System model", "overall_vs_chain": "Overall vs Chain (below 1 = better)",
                      "better_than_chain_on": "Better on (targets)", "worst_target": "Worst target",
                      "worst_ratio": "Worst ratio", "eligible": "Candidate", "reason": "Why not"})
-        st.dataframe(show_.round(3), hide_index=True, use_container_width=True)
+        st.dataframe(show_.round(3), hide_index=True, **WIDE)
         if RI.get("chain_oos_vs_backtest"):
             st.caption("Chain out of sample / backtest error: " + ", ".join(
                 f"{t} {v:.2f}x" for t, v in RI["chain_oos_vs_backtest"].items()))
@@ -708,9 +692,9 @@ def system_results(out, raw):
                "% for balances, percentage points for rates). Chain = each target's own best model, fed the earlier "
                "targets' forecasts.")
     tg = st.selectbox("Target", list(dict.fromkeys(lb["target"])), key="sys_lb_t")
-    st.dataframe(friendly(lb[lb["target"] == tg].drop(columns=["target"])), hide_index=True, use_container_width=True)
+    st.dataframe(friendly(lb[lb["target"] == tg].drop(columns=["target"])), hide_index=True, **WIDE)
     with st.expander("All targets"):
-        st.dataframe(friendly(lb), hide_index=True, use_container_width=True)
+        st.dataframe(friendly(lb), hide_index=True, **WIDE)
     P = read_result(os.path.join(sd, "4_scenario_paths.csv"), need=("target", "method", "scenario", "date", "level"))
     if not P.empty:
         st.subheader("Scenario paths")
@@ -737,7 +721,7 @@ def system_results(out, raw):
         t = read_result(os.path.join(sd, f))
         if not t.empty:
             with st.expander(cap):
-                st.dataframe(friendly(t), hide_index=True, use_container_width=True)
+                st.dataframe(friendly(t), hide_index=True, **WIDE)
     if os.path.exists(os.path.join(sd, "summary.md")):
         with st.expander("Summary of the system run"):
             st.markdown(open(os.path.join(sd, "summary.md"), encoding="utf-8").read())
@@ -754,182 +738,6 @@ def system_results(out, raw):
     if pick == "(none)":
         return None, None
     return os.path.join(tdir, pick), os.path.join(tdir, pick, "run_config.yaml")
-
-
-PANEL_KINDS = {"separate": "Separate (each bank alone)", "pooled": "Pooled fixed effects (one effect for all banks)",
-               "partial": "Partial pooling (each bank pulled toward the pooled effect)",
-               "topdown": "Top-down (total of all banks x each bank's share; balances only)"}
-
-
-def panel_results(out, cfg):
-    """Results of a panel run (outputs/<run>/panel/)."""
-    pdir = os.path.join(out, "panel")
-    f_all = os.path.join(pdir, "1_leaderboard_overall.csv")
-    if not os.path.exists(f_all):
-        st.info("No panel results yet: run the panel analysis in ④.")
-        return
-    from src.panel import compare
-    use_oos_avail = os.path.exists(os.path.join(pdir, "oos", "4_forecasts.csv"))
-    man = {}
-    try:
-        import json
-        man = json.load(open(os.path.join(pdir, "fitted", "manifest.json"), encoding="utf-8"))
-    except Exception:
-        pass
-    unit = "%" if man.get("target_form", "dlog") == "dlog" else " (target units)"
-    st.caption(f"Panel drivers (chosen on the estimation sample): {', '.join(man.get('panel_drivers') or []) or 'none'}. "
-               f"Literature core: {', '.join(man.get('core') or []) or 'none'}.")
-    sc_ = read_result(os.path.join(pdir, "0_sample_choice.csv"), need=("chosen", "label", "banks", "reason"))
-    if len(sc_) and sc_["chosen"].astype(bool).any():
-        ch = sc_[sc_["chosen"].astype(bool)].iloc[0]
-        st.info(f"**Estimation sample: {ch['label']}** ({int(ch['banks'])} credit unions). {ch['reason']}.")
-        if len(sc_) > 1:
-            with st.expander("How the sample was chosen"):
-                st.caption("Each sample chooses its own drivers; the pooled model is then backtested and only the "
-                           "credit unions still reporting are scored (they are the ones to forecast).")
-                st.dataframe(sc_.drop(columns=[c for c in ("reason",) if c in sc_]).rename(columns={
-                    "score_active": "Error for the active credit unions", "exited_included": "Exited included"}),
-                    hide_index=True, use_container_width=True)
-
-    # ---- how to compare: metric, test, horizon, which credit unions
-    ev0 = compare.settings(cfg)
-    st.subheader("Comparing the models")
-    k1, k2, k3 = st.columns([1.2, 1.4, 1])
-    mets = list(compare.METRICS)
-    metric = k1.selectbox("Rank on", mets, index=mets.index(ev0["metric"]), format_func=compare.METRICS.get,
-                          key="pe_metric",
-                          help="MAPE: average absolute error. RMSE and the tail measures punish a model that is right "
-                               "on average but sometimes far off: 90th percentile, average of the worst 10%, largest "
-                               "error, or MAPE plus a penalty on the worst errors.")
-    tests = (["Out of sample (drivers re-selected at every origin)"] if use_oos_avail else []) + ["Backtest"]
-    test = k2.radio("Test", tests, key="pe_test", horizontal=True)
-    use_oos = test.startswith("Out")
-    E = compare.load_errors(pdir, use_oos)
-    Hmax = int(E["horizon_q"].max())
-    H = k3.slider("Quarters ahead (1..h)", 1, Hmax, min(int(ev0.get("horizon") or Hmax), Hmax), key="pe_h")
-    all_banks = sorted(E["bank"].astype(str).unique())
-    act = [b for b in (man.get("active_banks") or []) if b in all_banks]
-    inc_exit = False
-    if act and len(act) < len(all_banks):
-        inc_exit = st.checkbox(f"Include the {len(all_banks) - len(act)} credit unions that stopped reporting",
-                               False, key="pe_exit",
-                               help="By default only the credit unions still reporting are compared: they are the "
-                                    "ones you forecast. Their earlier forecasts are in the backtest either way.")
-    pool = all_banks if (inc_exit or not act) else act
-    pick = st.multiselect(f"Credit unions in the comparison (empty = all {len(pool)})", pool, default=[], key="pe_banks")
-    with st.expander("More settings"):
-        q1, q2, q3, q4 = st.columns(4)
-        tail = q1.number_input("Worst share (tail)", 0.02, 0.5, float(ev0["tail_share"]), 0.01, key="pe_tail")
-        pen = q2.number_input("Penalty (MAPE + tail)", 0.0, 3.0, float(ev0["penalty"]), 0.1, key="pe_pen")
-        wgt = q3.radio("Average across credit unions", ["equal", "size"], key="pe_w",
-                       index=["equal", "size"].index(ev0["weighting"]),
-                       help="equal: every credit union counts the same; size: weighted by its latest balance")
-        mods = sorted(E["model"].unique())
-        bm0 = next((m for m in mods if m.startswith("AR(1)")), mods[0])
-        bench = q4.selectbox("Benchmark", mods, index=mods.index(bm0), key="pe_bench")
-        cov = st.checkbox("Leave out the dummy (COVID) windows", bool(ev0["exclude_covid"]), key="pe_cov")
-    res = compare.evaluate(E, metric, pick or pool, H, tail, pen, wgt, bench, exclude_covid=cov)
-    O, used = res["overall"], res["settings"]
-    b0 = O.iloc[0]
-    st.success(f"**Most accurate {'out of sample' if use_oos else 'in the backtest'} on the {used['metric_long']}: "
-               f"{b0['model']}** ({b0['score']:.2f}{unit} over 1–{H} quarters, average across {int(b0['banks'])} "
-               f"credit union(s)); best for {int(b0['banks_won'])} of them"
-               + (f", better than {bench} for {int(b0['banks_better_than_benchmark'])}."
-                  if "banks_better_than_benchmark" in O else "."))
-    st.markdown(f"**All {'selected ' if pick else ''}credit unions: average comparison**")
-    show = ["rank", "model", "score", "mape", "rmse", "p90", "cvar", "worst", "bias", "vs_benchmark_pct",
-            "banks_won", "banks_better_than_benchmark", "median_bank_score", "pooled_score"]
-    names = {"score": f"Score ({compare.METRICS[metric]})", "mape": "MAPE", "rmse": "RMSE", "p90": "90th pct",
-             "cvar": f"Worst {tail:.0%} avg", "worst": "Largest", "bias": "Bias (+ = over)",
-             "vs_benchmark_pct": f"vs {bench} (%)", "banks_won": "Best for", "banks_better_than_benchmark":
-             "Beat benchmark", "median_bank_score": "Median CU score", "pooled_score": "Pooled score"}
-    st.dataframe(O[[c for c in show if c in O]].round(3).rename(columns=names), hide_index=True,
-                 use_container_width=True)
-    g1, g2 = st.columns(2)
-    g1.caption(f"Score by model ({compare.METRICS[metric]}, lower is better)")
-    g1.bar_chart(O.set_index("model")["score"].sort_values())
-    g2.caption("Score by quarter ahead, average across the credit unions (top 6 models and the benchmark)")
-    top = list(O["model"].head(6)) + ([bench] if bench not in list(O["model"].head(6)) else [])
-    hz = res["by_horizon"]
-    g2.line_chart(hz[hz["model"].isin(top)].pivot_table(index="horizon_q", columns="model", values="score"))
-
-    st.subheader("One credit union")
-    banks = pick or pool
-    b = st.selectbox("Credit union", banks, key="panel_bank")
-    lb = compare.one_bank(res, b)
-    best = lb["model"].iloc[0] if len(lb) else None
-    if best:
-        st.markdown(f"Most accurate model for **{b}** on the {used['metric_long']}: **{best}**")
-    shw = ["rank_in_bank", "model", "score", "mape", "rmse", "p90", "cvar", "worst", "bias", "vs_benchmark_pct", "forecasts"]
-    st.dataframe(lb[[c for c in shw if c in lb]].round(3).rename(columns={**names, "rank_in_bank": "Rank",
-                                                                          "forecasts": "Forecasts"}),
-                 hide_index=True, use_container_width=True)
-    d1, d2 = st.columns(2)
-    d1.download_button("This comparison (all credit unions), CSV", O.to_csv(index=False).encode(),
-                       file_name=f"panel_comparison_{metric}.csv", key="pe_dl1")
-    d2.download_button("Every credit union x model, CSV", res["by_bank"].to_csv(index=False).encode(),
-                       file_name=f"panel_comparison_by_cu_{metric}.csv", key="pe_dl2")
-    for p_ in (os.path.join(pdir, "panel_forecasts.png"),):
-        if os.path.exists(p_):
-            wide_image(p_)
-    S_ = read_result(os.path.join(pdir, "7_scenario_forecasts.csv"),
-                     need=("bank", "model", "date", "scenario", "level_forecast"))
-    models_b = sorted(S_[S_["bank"] == b]["model"].unique()) if len(S_) else []
-    if models_b:
-        mdl = st.selectbox("Model for the scenario chart", models_b,
-                           index=models_b.index(best) if best in models_b else 0, key="panel_bank_model")
-        d = S_[(S_["bank"] == b) & (S_["model"] == mdl)].pivot_table(index="date", columns="scenario",
-                                                                     values="level_forecast")
-        try:
-            from src.panel.data import load_long
-            hist = load_long(cfg).get(b)
-            if hist is not None:
-                hh = hist.iloc[-16:]
-                hh.index = hh.index.astype(str)
-                d = pd.concat([hh.rename("history").to_frame(), d], axis=0)
-        except Exception:
-            pass
-        st.line_chart(d)
-    T = read_result(os.path.join(pdir, "6_shrinkage.csv"),
-                    need=("bank", "model", "term", "own", "own_se", "pooled", "weight_on_own", "shrunk"))
-    if len(T):
-        T = T[T["bank"] == b]
-        if len(T):
-            st.markdown("**Partial pooling for this bank**: its own estimate, the pooled one, and the weight on its own "
-                        "(w = τ² / (τ² + se²); a short or noisy history gets a small weight).")
-            st.dataframe(T[["model", "term", "own", "own_se", "pooled", "weight_on_own", "shrunk"]].round(4),
-                         hide_index=True, use_container_width=True)
-    C = read_result(os.path.join(pdir, "5_coefficients.csv"), need=("bank",))
-    if len(C):
-        with st.expander("Coefficients"):
-            st.markdown("**Shared coefficients** (pooled fixed effects, and the total in top-down), with Driscoll–Kraay "
-                        "standard errors (robust to the same shock hitting every bank in a quarter)")
-            st.dataframe(C[C["bank"].isin(["(common)", "(total)"])].round(5), hide_index=True, use_container_width=True)
-            st.markdown(f"**{b}'s equation in every model**")
-            st.dataframe(C[C["bank"] == b].round(5), hide_index=True, use_container_width=True)
-    with st.expander("Driver selection on all banks"):
-        for f_, lab in (("P3_search.csv", "Combinations that pass the rules (lowest pooled BIC first; the chosen one marked)"),
-                        ("P2_shortlist.csv", "Shortlist"), ("P1_panel_screen.csv", "Screen (top 50)")):
-            t_ = read_result(os.path.join(pdir, f_))
-            if len(t_):
-                st.markdown(f"**{lab}**")
-                st.dataframe(t_.head(50), hide_index=True, use_container_width=True)
-        t_ = read_result(os.path.join(pdir, "oos", "5_drivers_by_origin.csv"))
-        if len(t_):
-            st.markdown("**Drivers chosen at each out-of-sample origin**")
-            st.dataframe(t_, hide_index=True, use_container_width=True)
-    st.subheader("Downloads")
-    import io
-    import zipfile
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        for f_ in glob.glob(os.path.join(pdir, "**", "*"), recursive=True):
-            if os.path.isfile(f_) and "inputs" not in f_:
-                z.write(f_, os.path.relpath(f_, pdir))
-    st.download_button("All panel results (tables, charts, fitted models) as a zip", buf.getvalue(),
-                       file_name=f"{cfg['run_name']}_panel_results.zip", key="dl_panel_zip")
-    st.caption("The PowerPoint deck covers single-series runs; for a bank, set `panel.per_bank_full: true` to get its "
-               "complete single-series results in outputs/<run>/banks/<bank>/.")
 
 
 def friendly(df):
@@ -1011,7 +819,7 @@ def formula_section(out):
     st.code(info["equation"], language=None)
     T = _read(out, "formula", "1_terms.csv")
     if len(T):
-        st.dataframe(T[["symbol", "coefficient", "definition", "meaning"]], hide_index=True, use_container_width=True)
+        st.dataframe(T[["symbol", "coefficient", "definition", "meaning"]], hide_index=True, **WIDE)
     st.caption("g(t) = ln(L(t)/L(t-1)), quarterly growth of the target; L = target level; X(t-k) = series X, k quarters back. "
                f"Estimated on {info.get('window', '')}.")
     W = _read(out, "formula", "2_next_quarters.csv")
@@ -1020,7 +828,7 @@ def formula_section(out):
         tabs_ = st.tabs(list(dict.fromkeys(W["scenario"])))
         for t_, (sc_, d_) in zip(tabs_, W.groupby("scenario", sort=False)):
             with t_:
-                st.dataframe(d_.drop(columns=["scenario"]).set_index("date").T.round(6), use_container_width=True)
+                st.dataframe(d_.drop(columns=["scenario"]).set_index("date").T.round(6), **WIDE)
     xl = os.path.join(fdir, "recommended_model_calculator.xlsx")
     if os.path.exists(xl):
         st.download_button("⬇ Excel calculator (live formulas: change the drivers, the forecast updates)",
@@ -1030,7 +838,7 @@ def formula_section(out):
     if len(B):
         st.markdown(f"**{info['best_model']}** (most accurate overall, no formula): forecast for the same quarters")
         st.dataframe(B.pivot_table(index="date", columns="scenario", values="balance", sort=False).round(1),
-                     use_container_width=True)
+                     **WIDE)
 
 
 def test_forecasts(out, m):
@@ -1068,10 +876,10 @@ def test_forecasts(out, m):
         ch = alt.Chart(long).mark_line(point=True).encode(
             x=alt.X("date:O", title=None), y=alt.Y("value:Q", title="balance", scale=alt.Scale(zero=False)),
             color="series:N", tooltip=["date", "series", alt.Tooltip("value:Q", format=",.1f")]).properties(height=240)
-        st.altair_chart(ch, use_container_width=True)
+        st.altair_chart(ch, **WIDE)
     except Exception:
         st.line_chart(d.set_index("date")[["forecast_balance", "actual_balance_organic"]])
-    st.dataframe(show.round(3), hide_index=True, use_container_width=True)
+    st.dataframe(show.round(3), hide_index=True, **WIDE)
     st.caption("Organic = without one-off acquisitions and sales, the basis of every error. The full table for every "
                "model and origin is in comparison/12_backtest_forecasts.csv and oos/6_all_forecast_errors.csv.")
 
@@ -1109,13 +917,13 @@ def model_details(out, comp, H):
         order = [c for c in names if c in d.columns] + [c for c in d.columns if c not in names]
         d = d[order].rename(columns=names)
         d["What it is"] = d["What it is"].fillna("") if "What it is" in d else ""
-        st.dataframe(d.round(4), hide_index=True, use_container_width=True)
+        st.dataframe(d.round(4), hide_index=True, **WIDE)
     dg = _read(out, "comparison", "4_diagnostics.csv")
     dg = dg[dg["model"] == m]
     if len(dg) and dg.iloc[0].get("note") != "no regression residual tests for this model type":
         st.markdown("**Residual checks** (p-values: above 0.05 means no evidence of a problem)")
         st.dataframe(dg.drop(columns=["model", "family"]).dropna(axis=1, how="all").T.rename(columns={dg.index[0]: "value"}),
-                     use_container_width=True)
+                     **WIDE)
     c1, c2 = st.columns(2)
     bh = _read(out, "comparison", "2_backtest_by_horizon.csv")
     oh = _read(out, "oos", "2_oos_by_horizon.csv")
@@ -1139,7 +947,7 @@ def model_details(out, comp, H):
                     y=alt.Y("balance_forecast:Q", title="balance", scale=alt.Scale(zero=False)),
                     color=alt.Color("scenario:N", sort=list(dict.fromkeys(sc["scenario"]))),
                     tooltip=["scenario", "date", alt.Tooltip("balance_forecast:Q", format=",.0f")]).properties(height=300)
-                st.altair_chart(ch, use_container_width=True)
+                st.altair_chart(ch, **WIDE)
             except Exception:
                 st.line_chart(sc.pivot_table(index="date", columns="scenario", values="balance_forecast", sort=False))
     if m.startswith("Horizon combination"):
@@ -1152,7 +960,7 @@ def model_details(out, comp, H):
             st.markdown(f"**Which model was used for each block of quarters, at each origin** ({src_}; 'fallback' = "
                         "too little history yet, so the model best over all horizons so far)")
             st.dataframe(ch.pivot_table(index="origin", columns="quarters_ahead", values=col, aggfunc="first"),
-                         use_container_width=True)
+                         **WIDE)
     test_forecasts(out, m)
     cp = _read(out, "comparison", "7_coefficient_paths.csv")
     cp = cp[cp["model"] == m].dropna(axis=1, how="all") if len(cp) else cp
@@ -1170,27 +978,19 @@ def model_details(out, comp, H):
     pk = pk[pk["model"] == m] if len(pk) else pk
     if len(pk):
         st.markdown("**Drivers chosen at each out-of-sample origin**")
-        st.dataframe(pk.drop(columns=["model"]), hide_index=True, use_container_width=True)
+        st.dataframe(pk.drop(columns=["model"]), hide_index=True, **WIDE)
 
 
 KINDS = {"single": "One target",
-         "system": "Several related targets, forecast together (system)",
-         "panel": "Several banks, analysed together (panel)"}
+         "system": "Several related targets, forecast together (system)"}
 KIND_HELP = ("**One target**: one balance or rate, its own drivers and models (run_pipeline.py).\n\n"
              "**System**: several series of one institution side by side in one file (e.g. mortgages, deposits, "
-             "their rates), forecast together so they can feed each other (run_system.py).\n\n"
-             "**Panel**: the same series for several banks, one row per bank and quarter; drivers chosen on all "
-             "banks together (run_panel.py).")
+             "their rates), forecast together so they can feed each other (run_system.py).")
 
 
 def config_kind(path):
-    """single, system or panel, for a saved config."""
-    if system_raw(path):
-        return "system"
-    try:
-        return "panel" if is_panel(load_config(path)) else "single"
-    except Exception:
-        return "single"
+    """single or system, for a saved config."""
+    return "system" if system_raw(path) else "single"
 
 
 # --------------------------------------------------------------------------------------------- sidebar
@@ -1215,8 +1015,7 @@ try:                                          # the page: any error is explained
     st.sidebar.divider()
     if mode == "New data set":
         st.sidebar.markdown("**Steps**\n1. Files\n2. Data settings\n3. Sample and models\n4. Check and run\n5. Results"
-                            + {"system": "\n\n② and ③ apply to every target.",
-                               "panel": "\n\n② and ③ apply to every bank."}.get(kind, ""))
+                            + {"system": "\n\n② and ③ apply to every target."}.get(kind, ""))
     else:
         st.sidebar.markdown("**Steps**\n\n- ④ Check and run\n- ⑤ Results\n- Edit any setting in the config file")
 
@@ -1235,15 +1034,11 @@ try:                                          # the page: any error is explained
             c1, c2 = st.columns(2)
             with c1:
                 up_bank = st.file_uploader(
-                    {"single": "Target series (required)", "system": "Target series, one column each (required)",
-                     "panel": "Banks' series, one row per bank and quarter (required)"}[kind],
+                    {"single": "Target series (required)", "system": "Target series, one column each (required)"}[kind],
                     type=["csv", "xlsx", "xls"], key="up_bank",
                     help={"single": "A date column and the balance; quarterly or monthly",
-                          "system": "A date column and one column per target (balances, rates, ...)",
-                          "panel": "A date column, a bank-name column and the balance"}[kind])
-                up_meta = st.file_uploader("Variable metadata (recommended)", type=["csv", "xlsx", "xls"], key="up_meta",
-                                           help="One row per macro variable: code, description, geography, theme, transform, sign. "
-                                                "Missing columns are suggested.")
+                          "system": "A date column and one column per target (balances, rates, ...)"}[kind])
+                up_meta = None                                 # the master holds the macro metadata
                 up_events = st.file_uploader("One-off events (optional)", type=["csv", "xlsx", "xls"], key="up_events",
                                              help="Acquisitions and portfolio sales to take out of the growth")
                 up_vint = st.file_uploader(
@@ -1263,11 +1058,11 @@ try:                                          # the page: any error is explained
                 up_macro = st.file_uploader("Scenario files (required, one per scenario)", type=["csv", "xlsx", "xls"],
                                             accept_multiple_files=True, key="up_macro",
                                             help="History followed by the scenario path; same variables in every file")
-                up_lit = st.file_uploader("Literature models workbook (required)", type=["xlsx"], key="up_lit",
-                                          help="Sheet 'models': the published models to compare, one row per driver. "
-                                               "Sheet 'concepts': each economic concept and your series for it. "
-                                               "Or a master file (literature_master.xlsx) holding every target's "
-                                               "workbook and metadata, with a 'target' column.")
+                up_lit = st.file_uploader("Literature master (required)", type=["xlsx"], key="up_lit",
+                                          help="One file for every target: target_names (your column names), "
+                                               "macro_names (your macro series' names), concepts and models (each "
+                                               "target's literature) and the macro metadata. See "
+                                               "config/literature_master_example.xlsx and tools/literature_master.py.")
                 target = None
                 if up_bank is not None:                       # a file with several targets: choose one
                     try:
@@ -1294,13 +1089,12 @@ try:                                          # the page: any error is explained
                             else:
                                 st.caption("Pick two or more.")
                         elif len(_num) > 1:
-                            _pick = st.selectbox(f"{'Balance' if kind == 'panel' else 'Target'} to forecast "
+                            _pick = st.selectbox(f"Target to forecast "
                                                  f"({len(_num)} series in the file)", ["(detect)"] + _num, key="target_pick")
                             target = None if _pick == "(detect)" else _pick
-                            if kind in ("single", "panel") and target:
+                            if kind == "single" and target:
                                 S["fin_cols"] = st.multiselect(
-                                    "Financial variables from this file (optional)" + (" - each bank's own" if kind == "panel"
-                                                                                       else ""),
+                                    "Financial variables from this file (optional)",
                                     [c for c in _num if c != target],
                                     key=f"fin_cols_{target}",
                                     help="Your other series (other balances, rates, flows). They have no scenario paths, so "
@@ -1315,6 +1109,11 @@ try:                                          # the page: any error is explained
                 if up_lit is not None:
                     from src.utils import master as ms
                     _lp = save_upload(up_lit, os.path.join(HERE, "data", name))
+                    S["master_file"] = _lp
+                    if not ms.is_master(_lp):
+                        st.error("This file is not a literature master: a master has the sheets target_names, "
+                                 "macro_names, concepts and models, each with a 'target' column. Build one with "
+                                 "tools/literature_master.py, or start from config/literature_master_example.xlsx.")
                     if ms.is_master(_lp):
                         S["lit_is_master"] = True
                         _T = ms.targets(_lp)
@@ -1362,12 +1161,6 @@ try:                                          # the page: any error is explained
                 sheet = st.text_input("Excel sheet name (if not the first sheet)", value="", key="sheet") or None
                 if target is None and kind != "system" and not st.session_state.get("target_pick"):
                     target = st.text_input("Balance column (leave empty to detect)", value="", key="target") or None
-                panel_in = ""                                  # one series (or, for a system, one column each)
-                if kind == "panel":
-                    panel_in = st.text_input("Bank column (leave empty to detect)", value="",
-                                             key="panel_col", help="One row per bank and quarter: date, bank name, balance. "
-                                                                   "Detected when every date repeats once per value of a "
-                                                                   "text column.") or None
             if kind == "system" and len(S.get("sys_cols") or []) > 1:
                 st.subheader("The targets of the system")
                 _mn = S.get("sys_master_names") if up_lit is not None else None
@@ -1386,15 +1179,15 @@ try:                                          # the page: any error is explained
                         options=["(none)"] + list(_mn),
                         help="Whose literature rows and metadata it uses. (none): no literature models, and the uploaded "
                              "metadata (or the first target's) for its expected signs")
-                S["sys_targets"] = st.data_editor(pd.DataFrame(_rows), hide_index=True, use_container_width=True,
+                S["sys_targets"] = st.data_editor(pd.DataFrame(_rows), hide_index=True, **WIDE,
                                                   column_config=_cc, key="sys_tab").to_dict("records")
                 st.caption("The first target's literature models and metadata are the ones you review in ②; "
                            + ("the others take theirs from the master file." if _mn else
                               "the others use the uploaded metadata and no literature models (use a master file to give "
                               "each target its own)."))
-            ready = up_bank is not None and up_macro and up_lit is not None
+            ready = up_bank is not None and up_macro and up_lit is not None and S.get("lit_is_master")
             if not ready:
-                st.caption("Needed: the target series, at least one scenario file and the literature workbook.")
+                st.caption("Needed: the target series, at least one scenario file and the literature master.")
             elif kind == "system" and len(S.get("sys_cols") or []) < 2:
                 ready = False
                 st.caption("Needed for a system: two or more targets.")
@@ -1431,8 +1224,7 @@ try:                                          # the page: any error is explained
                         log.append("This target has no literature rows in the master: the example's literature models "
                                    "are proposed; switch the Literature and Hybrid families off in ③ if they do not apply.")
                 try:
-                    S["P"] = setup.propose(bank, macro, meta, ev, sheet, target, None, name, log=log.append, literature=litwb,
-                                           panel=panel_in)
+                    S["P"] = setup.propose(bank, macro, meta, ev, sheet, target, None, name, log=log.append, literature=litwb)
                     S["PT"] = None
                     if _st:                                    # every target's own literature and metadata
                         log.append("Each target's own settings:")
@@ -1440,20 +1232,6 @@ try:                                          # the page: any error is explained
                                                   sheet, name, folder, S.get("sys_master_file"), log.append)
                     S["setup_log"] = "\n".join(log)
                     st.success("Done: review the proposed settings in ② and ③.")
-                    if kind == "panel" and not S["P"]["bank"].get("panel_column"):
-                        st.warning("No bank column was found: the file is read as one series. Give the bank column "
-                                   "above, or choose 'One target' if it is a single bank.")
-                    elif kind != "panel":
-                        try:
-                            from src.utils.io import read_table as _rt
-                            _df = _rt(S["P"]["bank"]["file"], S["P"]["bank"].get("sheet"))
-                            _pc = setup.find_panel_column(_df, S["P"]["bank"]["date_column"],
-                                                          [S["P"]["bank"]["target_column"]])
-                        except Exception:
-                            _pc = None
-                        if _pc:
-                            st.warning(f"The file looks like several banks (every date repeats once per value of "
-                                       f"'{_pc}'): choose 'Several banks (panel)' in the sidebar if so.")
                 except SystemExit as e:
                     st.error(str(e))
                 except Exception as e:
@@ -1499,92 +1277,7 @@ try:                                          # the page: any error is explained
                                "To forecast another column with its own literature, choose it in ① and read the files again.")
                 P["bank"]["frequency"] = c3.selectbox("Frequency", ["Q", "M"], index=["Q", "M"].index(P["bank"]["frequency"]),
                                                       format_func=lambda x: {"Q": "Quarterly", "M": "Monthly (quarter-end used)"}[x])
-                popts = ["(one series)"] + [c for c in cols if c not in (P["bank"]["date_column"], P["bank"]["target_column"])]
-                pcur = P["bank"].get("panel_column")
-                psel = st.selectbox("Bank column (panel data: several banks in one file)", popts,
-                                    index=popts.index(pcur) if pcur in popts else 0, key="panel_sel",
-                                    help="Set when the file has one row per bank and quarter. Drivers are then chosen on all "
-                                         "banks together and each bank is forecast by panel models.")
-                P["bank"]["panel_column"] = None if psel == "(one series)" else psel
-                if P["bank"]["panel_column"]:
-                    try:
-                        from src.utils.io import read_table, to_quarters
-                        bk = read_table(P["bank"]["file"], P["bank"]["sheet"])
-                        dc_, tc_, pc_ = P["bank"]["date_column"], P["bank"]["target_column"], P["bank"]["panel_column"]
-                        bq = pd.DataFrame({"bank": bk[pc_].astype(str).str.strip(), "q": to_quarters(bk[dc_]),
-                                           "v": pd.to_numeric(bk[tc_], errors="coerce")})
-                        dup = bq.duplicated(["bank", "q"]).any()
-                        if dup and P["bank"]["frequency"] == "Q":
-                            st.error("Some bank has several rows in the same quarter: choose Monthly, or check the bank column.")
-                        bq = bq.dropna().sort_values("q").groupby(["bank", "q"], as_index=False).last()
-                        summ = bq.groupby("bank").agg(first=("q", "first"), last=("q", "last"), quarters=("q", "size"),
-                                                      last_value=("v", "last")).reset_index()
-                        P["banks"] = summ
-                        st.markdown(f"**Panel: {len(summ)} banks** by `{pc_}`")
-                        short = summ[summ["quarters"] < 20]
-                        summ = summ.assign(first=summ["first"].astype(str), last=summ["last"].astype(str))
-                        # choose the banks: in the panel (pooled together) and, optionally, their own full run
-                        names = list(summ["bank"])
-                        ch = P.get("bank_choice") or {}
-                        if ch.get("banks") != names:          # a new file or bank column: every bank in, no own runs
-                            ch = {"banks": names, "in_panel": {b: True for b in names},
-                                  "own_run": {b: False for b in names}, "ver": ch.get("ver", 0) + 1}
-                        a1, a2, a3, _ = st.columns([1, 1, 1.4, 2])
-                        bset = None
-                        if a1.button("Select all", key="bk_all"):
-                            bset = ("in_panel", True)
-                        if a2.button("Select none", key="bk_none"):
-                            bset = ("in_panel", False)
-                        if a3.button("Own run for selected", key="bk_own"):
-                            ch["own_run"] = {b: bool(ch["in_panel"].get(b)) for b in names}
-                            ch["ver"] += 1
-                        if bset:
-                            ch[bset[0]] = {b: bset[1] for b in names}
-                            ch["ver"] += 1                     # a new editor, so the buttons override earlier ticks
-                        tab = summ.assign(in_panel=[ch["in_panel"].get(b, True) for b in names],
-                                          own_run=[ch["own_run"].get(b, False) for b in names])
-                        ed = st.data_editor(
-                            tab[["in_panel", "own_run", "bank", "first", "last", "quarters", "last_value"]],
-                            hide_index=True, use_container_width=True, key=f"bk_ed_{ch['ver']}",
-                            disabled=["bank", "first", "last", "quarters", "last_value"],
-                            column_config={
-                                "in_panel": st.column_config.CheckboxColumn(
-                                    "Estimate", help="Banks pooled together in the panel models. Leaving a bank out "
-                                                     "changes the panel estimates of the others."),
-                                "own_run": st.column_config.CheckboxColumn(
-                                    "Own full run", help="Also the complete single-series project for this bank on its "
-                                                         "own (every model family); slower. Reused when nothing about "
-                                                         "this bank changed.")})
-                        chosen = [b for b, v in zip(ed["bank"], ed["in_panel"]) if v]
-                        own = [b for b, v, o in zip(ed["bank"], ed["in_panel"], ed["own_run"]) if v and o]
-                        ch.update(in_panel=dict(zip(ed["bank"], map(bool, ed["in_panel"]))),
-                                  own_run=dict(zip(ed["bank"], map(bool, ed["own_run"]))))
-                        P["bank_choice"] = ch
-                        P["panel_banks"], P["own_banks"] = chosen, own
-                        if not chosen:
-                            st.error("Tick at least one bank to estimate.")
-                        elif len(chosen) == 1:
-                            st.info(f"One credit union selected (**{chosen[0]}**): it runs as a single series - the "
-                                    "full project with every model family - not as a panel. Tick two or more to run "
-                                    "the panel.")
-                        else:
-                            st.caption(f"Estimating {len(chosen)} of {len(summ)} banks"
-                                       + (f"; own full run for {', '.join(own)}" if own else "")
-                                       + ". Results are reused when the chosen banks' data, the macro files and the "
-                                         "settings are unchanged since the last run (see ④).")
-                        if len(short):
-                            st.warning(f"{', '.join(short['bank'])}: fewer than 20 quarters; they borrow from the other banks "
-                                       "(fully pooled) instead of getting their own equation.")
-                        if (bq["v"] <= 0).any():
-                            st.error("Some balances are zero or negative: use a rate-type target (quarterly change) in ③.")
-                        wide = bq[bq["bank"].isin(P.get("panel_banks") or names)].assign(q=bq["q"].astype(str)).pivot_table(
-                            index="q", columns="bank", values="v")
-                        st.line_chart(wide)
-                    except Exception as e:
-                        st.warning(f"Cannot preview the banks: {e}")
                 try:                                                  # preview of the chosen series
-                    if P["bank"]["panel_column"]:
-                        raise StopIteration                           # the panel preview above replaces it
                     from src.utils.io import read_table, to_quarters
                     bk = read_table(P["bank"]["file"], P["bank"]["sheet"])
                     _yc = tsel or P["bank"]["target_column"]
@@ -1602,14 +1295,12 @@ try:                                          # the page: any error is explained
                     p2.bar_chart(g.dropna())
                     if (y <= 0).any() and not _diff:
                         st.error("This column has zero or negative values: the model needs a positive balance (it uses log growth).")
-                except StopIteration:
-                    pass
                 except Exception as e:
                     st.warning(f"Cannot preview this column: {e}")
 
                 st.subheader("Scenarios")
                 sc = pd.DataFrame({"scenario": list(P["macro"]["files"]), "file": [os.path.basename(f) for f in P["macro"]["files"].values()]})
-                sc = st.data_editor(sc, hide_index=True, disabled=["file"], key="sc_edit", use_container_width=True)
+                sc = st.data_editor(sc, hide_index=True, disabled=["file"], key="sc_edit", **WIDE)
                 paths = list(P["macro"]["files"].values())
                 P["macro"]["files"] = {n: p for n, p in zip(sc["scenario"], paths)}
                 names_ = list(P["macro"]["files"])
@@ -1654,7 +1345,7 @@ try:                                          # the page: any error is explained
                 opts = series + [c[0] for c in P["constructed"]]
                 show = lit[["concept", "include", "series_name", "core", "expected_sign", "setup_note"]].rename(
                     columns={"series_name": "your series", "setup_note": "how it was matched"})
-                ed = st.data_editor(show, hide_index=True, use_container_width=True, key="lit_edit" + _tk,
+                ed = st.data_editor(show, hide_index=True, **WIDE, key="lit_edit" + _tk,
                                     disabled=["concept", "core", "expected_sign", "how it was matched"],
                                     column_config={"your series": st.column_config.SelectboxColumn(options=opts),
                                                    "include": st.column_config.CheckboxColumn()})
@@ -1672,7 +1363,7 @@ try:                                          # the page: any error is explained
                          for m in L["lit_models"] for f in m["features"]]
                 TRS = ["dlog", "yoy", "dlog2", "acc", "gap", "rdlog", "ryoy", "diff", "diff2", "diff4", "lvl", "rgap"]
                 med = st.data_editor(pd.DataFrame(mrows, columns=["model", "variable", "transform", "lag", "expected_sign", "core", "source"]),
-                                     hide_index=True, use_container_width=True, num_rows="dynamic", key="lit_models_edit" + _tk,
+                                     hide_index=True, **WIDE, num_rows="dynamic", key="lit_models_edit" + _tk,
                                      column_config={"variable": st.column_config.SelectboxColumn(options=list(L["lit"]["concept_id"]) + opts),
                                                     "transform": st.column_config.SelectboxColumn(options=TRS),
                                                     "lag": st.column_config.NumberColumn(min_value=0, max_value=8, step=1),
@@ -1705,7 +1396,7 @@ try:                                          # the page: any error is explained
                         return "yes" if v else "no"
                     return "" if v is None or (isinstance(v, float) and v != v) else str(v)
                 sdf = pd.DataFrame([(k, _cell(cur.get(k, d)), mng) for k, d, mng in SETTINGS], columns=["setting", "value", "meaning"])
-                sed = st.data_editor(sdf, hide_index=True, use_container_width=True, disabled=["setting", "meaning"], key="lit_settings_edit" + _tk)
+                sed = st.data_editor(sdf, hide_index=True, **WIDE, disabled=["setting", "meaning"], key="lit_settings_edit" + _tk)
                 L["lit_settings"] = {k: ("" if pd.isna(v) else str(v)) for k, v in zip(sed["setting"], sed["value"])}
                 with st.expander(f"Constructed variables ({len(P['constructed'])})"):
                     for c in P["constructed"]:
@@ -1783,50 +1474,6 @@ try:                                          # the page: any error is explained
                                                "hold": "hold them flat at the origin value"}[k]))
                 d["dummies"] = st.multiselect("One-off quarters (each gets a dummy and is left out of error measures)", allq, default=d["dummies"])
 
-                if P["bank"].get("panel_column") and len(P.get("panel_banks") or []) == 1:
-                    st.caption(f"One credit union selected ({P['panel_banks'][0]}): the settings below are for its "
-                               "single-series run. Tick two or more in ② for the panel.")
-                if P["bank"].get("panel_column") and len(P.get("panel_banks") or []) > 1:
-                    st.subheader("Panel: several banks")
-                    st.caption("Drivers are chosen on all banks together (a pooled screen and search with Driscoll–Kraay "
-                               "standard errors); then each bank is forecast by the panel models below and an AR(1) "
-                               "benchmark, scored bank by bank. The competing single-series models below are used only "
-                               "if you also ask for the full single-series run per bank.")
-                    p1, p2, p3 = st.columns([2, 1.2, 1])
-                    ov["panel.models"] = setup.yq(p1.multiselect("Panel models", list(PANEL_KINDS), default=list(PANEL_KINDS),
-                                                                 format_func=lambda k: PANEL_KINDS[k], key="pn_models"))
-                    ov["panel.driver_sets"] = setup.yq(p2.multiselect(
-                        "Driver sets", ["panel", "core"], default=["panel", "core"], key="pn_sets",
-                        format_func=lambda k: {"panel": "chosen on all banks", "core": "literature core"}[k]))
-                    ov["panel.min_obs"] = str(p3.number_input("Quarters for its own equation", 8, 80, 20, key="pn_min",
-                                                              help="A bank with fewer is fully pooled"))
-                    bnames = list(P["banks"]["bank"]) if isinstance(P.get("banks"), pd.DataFrame) else []
-                    chosen = P.get("panel_banks") or bnames
-                    own = P.get("own_banks") or []
-                    # all banks ticked -> leave the list empty, so banks added to the file later are included
-                    ov["panel.banks"] = setup.yq([] if set(chosen) == set(bnames) else list(chosen))
-                    ov["panel.per_bank_full"] = setup.yq(list(own)) if own else "false"
-                    st.caption(f"Banks: {', '.join(chosen) if chosen else 'none'} (choose them in ②, next to the bank "
-                               f"column); own full run: {', '.join(own) or 'none'}.")
-                    from src.panel.compare import METRICS as _PM
-                    ov["panel.evaluation.metric"] = st.selectbox(
-                        "Rank the models on", list(_PM), format_func=_PM.get, key="pn_metric",
-                        help="Used for the leaderboards and each credit union's best model. MAPE is the average absolute "
-                             "error; RMSE and the tail measures punish occasional large misses. You can change it later "
-                             "in ⑤ without re-estimating.")
-                    gone = []
-                    if isinstance(P.get("banks"), pd.DataFrame) and {"bank", "last"} <= set(P["banks"].columns):
-                        _e = pd.PeriodIndex(P["banks"]["last"].astype(str), freq="Q")
-                        gone = [f"{b} (last {q})" for b, q in zip(P["banks"]["bank"], _e) if (_e.max() - q).n >= 2]
-                    drop = st.checkbox("Leave out banks that stopped reporting (exited, failed, acquired)", False, key="pn_drop",
-                                       help="Banks whose data end at least 2 quarters before the latest quarter. Keeping "
-                                            "them uses their history (often their downturns) in the estimation; leaving "
-                                            "them out estimates on surviving banks only.")
-                    ov["panel.drop_exited"] = "true" if drop else "false"
-                    if gone:
-                        st.caption(("Left out: " if drop else "Would be left out: ") + ", ".join(gone))
-                    elif drop:
-                        st.caption("No bank stopped reporting: nothing is left out.")
                 st.subheader("Transforms tried for each candidate")
                 st.caption("Levels and indexes (metadata transform = dlog) are tried in the level forms; rates (diff) in the rate forms. "
                            "Every form must pass the ADF test, and each is tried at lags 0 to the maximum.")
@@ -1855,14 +1502,8 @@ try:                                          # the page: any error is explained
                 ov["final_model.t_min"] = str(c2.number_input("Smallest |t| allowed", 1.0, 4.0, 1.96, 0.01))
                 ov["final_model.vif_max"] = str(c3.number_input("Largest VIF allowed", 2.0, 20.0, 5.0, 0.5))
                 ov["approaches"] = setup.yq(c4.multiselect(
-                    "Selection approaches", ["screen_first", "en_first", "bayes_first", "factors_first", "stable_first"],
-                    default=["screen_first", "en_first", "bayes_first", "factors_first", "stable_first"],
-                    help="screen_first: one variable at a time; en_first: Elastic Net on all at once; bayes_first: Bayesian "
-                         "model averaging (inclusion probabilities), which also adds the 'Bayesian model average' model; "
-                         "factors_first: one index per theme from all its series; stable_first: variables a lasso picks "
-                         "in most sub-samples (stability selection)"))
-                ov["factors.enabled"] = "true" if "factors_first" in S["ov"].get("approaches", "factors_first") else "false"
-                ov["stability.enabled"] = "true" if "stable_first" in S["ov"].get("approaches", "stable_first") else "false"
+                    "Selection approaches", ["screen_first", "en_first"], default=["screen_first", "en_first"],
+                    help="screen_first: one variable at a time; en_first: Elastic Net on all at once"))
                 ov["features.form_rule"] = c4.selectbox(
                     "Forms per variable", ["all", "by_type"], index=0, key="form_rule",
                     help="all: every transformation (growth, annual growth, acceleration, gaps ...); by_type: one form per "
@@ -1928,7 +1569,7 @@ try:                                          # the page: any error is explained
                                                                 help="BIC (Schwarz) picks shorter lags; AIC longer ones")
                 ov["models.auto_ardl.max_p"] = str(a3.number_input("Most lags of growth", 1, 8, 4, key="aa_p"))
                 ov["models.auto_ardl.max_q"] = str(a3.number_input("Most lags of each driver", 0, 8, 4, key="aa_q"))
-                ov["models.auto_ardl.on"] = setup.yq(a4.multiselect("Driver sets", ["core", "screen_first", "en_first", "bayes_first"],
+                ov["models.auto_ardl.on"] = setup.yq(a4.multiselect("Driver sets", ["core", "screen_first", "en_first"],
                                                                     default=["core", "screen_first"], key="aa_on_sets",
                                                                     help="core = the literature core model's drivers"))
                 ov["models.auto_ardl.levels"] = "true" if a5.checkbox("Levels ARDL + bounds test", True, key="aa_lv") else "false"
@@ -1966,7 +1607,7 @@ try:                                          # the page: any error is explained
                             "single models; the AR(1) benchmark is always kept for the comparison.")
                 from src.models.zoo import FAMILIES
                 from src.models.ml import LABELS as ML_LABELS
-                only_opts = FAMILIES + ["Screen first", "Elastic Net first", "Bayesian first", "Bayesian model average"] + [m["name"] for m in P["lit_models"]] \
+                only_opts = FAMILIES + ["Screen first", "Elastic Net first"] + [m["name"] for m in P["lit_models"]] \
                     + [ML_LABELS[k] for k in ML if k in ML_LABELS] + ["Same growth as"]
                 ov["models.only"] = setup.yq(st.multiselect("Models or families to run", list(dict.fromkeys(only_opts)),
                                                             default=[], key="m_only",
@@ -1992,8 +1633,10 @@ try:                                          # the page: any error is explained
                              "targets' past values.")
                 if st.button("Save the configuration and check it", type="primary"):
                     import json as _json
-                    _ovf = {**S.get("ov", {}), **({"financial.columns": _json.dumps(S.get("fin_cols") or [])}
-                                                 if kind in ("single", "panel") else {})}
+                    _ovf = {**S.get("ov", {}), "literature.source_master": setup.yq(setup.rel(S["master_file"]))
+                            if S.get("master_file") else "null",
+                            **({"financial.columns": _json.dumps(S.get("fin_cols") or [])}
+                                                 if kind == "single" else {})}
                     path, lit_path = setup.write_config(P, name, overrides=_ovf, log=lambda *_: None)
                     S["saved"] = path
                     st.success(f"Saved `{setup.rel(path)}` and `{setup.rel(lit_path)}`")
@@ -2037,8 +1680,6 @@ try:                                          # the page: any error is explained
             st.header("Check and run")
             if system_raw(cfg_path):
                 system_run_section(cfg_path, system_raw(cfg_path), "old")
-            elif is_panel(load_config(cfg_path)):
-                st.info("Panel configuration: several banks in one file, analysed together (run_panel.py).")
             if not system_raw(cfg_path):
                 show_report(run_check(cfg_path))
                 run_buttons(cfg_path, "old")
@@ -2072,36 +1713,6 @@ try:                                          # the page: any error is explained
         except Exception:
             out = None
         latest_out = out
-        try:
-            _cfg5 = load_config(cfg_path)
-        except Exception:
-            _cfg5 = None
-        if out and _cfg5 is not None and is_panel(_cfg5):
-            panel_results(out, _cfg5)
-            st.subheader("Process story")
-            st.caption("What happened at every step of this run, for an audience: the data, each selection stage with its "
-                       "numbers, how the models were tested, the recommended model and the scenarios. A long HTML page and "
-                       "a PowerPoint deck (about 50 slides, full text in the speaker notes). No Quarto needed; a few seconds.")
-            story_dir = os.path.join(out, "process_story")
-            story_files = [os.path.join(story_dir, f) for f in ("process_story.html", "process_story.pptx")]
-            story_theme = story_theme_picker()
-            if st.button("Rebuild the process story" if os.path.exists(story_files[0]) else "Build the process story",
-                         key="build_story"):
-                if run_script(os.path.join("tools", "process_story.py"), cfg_path,
-                              ["--run-dir", out, "--theme", story_theme]) != 0:
-                    st.error("The process story could not be built: see the log above (python-pptx and matplotlib are needed).")
-            if story_theme == "all":
-                story_gallery(story_dir)
-            s1, s2 = st.columns(2)
-            for col_, f_, mime_ in zip((s1, s2), story_files, ("text/html",
-                                       "application/vnd.openxmlformats-officedocument.presentationml.presentation")):
-                if os.path.exists(f_):
-                    col_.download_button(f"⬇ {os.path.basename(f_)}", open(f_, "rb").read(), file_name=os.path.basename(f_),
-                                         mime=mime_, key=f"dl_{os.path.basename(f_)}")
-            if S.get("last_log"):
-                with st.expander("Log of the last run"):
-                    st.code(S["last_log"][-20000:], language=None)
-            st.stop()
         if out:
             from src.utils.saved import list_snapshots
             snaps = list_snapshots(out)
@@ -2140,7 +1751,7 @@ try:                                          # the page: any error is explained
                            + f". {len(oo)} models compared.")
                 st.subheader("Ranking out of sample (drivers re-selected at every origin)")
                 st.caption("Average absolute error of the balance, in %, over 1 … h quarters ahead. Lower is better. Use this table to rank models.")
-                st.dataframe(friendly(oo[[c for c in cols if c in oo.columns]]), hide_index=True, use_container_width=True)
+                st.dataframe(friendly(oo[[c for c in cols if c in oo.columns]]), hide_index=True, **WIDE)
             else:
                 st.info("Run the out-of-sample test in ④ for the fair ranking; below is the backtest only.")
             recommendation_section(out)
@@ -2157,7 +1768,7 @@ try:                                          # the page: any error is explained
                                f"recommended: {', '.join(_short['model'].head(6))}"
                                + (" ..." if len(_short) > 6 else "") + ". Their accuracy can be luck. (data_needs in the "
                                "config: mode flag or skip, quarters per coefficient, minimum per family.)")
-            st.dataframe(friendly(_c[[c for c in cols if c in _c.columns]]), hide_index=True, use_container_width=True)
+            st.dataframe(friendly(_c[[c for c in cols if c in _c.columns]]), hide_index=True, **WIDE)
             imgs = [p for p in [os.path.join(out, "comparison", "model_comparison.png"), os.path.join(out, "comparison", "scenarios.png"),
                                 os.path.join(out, "oos", "oos_mape_by_horizon.png"), os.path.join(out, "oos", "holdout.png"),
                                 os.path.join(out, "comparison", "regimes.png")] if os.path.exists(p)]
@@ -2167,9 +1778,6 @@ try:                                          # the page: any error is explained
             st.subheader("Downloads")
             c = st.columns(4)
             files = [("Tables (Excel)", os.path.join(out, "comparison", "tables.xlsx")), ("Summary", os.path.join(out, "summary.md"))]
-            tr = sorted(glob.glob(os.path.join(out, "trace", "*", "trace.html")))
-            if tr:
-                files.append(("Run trace and data story", tr[-1]))
             oo_x = os.path.join(out, "oos", "tables.xlsx")
             if os.path.exists(oo_x):
                 files.append(("Out-of-sample tables", oo_x))

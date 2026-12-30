@@ -14,9 +14,9 @@ DEFAULTS = {
     "target": {"transform": "auto", "label": None, "units": None, "display_scale": None, "display_units": None},
     "output_dir": "outputs",
     "data": {
-        "bank": {"sheet": None, "date_column": "date", "frequency": "Q", "panel_column": None},
+        "bank": {"sheet": None, "date_column": "date", "frequency": "Q"},
         "events": {"file": None, "sheet": None, "date_column": "date", "series_column": "series",
-                   "amount_column": "amount", "bank_column": None},
+                   "amount_column": "amount"},
         "macro": {"date_column": "date", "sheet": None},
         "metadata": {"sheet": None, "columns": {"mnemonic": "mnemonic", "description": "description",
                                                 "geography": "geography", "theme": "theme",
@@ -30,18 +30,14 @@ DEFAULTS = {
                  "moving_average": [], "volatility": [], "volatility_sign": -1,
                  "deflator": None, "allowed_geographies": [], "excluded_themes": [], "require_sign_prior": True,
                  "form_rule": "all", "lags": None},
-    "approaches": ["screen_first", "en_first", "bayes_first"],
+    "approaches": ["screen_first", "en_first"],
     "screen_first": {"screen_p": 0.05, "cluster_corr": 0.75, "primary_geography": None, "rep_tolerance": 0.75,
                      "shortlist_max": 25},
     "en_first": {"l1_ratio": 0.5, "target_n": 10, "unpenalized_controls": True, "sign_constraints": True,
                  "stability": {"enabled": True, "n_subsamples": 100, "fraction": 0.75, "block_length": 8,
                                "threshold": 0.6, "seed": 42},
                  "group_corr": 0.75, "primary_geography": None, "rep_tolerance": 0.75},
-    "bayes_first": {"g": "bric", "model_size": 4, "max_vars": 6, "max_candidates": 40, "candidate_corr": 0.75,
-                    "iterations": 20000,
-                    "burn_in": 2000, "seed": 42, "threshold": 0.5, "group_corr": 0.75, "primary_geography": None,
-                    "rep_tolerance": 0.75, "average": {"enabled": True, "mass": 0.9, "max_models": 20}},
-    "literature": {"master": None, "target": None, "names": None, "workbook": None, "table": None, "apply_signs_to_metadata": True, "models": [], "ecm": None,
+    "literature": {"master": None, "source_master": None, "target": None, "names": None, "workbook": None, "table": None, "apply_signs_to_metadata": True, "models": [], "ecm": None,
                    "channels": "table"},
     "models": {"only": [], "tested": {"enabled": True},
                "same_growth": ["disposable_income", "house_prices"],
@@ -63,14 +59,9 @@ DEFAULTS = {
     "cache": {"enabled": True, "dir": "cache"},
     "save": {"fitted_models": True, "keep_runs": 20, "formula_quarters": 4, "origin_models": True,
              "fitted_values": True, "panels": True},
-    "docs": {"enabled": True, "folder": "docs", "examples": True},
-    "trace": {"enabled": True, "folder": "trace", "preview_rows": 20, "save_tables": True, "detail_calls": 1,
-              "distinct_labels": 8, "keep_runs": 10, "max_table_cells": 200000,
-              "local_variables": True, "local_preview_rows": 8, "library_functions": "default", "follow": "auto"},
+    "docs": {"enabled": True, "folder": "docs", "examples": False},
     "factors": {"enabled": True, "targeted": True, "t_threshold": 1.65, "min_members": 3, "n_factors": 1,
                 "exclude_outcomes": True, "max_vars": 4, "t_min": 1.0},
-    "stability": {"enabled": True, "draws": 100, "q": 8, "threshold": 0.6, "block": 4, "cluster_corr": 0.75,
-                  "seed": 7, "max_vars": 4, "t_min": 1.0},
     "impact": {"enabled": True, "focus": [], "max_controls": 4, "control_corr": 0.9, "controls_same_theme": False, "excluded_control_themes": "auto",
                "compare_horizon": 8, "tied_alpha": 0.10, "tied_max": 8, "tied_max_ratio": 2.0, "tied_min": 3,
                "control_t": 1.0, "horizons": [1, 4, 8, 12],
@@ -179,7 +170,10 @@ def _check_columns(bank):
         cols = [str(c) for c in read_table(bank["file"], bank.get("sheet")).columns]
     except Exception:                              # unreadable: the loader says why, with its own message
         return
-    for key in ("target_column", "date_column", "panel_column"):
+    if bank.get("panel_column"):
+        raise ValueError("data.bank.panel_column: panels (several banks in one file) are not part of this version "
+                         "- run each bank as its own target, or use the 'full' branch of the project")
+    for key in ("target_column", "date_column"):
         want = bank.get(key)
         if not want or str(want) in cols:
             continue
@@ -239,6 +233,13 @@ def load_config(path):
     used = apply_master(cfg, os.path.join(_path(cfg["output_dir"]), cfg["run_name"], "inputs", "master"))
     if used:
         lit["target"] = used
+    elif not lit.get("source_master"):            # this version always works from a literature master
+        raise ValueError("no literature master file: set literature.master in the config to your master file "
+                         "(.xlsx with the sheets target_names, macro_names, concepts and models), or choose it in the "
+                         "app - see config/literature_master_example.xlsx and tools/literature_master.py")
+    elif not os.path.exists(_path(lit["source_master"])):
+        print(f"  note: literature.source_master {lit['source_master']} is not there any more; the literature "
+              "table and metadata extracted from it are used")
     d["macro"]["scenarios"] = {k: _path(v) for k, v in d["macro"]["scenarios"].items()}
     if d["macro"]["base_scenario"] not in d["macro"]["scenarios"]:
         raise ValueError(f"base_scenario '{d['macro']['base_scenario']}' is not one of the scenarios")
@@ -274,11 +275,11 @@ def load_config(path):
     cfg["oos"]["first_origin"] = str(cfg["oos"]["first_origin"])
     if cfg["oos"]["window"] not in ("expanding", "rolling"):
         raise ValueError("oos.window must be 'expanding' or 'rolling'")
-    for key, ap in (("factors", "factors_first"), ("stability", "stable_first")):   # new approaches, on by default
-        if cfg[key].get("enabled", True) and ap not in cfg["approaches"]:
-            cfg["approaches"] = list(cfg["approaches"]) + [ap]
-        if not cfg[key].get("enabled", True):
-            cfg["approaches"] = [a for a in cfg["approaches"] if a != ap]
+    gone = [a for a in cfg["approaches"] if a not in ("screen_first", "en_first", "focus_first")]
+    if gone:                                               # e.g. a config from the full version
+        print(f"  note: selection approach(es) {', '.join(gone)} are not part of this version (screen_first and "
+              "en_first are): left out")
+        cfg["approaches"] = [a for a in cfg["approaches"] if a not in gone] or ["screen_first", "en_first"]
     imp = cfg["impact"]                                    # the explanatory model is one more approach
     if imp.get("enabled", True) and "focus_first" not in cfg["approaches"]:
         cfg["approaches"] = list(cfg["approaches"]) + ["focus_first"]

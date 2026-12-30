@@ -102,41 +102,14 @@ def find_date_column(df):
     return None
 
 
-def find_panel_column(df, dc, num):
-    """The column naming the bank (or region, portfolio) when one file holds several series: a text column such
-    that every date appears once per value of it. None when the file is a single series."""
-    q = to_quarters(df[dc])
-    if not pd.Series(q).duplicated().any():
-        return None
-    for c in df.columns:
-        if c == dc or c in num:
-            continue
-        v = df[c].astype(str).str.strip()
-        if 2 <= v.nunique() <= max(2, len(df) // 4) and not df.assign(_v=v).duplicated([dc, "_v"]).any():
-            return c
-    return None
-
-
-def bank_summary(df, dc, target, panel):
-    """One row per bank: first and last quarter, number of quarters, last value."""
-    q = to_quarters(df[dc])
-    d = pd.DataFrame({"bank": df[panel].astype(str).str.strip(), "q": q, "v": pd.to_numeric(df[target], errors="coerce")})
-    d = d.dropna().sort_values("q").groupby(["bank", "q"], as_index=False).last()
-    return d.groupby("bank").agg(first=("q", "first"), last=("q", "last"), quarters=("q", "size"),
-                                 last_value=("v", "last")).reset_index()
-
-
-def read_bank(path, sheet, target, log, panel=None):
-    """Read the target file and detect its date column, balance column, frequency and (for several banks in one
-    file) the bank column.
+def read_bank(path, sheet, target, log):
+    """Read the target file and detect its date column, balance column and frequency.
 
     Args:
         path: file. sheet: Excel sheet. target: balance column (None = detect). log: message function.
-        panel: the bank column; None = detect; "" or False = the file is one series.
 
     Returns:
-        dict with date_column, target_column, frequency, panel_column, banks (summary or None) and the quarterly
-        series (the total of all banks for a panel).
+        dict with date_column, target_column, frequency and the quarterly series.
     """
     df = read_table(path, sheet)
     dc = find_date_column(df)
@@ -151,25 +124,11 @@ def read_bank(path, sheet, target, log, panel=None):
     if target not in df.columns:
         raise SystemExit(f"{path}: column '{target}' not found (columns: {list(df.columns)})")
     q = to_quarters(df[dc])
-    pc = (panel if panel in df.columns else None) if panel else (None if panel in ("", False) else
-                                                                 find_panel_column(df, dc, num))
-    if pc:
-        bk = df[pc].astype(str).str.strip()
-        freq = "M" if pd.DataFrame({"b": bk, "q": q}).duplicated().any() else "Q"
-        d = pd.DataFrame({"b": bk, "q": q, "v": pd.to_numeric(df[target], errors="coerce")}).dropna()
-        d = d.groupby(["b", "q"], as_index=False).last()
-        s = d.groupby("q")["v"].sum().sort_index()
-        banks = bank_summary(df, dc, target, pc)
-        log(f"  panel: '{pc}' names {len(banks)} banks ({', '.join(banks['bank'][:6])}"
-            f"{', ...' if len(banks) > 6 else ''}); the total is used for dates and previews")
-        return {"date_column": dc, "target_column": target, "frequency": freq, "series": s, "panel_column": pc,
-                "banks": banks}
     freq = "M" if pd.Series(q).duplicated().any() else "Q"
     s = pd.to_numeric(df[target], errors="coerce")
     s.index = q
     s = (s.groupby(level=0).last() if freq == "M" else s).dropna().sort_index()
-    return {"date_column": dc, "target_column": target, "frequency": freq, "series": s, "panel_column": None,
-            "banks": None}
+    return {"date_column": dc, "target_column": target, "frequency": freq, "series": s}
 
 
 def scenario_name(path):
@@ -442,60 +401,6 @@ def replace_block(lines, path, block):
     lines[start:end] = block
 
 
-def single_bank(P):
-    """The one bank chosen from a panel file, or None (no bank column, or several banks chosen).
-
-    One credit union is not a panel: it is run as a single series (the full project), from its own rows."""
-    if not (P.get("bank") or {}).get("panel_column"):
-        return None
-    chosen = P.get("panel_banks") or []
-    return chosen[0] if len(chosen) == 1 else None
-
-
-def extract_single_bank(P, bank, name):
-    """Write the chosen bank's rows (and its own events) to their own files for a single-series run.
-
-    Returns:
-        (target file, events file or None).
-    """
-    import re as _re
-    bk = P["bank"]
-    df = read_table(bk["file"], bk["sheet"])
-    pc = bk["panel_column"]
-    rows = df[df[pc].astype(str).str.strip() == str(bank).strip()]
-    folder = os.path.join(os.path.dirname(os.path.abspath(bk["file"])), "single_bank")
-    os.makedirs(folder, exist_ok=True)
-    tag = _re.sub(r"[^A-Za-z0-9]+", "_", f"{name}_{bank}").strip("_")
-    f = os.path.join(folder, f"{tag}.csv")
-    rows[[bk["date_column"], bk["target_column"]]].to_csv(f, index=False)
-    ef = None
-    if P.get("events"):
-        from src.panel.data import bank_events
-        c = {"data": {"events": {"file": P["events"], "sheet": None, "date_column": "date", "series_column": "series",
-                                 "amount_column": "amount", "bank_column": _events_bank_column(P)},
-                      "bank": {"target_column": bk["target_column"], "panel_column": pc}}}
-        try:
-            ev = bank_events(c, str(bank).strip())
-        except Exception:
-            ev = {}
-        if ev:
-            ef = os.path.join(folder, f"{tag}_events.csv")
-            pd.DataFrame({"date": [str(q) for q in ev], "series": bk["target_column"],
-                          "amount": list(ev.values())}).to_csv(ef, index=False)
-    return f, ef
-
-
-def _events_bank_column(P):
-    """The events file's bank column for a panel (the same name as the target file's, if it has it)."""
-    pc = (P.get("bank") or {}).get("panel_column")
-    if not pc or not P.get("events"):
-        return None
-    try:
-        return pc if pc in read_table(P["events"]).columns else None
-    except Exception:
-        return None
-
-
 def yq(v):
     """A value as YAML text (strings quoted when needed).
 
@@ -529,7 +434,7 @@ def rel(p):
 
 # ------------------------------------------------------------------------------------------- propose / write
 def propose(bank, macro_files, metadata=None, events=None, sheet=None, target=None, primary=None, name="new", log=print,
-            literature=None, panel=None):
+            literature=None):
     """Read the files and propose every data-dependent setting (used by this command and by the app).
 
     Args:
@@ -542,7 +447,7 @@ def propose(bank, macro_files, metadata=None, events=None, sheet=None, target=No
         dict with the proposal (files, columns, scenarios, metadata mapping, concepts, dates, ...).
     """
     log("1. Loan balance")
-    b = read_bank(bank, sheet, target, log, panel)
+    b = read_bank(bank, sheet, target, log)
     s = b["series"]
     raw = read_table(bank, sheet)
     log(f"  '{b['target_column']}' by '{b['date_column']}', {'monthly' if b['frequency'] == 'M' else 'quarterly'}, "
@@ -603,8 +508,7 @@ def propose(bank, macro_files, metadata=None, events=None, sheet=None, target=No
         log("  fewer than 15 years of data: expect few backtest origins; consider sample.horizon 8")
     themes = sorted(set(meta["theme"].astype(str)))
     return {"bank": {"file": bank, "sheet": sheet, "date_column": b["date_column"], "target_column": b["target_column"],
-                     "frequency": b["frequency"], "columns": [str(c) for c in raw.columns],
-                     "panel_column": b["panel_column"]}, "banks": b["banks"],
+                     "frequency": b["frequency"], "columns": [str(c) for c in raw.columns]},
             "series": s, "events": events,
             "macro": {"files": dict(macro_files), "date_column": mdc, "base": base_name, "sheet": sheet}, "base": base,
             "metadata": {"file": meta_path, "columns": cmap, "sheet": sheet if meta_path == metadata else None},
@@ -641,9 +545,7 @@ def write_config(P, name, overrides=None, fast=False, log=print):
         "target.display_scale": "null", "target.display_units": "null",
         "data.bank.file": yq(rel(bk["file"])), "data.bank.sheet": yq(bk["sheet"]), "data.bank.date_column": yq(bk["date_column"]),
         "data.bank.target_column": yq(bk["target_column"]), "data.bank.frequency": bk["frequency"],
-        "data.bank.panel_column": yq(bk.get("panel_column")),
         "data.events.file": yq(rel(P["events"]) if P.get("events") else None),
-        "data.events.bank_column": yq(_events_bank_column(P)),
         "data.macro.date_column": yq(mc["date_column"]), "data.macro.sheet": yq(mc["sheet"]), "data.macro.base_scenario": yq(mc["base"]),
         "data.metadata.file": yq(rel(md["file"])), "data.metadata.sheet": yq(md["sheet"]),
         "sample.hist_end": d["hist_end"], "sample.estimation_start": d["estimation_start"], "sample.backtest_start": d["backtest_start"],
@@ -651,15 +553,11 @@ def write_config(P, name, overrides=None, fast=False, log=print):
         "features.deflator": yq(P["deflator"]), "features.allowed_geographies": yq(P["allowed"]),
         "features.real_themes": yq(P["real_themes"]), "features.excluded_themes": yq(P["excluded_themes"]),
         "literature.workbook": yq(rel(lit_path)),
+        # the literature table above was taken from your master (the app sets literature.source_master)
+        "literature.master": "null", "literature.target": "null",
         "screen_first.primary_geography": yq(P["primary"]), "en_first.primary_geography": yq(P["primary"]),
         "oos.first_origin": d["oos_first"],
     }
-    one = single_bank(P)
-    if one is not None:                                   # one credit union: a single-series run, not a panel
-        bf, ef = extract_single_bank(P, one, name)
-        sets.update({"data.bank.file": yq(rel(bf)), "data.bank.sheet": "null", "data.bank.panel_column": "null",
-                     "data.events.file": yq(rel(ef) if ef else None), "data.events.bank_column": "null"})
-        overrides = {k: v for k, v in (overrides or {}).items() if not k.startswith("panel.")}
     sets.update(overrides or {})
     for k, v in sets.items():
         if not set_key(lines, k, v):
@@ -681,9 +579,6 @@ def write_config(P, name, overrides=None, fast=False, log=print):
         log("  (could not switch off the deep models: set models.deep.enabled: false by hand)")
     lines[0:0] = [f"# Written by the set-up from {rel(bk['file'])} and {len(mc['files'])} scenario file(s). Review the",
                   "# literature table and metadata it points to, then: python run_pipeline.py --config " + rel(cfg_path), ""]
-    if one is not None:
-        lines[0:0] = [f"# One credit union ('{one}') chosen from the panel file: it runs as a single series (the full",
-                      "# project); choose two or more in the app to run the panel instead."]
     with open(cfg_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
     return cfg_path, lit_path
@@ -702,7 +597,6 @@ def main():
     ap.add_argument("--literature", help="literature workbook (sheets models, concepts); default: the example's")
     ap.add_argument("--sheet", default=None, help="Excel sheet name used for all files")
     ap.add_argument("--primary-geography", help="your main region (default: detected)")
-    ap.add_argument("--panel", default=None, help="column naming the bank when the file holds several (default: detected)")
     ap.add_argument("--fast", action="store_true", help="switch off the slow deep-learning models for a first run")
     ap.add_argument("--force", action="store_true", help="overwrite an existing config/<name>.yaml")
     a = ap.parse_args()
@@ -718,8 +612,7 @@ def main():
         files[n] = p
     if not files:
         raise SystemExit("no scenario files: use --macro-dir or --macro Name=path")
-    P = propose(a.bank, files, a.metadata, a.events, a.sheet, a.target, a.primary_geography, a.name, literature=a.literature,
-                panel=a.panel)
+    P = propose(a.bank, files, a.metadata, a.events, a.sheet, a.target, a.primary_geography, a.name, literature=a.literature)
     cfg_path, lit_path = write_config(P, a.name, fast=a.fast)
     print(f"\n6. Wrote {rel(cfg_path)} and {rel(lit_path)}")
     core = P["lit"][P["lit"]["core"].astype(str).str.lower() == "yes"]

@@ -1,4 +1,4 @@
-"""Run the project the way a user with messy data would: single targets, a system and a panel.
+"""Run the project the way a user with messy data would: single targets and a system.
 
     python tests/messy/run_cases.py                 # every case (fast preset, no out-of-sample test)
     python tests/messy/run_cases.py single_mortgage system --oos
@@ -33,7 +33,7 @@ CFG = os.path.join(HERE, "configs")
 LOGS = os.path.join(HERE, "logs")
 
 FAST = _merge(PRESETS["fast"], {"approaches": ["screen_first", "en_first"], "docs": {"enabled": False},
-                                "trace": {"enabled": False}, "process_story": {"enabled": True}})
+                                "process_story": {"enabled": True}})
 
 
 def base_config(info, run_name, column, oos=False, **over):
@@ -66,10 +66,9 @@ def cases(info, oos):
     C["single_mortgage"] = ("run_pipeline.py", write("single_mortgage", base_config(
         info, "messy_mortgage", "Residential Mortgage Balance", oos)), [],
         {"master_target": "mortgage", "out_has": ["Consumer Confidence Index"]})
-    tr = base_config(info, "messy_mortgage_traced", "Residential Mortgage Balance", True,
+    tr = base_config(info, "messy_mortgage_oos", "Residential Mortgage Balance", True,
                      financial={"columns": ["NIM (%)", "Deposit Balance"]})
-    tr["trace"] = {"enabled": True}                   # what the app does: the run trace is on
-    C["single_traced_with_oos"] = ("run_pipeline.py", write("single_traced_with_oos", tr), [],
+    C["single_with_oos"] = ("run_pipeline.py", write("single_with_oos", tr), [],
                                    {"master_target": "mortgage", "oos_always": True})
     C["single_deposits"] = ("run_pipeline.py", write("single_deposits", base_config(
         info, "messy_deposits", "Deposit Balance", oos)), [], {"master_target": "deposits"})
@@ -112,15 +111,6 @@ def cases(info, oos):
                             "denominator": ["deposits"]}]}}}
     C["system"] = ("run_system.py", write("system", sysc), [] if oos else ["--no-oos"],
                    {"system": True})
-    pc = base_config(info, "messy_panel", "Residential Mortgage Balance", oos)
-    pc["data"]["bank"].update({"file": info["panel"], "panel_column": "Institution"})
-    pc["financial"] = {"columns": ["NIM (%)"]}
-    C["panel"] = ("run_panel.py", write("panel", pc), [], {"panel": True})
-    pr = base_config(info, "messy_panel_rate", "NIM (%)", oos, target={"transform": "probit"})
-    pr["data"]["bank"].update({"file": info["panel"], "panel_column": "Institution"})
-    pr["literature"]["target"] = "card_delinquency"               # NIM is not in the master: borrow a rate's
-    C["panel_rate_probit"] = ("run_panel.py", write("panel_rate_probit", pr), [],
-                              {"panel": True, "log_has": ["probit"]})
     return C
 
 
@@ -153,9 +143,6 @@ def check(name, out_dir, log, want):
         if not os.path.exists(os.path.join(out_dir, "system", "recommendation.csv")) and \
                 not glob.glob(os.path.join(out_dir, "system", "*recommend*")):
             bad.append("no system recommendation")
-    elif want.get("panel"):
-        if not os.path.exists(os.path.join(out_dir, "panel", "1_leaderboard_overall.csv")):
-            bad.append("no panel leaderboard")
     elif not glob.glob(os.path.join(out_dir, "**", "*comparison*.csv"), recursive=True):
         bad.append("no model comparison table")
     return bad

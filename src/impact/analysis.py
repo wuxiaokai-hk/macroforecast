@@ -430,8 +430,7 @@ def reliability(cfg, ctx, model, focus, run_dir, resp_typ, set_names, hz_main):
     V = dict(zip(feats, vif(Fm.values))) if len(feats) > 1 and len(Fm) > len(feats) + 2 else {}
     cp_path = os.path.join(run_dir, "comparison", "7_coefficient_paths.csv")
     cp = pd.read_csv(cp_path) if os.path.exists(cp_path) else None
-    pip_path = os.path.join(run_dir, "bayes_first", "C2_bma_inclusion.csv")
-    pip = pd.read_csv(pip_path) if os.path.exists(pip_path) else None
+    pip = None                               # inclusion probabilities: the Bayesian approach is not in this version
     tv = getattr(getattr(model, "res", None), "tvalues", None)
     no_ctrl = {}
     try:                                     # the focus effects without the controls (robustness)

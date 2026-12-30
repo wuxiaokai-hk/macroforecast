@@ -1,5 +1,11 @@
 # macroforecast: explainable forecasts of bank financial performance from macro drivers
 
+> **This is the light version** (`main`). It forecasts one target or several related targets together (a system),
+> always from a literature master file, with two selection approaches (screen first and Elastic Net first) and
+> every model family. The **full version**, with panels of several banks, the run trace, and the Bayesian, factors
+> and stable-first approaches (with the Bayesian model average), is on the `full` branch:
+> `git checkout full`.
+
 A complete, reusable method for forecasting any quarterly financial measure of a bank, a credit union or the banking sector from the economy, under scenarios, with models you can explain driver by driver. Bring your own target series and public macro data; the method does the rest:
 
 1. **Prepares the target:** organic quarterly growth (or change, for rates and ratios), one-off events removed.
@@ -9,7 +15,7 @@ A complete, reusable method for forecasting any quarterly financial measure of a
 5. **Tests honestly:** a rolling backtest 1–12 quarters ahead, an out-of-sample test that re-chooses the drivers at every origin, and a holdout of the latest quarters.
 6. **Forecasts every scenario** and explains each forecast quarter as a sum of named pieces, with a deck, a step-by-step process story, an Excel calculator and the full tables.
 
-It also handles **many banks at once** (panel models that pool across banks), **several related targets as one system** (loans, deposits and their rates, with SUR, VECM and BVARX), and **many targets from one file**.
+It also handles **several related targets as one system** (loans, deposits and their rates, with SUR, VECM and BVARX) and **many targets from one file**.
 
 
 **New to the project, or setting it up for a teammate?** Start with [TEAM_GUIDE.md](TEAM_GUIDE.md): installing it
@@ -35,10 +41,9 @@ A literature master (`config/literature_master_example.xlsx`, or your own built 
 
 | Input | What it is | Typical source |
 |---|---|---|
-| **Target series** | date + one or more columns (one row per bank and quarter for several banks) | your institution's general ledger or regulatory returns; public regulatory data (below) |
+| **Target series** | date + one or more columns | your institution's general ledger or regulatory returns; public regulatory data (below) |
 | **Macro history and scenarios** | one file per scenario: the history of each macro series followed by the scenario path, same columns in every file | official statistics for the history; a scenario provider, a supervisor's published scenarios or your own (below) |
-| **Metadata** | one row per macro series: code, description, geography, theme, natural transform, expected sign | written once for your macro data; `tools/new_data_setup.py` drafts it |
-| **Literature workbook or master** (recommended) | the published models and economic concepts for the target, mapped to your series | `config/literature_master_example.xlsx`, or your own master |
+| **Literature master** (required) | one file for every target: your column and macro names (`target_names`, `macro_names`), each macro series' metadata and expected signs, and each target's concepts and published models | `config/literature_master_example.xlsx`, or your own built with `tools/literature_master.py` |
 | **One-off events** (optional) | acquisitions, portfolio sales, reclassifications to take out of the growth | your institution |
 
 ## Where to find the data
@@ -69,9 +74,9 @@ Whatever the source, the history in every scenario file must be the same actual 
 
 ## From downloads to the files the project reads
 
-1. **Target:** a CSV or Excel file with a date column (`2020Q1` or `2020-03-31`) and one column per target series. Monthly data are turned into quarter ends. Several banks: add a bank column.
-2. **Scenarios:** one file per scenario with a date column and one column per macro series (use short codes; the metadata describes them). History and scenario path in the same column, one after the other.
-3. **Metadata:** one row per series with its code, description, geography, theme, natural transform (`dlog` for levels, `diff` for rates) and expected sign (+1, −1, or 0 to keep it out of the selection).
+1. **Target:** a CSV or Excel file with a date column (`2020Q1` or `2020-03-31`) and one column per target series. Monthly data are turned into quarter ends. Several banks: run each bank as its own target (panels are in the `full` branch).
+2. **Scenarios:** one file per scenario with a date column and one column per macro series. History and scenario path in the same column, one after the other.
+3. **Literature master:** start from `config/literature_master_example.xlsx`. In `macro_names`, write your macro columns' names next to the master's codes (`your_name`); in `target_names`, your target columns' names. Each macro series' description, geography, theme, natural transform and expected sign come from the master.
 4. Run `python tools/new_data_setup.py` (or the app, `streamlit run app.py`): it reads the files, detects the columns, drafts the missing metadata fields, maps the literature concepts to your series, sets every date from the data and writes the config. `python tools/check_config.py` checks it before a run.
 5. Run (below). The process story (`tools/process_story.py`) writes up what happened for your audience.
 
@@ -123,8 +128,7 @@ from macroforecast import Forecaster
 
 fc = Forecaster(target="loan_balance", path="outputs/mortgages")      # any column: deposits, investment, a rate ...
 fc.fit(data="data/bank_data.csv",                                       # date column + target (csv/xlsx), or a Series
-       metadata="data/macro_metadata.csv",
-       literature="config/literature_workbook.xlsx",
+       master="config/literature_master_example.xlsx",                  # the literature master (required)
        presets="medium",                                                # fast | medium | best | full
        hyperparameters={"sample.horizon": 8, "en_first": {"target_n": 8}})   # any config setting
 
@@ -150,20 +154,20 @@ fc = Forecaster.load("outputs/mortgages")   # later, without running anything
 | `best` | every family, plus deep learning and pretrained models when installed, and moving-average and volatility transforms |
 | `full` | exactly the example config |
 
-**Any quarterly target.** `target_form="dlog"` (log growth) suits balances, deposits, investment and prices, i.e. anything that is always positive. `target_form="diff"` (quarterly change) suits interest rates, spreads and ratios. With `"auto"`, log growth is used when every value is positive, so a rate needs `"diff"` set explicitly. With `diff`, the long-run models work in levels without a price deflator, the Excel calculator adds changes instead of compounding them, and every `*_pct` error column is in the target's own units (percentage points for a rate). `label=` and `units=` name the target in titles and the deck. `data/example_deposit_rate.csv` with `data/macro_metadata_deposit_rate.csv` is a worked rate example:
+**Any quarterly target.** `target_form="dlog"` (log growth) suits balances, deposits, investment and prices, i.e. anything that is always positive. `target_form="diff"` (quarterly change) suits interest rates, spreads and ratios. With `"auto"`, log growth is used when every value is positive, so a rate needs `"diff"` set explicitly. With `diff`, the long-run models work in levels without a price deflator, the Excel calculator adds changes instead of compounding them, and every `*_pct` error column is in the target's own units (percentage points for a rate). `label=` and `units=` name the target in titles and the deck. `data/example_deposit_rate.csv` is a worked rate example; its column matches the master's `deposit_rate` target:
 
 ```python
 fc = Forecaster(target="deposit_rate", target_form="diff", label="deposit rate", units="%")
-fc.fit(data="data/example_deposit_rate.csv", metadata="data/macro_metadata_deposit_rate.csv", presets="fast")
+fc.fit(data="data/example_deposit_rate.csv", master="config/literature_master_example.xlsx", presets="fast")
 ```
 
-Each target needs metadata whose expected signs fit it. A higher policy rate lowers loan growth but raises a deposit rate.
+Each target takes its own expected signs from the master. A higher policy rate lowers loan growth but raises a deposit rate.
 
 What the defaults do:
 
 - **Sample dates** not set in `hyperparameters` are taken from the data. `hist_end` is the last quarter with data. `estimation_start` is the first quarter with both target and macro data, plus room for lags. `backtest_start` is 8 years before the end.
 - **Scenario files** default to the example (simulated) files in `data/`; pass `macro={"Baseline": f1, "Severe": f2}` for your own.
-- **No literature workbook** (`literature=None`) switches off the literature, hybrid and same-growth models; the data-driven approaches still run.
+- **A master target without literature rows** (only metadata) switches off the literature, hybrid and same-growth models; the data-driven approaches still run.
 - **Same-growth models** keep only the concepts the workbook has, and **constructed series** of the example config are dropped when your macro files lack their inputs.
 - **Config record:** each run writes the full config it used to `<path>/run_config.yaml`. `python run_pipeline.py --config <path>/run_config.yaml` repeats it exactly.
 
@@ -171,65 +175,14 @@ The one-call function and the terminal do the same:
 
 ```python
 import macroforecast as mf
-res = mf.run(target="data/bank_data.csv", target_column="loan_balance", metadata=..., literature=...,
-             options={"sample.horizon": 8})
+res = mf.run(target="data/bank_data.csv", target_column="loan_balance",
+             master="config/literature_master_example.xlsx", options={"sample.horizon": 8})
 ```
 ```
-macroforecast --target data/example_deposit_rate.csv --metadata data/macro_metadata_deposit_rate.csv \
+macroforecast --target data/example_deposit_rate.csv --master config/literature_master_example.xlsx \
               --target-form diff --presets fast --set sample.horizon=8
 python -m macroforecast ...        # without installing the command
 ```
-
-## Several banks at once: panel analysis (`run_panel.py`, `src/panel/`)
-
-When the target file has one row per bank and quarter (`date, bank_name, loan_balance`), the drivers are chosen on all banks together and each bank is forecast by panel models that share information across banks:
-
-```python
-fc = Forecaster(target="loan_balance", panel="bank_name")
-fc.fit(data="data/panel_bank_data.csv", metadata="data/macro_metadata.csv",
-       literature="config/literature_workbook.xlsx", events="data/panel_bank_events.csv")
-fc.leaderboard()                    # every model: mean error across banks, banks won, better than AR(1)
-fc.leaderboard(bank="Bank E")       # one bank's ranking
-fc.best_by_bank()                   # {bank: its best model}
-fc.predict(bank="Bank A")           # scenario forecasts (each bank's best model by default)
-fc.coefficients(bank="(common)")    # pooled coefficients with Driscoll-Kraay standard errors
-fc.shrinkage("Bank E")              # how much each bank keeps its own coefficient
-```
-or `python run_panel.py --config config/panel_example.yaml` (`data.bank.panel_column: bank_name`).
-
-| Model | Each bank's equation |
-|---|---|
-| Separate (each bank alone) | estimated on the bank's own history only |
-| Pooled FE | one effect of each driver for all banks, a bank intercept (fixed effects) |
-| Partial pooling | each bank's coefficients pulled toward the pooled ones by w = τ²/(τ² + se²): a short or noisy history borrows from the others, a long clean one keeps its own; τ² (how much banks really differ) is estimated from the data |
-| Top-down (total × share) | the total of all banks from the drivers, times each bank's share, whose change follows its own AR(1) (balances only) |
-| AR(1) benchmark | each bank's own past growth |
-
-Each model runs with two driver sets: the **panel drivers** and the **literature core**.
-
-**How the panel drivers are chosen.** The same steps as screen first, run on all banks together:
-
-1. A pooled screen: each candidate alone in a fixed-effects regression with every bank's lagged growth and the dummies.
-2. Grouping of correlated candidates, one kept per group.
-3. A search with the `final_model` rules (t, signs, VIF, one per theme).
-4. Backtest of the combinations with the lowest pooled BIC; the simplest one within the tolerance wins.
-
-All t statistics use **Driscoll–Kraay** standard errors (they match statsmodels' `hac-groupsum`). Every bank is hit by the same shock in the same quarter, so ordinary panel t statistics would overstate significance.
-
-- **Uneven data.** Banks may start or stop at different dates; each uses the quarters it has. The total is computed only over banks present in both quarters, so a bank entering is not a jump. `panel.min_obs` (20) is the number of quarters a bank needs for its own equation; with fewer it is fully pooled.
-- **One-off events** are removed per bank when the events file has the bank column (`data.events.bank_column`).
-- **Rates.** With `target_form="diff"` the panel works on changes, errors are in the rate's units, and top-down is left out.
-- **Out of sample.** The drivers are re-selected on all banks at every origin, as in the single-series test.
-- **Banks that stopped reporting.** `panel.drop_exited: true` leaves out every bank whose data end at least `panel.exited_after_missing` quarters (2) before the latest quarter (failed, acquired or exited banks). The run log, `summary.md` and `fitted/manifest.json` list them with their last quarter; the app has the same switch in ③ and shows which banks it would drop. Default `false`: keeping them uses their history, often their downturns, in the estimation, and estimating on surviving banks only tends to understate losses in a severe scenario. In a panel system, set it under `hyperparameters`.
-- **Which credit unions to estimate on (`panel.sample: auto`).** Upload the panel as it is, unbalanced, with every credit union that ever reported; the run decides. A panel of credit unions is usually dominated by institutions that stopped reporting (most merged into others), and pooling them all lets hundreds of small, exited institutions decide the coefficients used to forecast the active ones. So the run compares four estimation samples: **all** (equal weights), **weighted** (all, each bank-quarter weighted by the institution's average share of the total balance: weighted least squares in every pooled regression, with Driscoll-Kraay errors on the weighted scores), **comparable** (the active credit unions plus the exited ones at least as large, relative to their peers at the time, as the 25th percentile of the active ones) and **active** (only those still reporting). Each sample chooses its own drivers; the pooled model is backtested; only the active credit unions' forecasts are scored, on the `panel.evaluation` metric. The best sample is used for everything after (driver selection, every model, the out-of-sample test), unless *all* is within `sample_tolerance` (2%) of it: then *all* is kept, since it uses the most information. `0_sample_choice.csv`, `0_banks.csv` (active or not, relative size, weight), the summary and ⑤ in the app show the comparison. `panel.sample: all | weighted | comparable | active` fixes it instead.
-- **Speed.** The driver search builds the stacked data once and partials the controls out once per sample (Frisch-Waugh), then checks each combination's signs with plain least squares before the VIF and the Driscoll-Kraay errors; the out-of-sample origins run in parallel processes (`panel.workers: auto`, the CPU cores up to 8). The results are identical to the slower code (checked to the last digit on the example); on the example the full run with the out-of-sample test went from about 80 to about 40 seconds on 2 cores, and more cores help further. Unchanged runs are reused (see below).
-- **Comparing the models (`panel.evaluation`).** Rank the models on `metric`: `mape` (average absolute error, the default), `rmse` (large misses weigh more), `p90` (the error exceeded in 10% of forecasts), `cvar` (the average of the worst `tail_share` of errors), `worst` (the largest error) or `combined` (MAPE + `penalty` × (worst-tail average − MAPE)). Each is computed for every credit union, model and horizon over the forecast origins and averaged over quarters 1–h, then averaged across the credit unions in `banks` (`active`, the default: those still reporting, the ones you forecast; `all`; or a list; `weighting: equal` or `size`). The tables also show every other metric, the bias (+ = over-forecasting), each model against `benchmark` (the AR(1) by default), how many credit unions each model wins, the median credit union and the pooled score. Files: `10_evaluation_overall.csv`, `11_evaluation_by_bank.csv` (every credit union × model, ranked within each), `12_evaluation_by_horizon.csv`, also in `oos/`. The best model for each credit union follows the chosen metric.
-- **Comparing without re-estimating.** The evaluation only reads the saved forecast errors, so changing the metric, the credit unions or the horizon needs no new estimation: a re-run reuses the estimates and redoes only the evaluation (seconds), and `python tools/panel_compare.py --run outputs/<run> --metric rmse --banks "Bank A" "Bank C" --bank "Bank C" [--oos] [--horizon 8] [--save]` prints the comparison across those credit unions and for one. In the app, ⑤ has the same controls: the metric, backtest or out of sample, quarters ahead, which credit unions, then the average comparison (table, chart, chart by horizon) and any one credit union's comparison, with downloads.
-- **Choosing banks.** `panel.banks` lists the banks to estimate (`[]` = all). The panel pools them, so leaving a bank out changes the estimates of the others. In the app, tick them in ② in the table under the bank column ("Estimate").
-- **Full single-series run per bank.** `panel.per_bank_full: true` (every bank) or a list of banks, e.g. `[Bank A, Bank C]`, also runs the complete project (every model family) for those banks in `<run>/banks/<bank>/`, to compare with the panel models. In the app, tick "Own full run" in ②.
-- **Reusing results.** Each run saves a fingerprint of everything it depends on. The panel result is reused when the data of every chosen bank, the macro, metadata and literature files, the settings and the code are all unchanged (it pools the banks, so one changed bank re-estimates it); editing a bank that is not chosen changes nothing. A bank's own full run is reused when that bank is unchanged, whatever happens to the others. With `--no-oos`, a run reuses an earlier run with or without the out-of-sample test; with it, only one that had it. `python run_panel.py --config <cfg> --status` shows, bank by bank, what would be reused or re-estimated and why; `--force` re-estimates everything. The app shows the same table in ④, with a "re-estimate everything" box.
-
-Results go to `outputs/<run>/panel/`. They include driver selection (`P1`–`P3`), leaderboards overall and by bank, backtest by horizon and every forecast path, every bank's coefficients, the shrinkage table, scenario forecasts and fitted values. Also: the coefficients at every backtest origin, `oos/`, charts, `summary.md`, and `fitted/` with every model on all history and at every backtest and out-of-sample origin.
 
 ## Several related targets: the system (`run_system.py`, `src/system/`)
 
@@ -296,31 +249,6 @@ Balances use log growth and rates use quarterly change. Errors are % for balance
 
 Each target's complete results are in `outputs/<run>/targets/<target>/`.
 
-### The system with several banks (`system.panel_column`)
-
-When the system's data file has a bank column, every bank gets the same chain of targets and each link is estimated across banks:
-
-```
-python run_system.py --config config/panel_system_example.yaml     # system.panel_column: bank_name
-```
-
-```python
-sy = System("config/panel_system_example.yaml").fit()
-sy.leaderboard()                     # mean across banks: Panel chain vs Panel chain, actual inputs
-sy.by_bank("deposits", "Bank E")     # one bank
-sy.links()                           # each link: pooled, partial pooling and every bank's own estimate
-sy.target_leaderboard("mortgage")    # the panel models for one target
-sy.ratios(outside_only=True)         # loan-to-deposit per bank, outside its own history
-```
-
-- **Each target is a panel run.** Drivers are chosen on all banks together (as in `run_panel.py`). A bank's own earlier targets are candidates (`SYS.MORTGAGE_RATE`, `SYS.DEPOSIT_RATE_SPREAD`): bank A's deposits are driven by bank A's mortgages and bank A's deposit spread, not by the industry's.
-- **Models per target:** separate (one equation per bank), pooled fixed effects (common slopes, own intercepts), partial pooling (each bank's slope shrunk toward the pooled one), AR(1). The best by rank across banks drives the chain.
-- **Chain backtest per bank.** Mortgage rate → mortgages → deposits, with each bank's forecasts feeding its own later targets; scored against the same chain fed the actual earlier values.
-- **Scenarios and ratios per bank**, with the ratio flagged when outside that bank's own history.
-- **Links table** (`6_links`): for every system driver, the pooled estimate with Driscoll–Kraay t, every bank's separate estimate, and the partial-pooling weight on the bank's own estimate. A weight of 0 means the banks' own estimates differ from each other by less than their sampling error, so the data cannot tell the banks apart and the pooled slope is used for all.
-
-Not yet in the panel system: SUR, VECM, BVARX and reconciliation (they run in the single-series system). Results: `outputs/<run>/system_panel/`; each target's panel tables in `targets/<target>/panel/`. `data/panel_system_data.csv` is simulated for 5 banks with different true links (`data/panel_system_equations.md`).
-
 ## The app (`streamlit run app.py`)
 
 A point-and-click front end for everything above. It runs on your computer and opens in your browser; nothing leaves your machine.
@@ -333,22 +261,21 @@ streamlit run app.py
 First, in the sidebar, choose **what to forecast**. The steps adapt to the choice:
 - **One target**: one balance or rate (run_pipeline.py).
 - **Several related targets, forecast together (a system)**: several series of one institution, side by side in one file (run_system.py).
-- **Several banks, analysed together (a panel)**: one row per bank and quarter (run_panel.py).
 
-The app warns if the file looks like several banks but another type was chosen. For a saved config, the sidebar shows its type.
+For a saved config, the sidebar shows its type.
 
 | Tab | What you do |
 |---|---|
-| ① Files | Upload the loan balance, the scenario files, the **literature workbook (required; a filled-in template can be downloaded here)**, the metadata (recommended) and the events (optional). The app reads them and proposes every setting |
+| ① Files | Upload the loan balance, the scenario files, the **literature master (required)** and the events (optional), and pick the target in the master. The app reads them and proposes every setting |
 | ② Data settings | **The dependent variable**: pick the balance column, with charts of its level and quarterly growth. Then the scenario names and the baseline, the metadata column mapping, the geographies and themes, the deflator, which of your series stands for each literature concept, and the published models to compare with their expected signs (the workbook's models sheet, editable: add or delete rows) and the literature settings (error-correction model, channels, regime threshold) |
 | ③ Sample and models | Dates (estimation start, backtest window, out-of-sample origins, one-off quarters), **the transforms tried for each candidate (level forms, rate forms), the maximum lag and the ADF threshold**, the horizon and re-estimation schedule, the selection rules (most drivers, smallest \|t\|, VIF), which model families compete, **the auto-ARDL settings (criterion, most lags, driver sets, levels + bounds test), the horizon-combination blocks, the same-growth variables, and which models to run** |
 | ④ Check and run | Save the configuration (`config/<name>.yaml`), see the pre-flight check, run the pipeline or the out-of-sample test with a live log; for several targets, run the system (see below) |
-| ⑤ Results | **Results to show**: the latest run or any saved earlier run. **The model to use by hand**: the recommended formula, the next 4 quarters term by term and an Excel calculator (plus the most accurate model overall if it has no formula). The out-of-sample ranking (the one to use) and the backtest, the charts, **a detail page for every model**, downloads (the Excel tables, the summary and the run trace with its data story), and **the presentation**: one button builds the styled PowerPoint deck for this run (title and region editable) and offers it for download |
+| ⑤ Results | **Results to show**: the latest run or any saved earlier run. **The model to use by hand**: the recommended formula, the next 4 quarters term by term and an Excel calculator (plus the most accurate model overall if it has no formula). The out-of-sample ranking (the one to use) and the backtest, the charts, **a detail page for every model**, downloads (the Excel tables and the summary), and **the presentation**: one button builds the styled PowerPoint deck for this run (title and region editable) and offers it for download |
 
 **Several targets at once (a system).** Choose the system type in the sidebar; then in ① pick two or more series in *Targets to forecast together*. A table then lists them with:
 - a name;
 - the transform (`dlog` for balances, `diff` for rates and anything that can be zero or negative; guessed from the name and the data);
-- with a literature master file, the master target each one uses. It's matched from the master's `target_names` sheet or the name (`mortgage_balance` → `mortgage`, `deposit_balance` → `deposits`). `(none)` means no literature models for that target.
+- the master target each one uses. It's matched from the master's `target_names` sheet or the name (`mortgage_balance` → `mortgage`, `deposit_balance` → `deposits`). `(none)` means no literature models for that target.
 
 Each target also gets its own proposal: its literature concepts mapped to your series, its published models and its literature settings, from its master rows (no master rows: no literature models). In ②, *Settings for target* switches between targets. Sections marked **· <target>** apply to that target alone: its series preview, its concepts → series, its published models and its literature settings. Everything else in ② (date column, scenarios, metadata columns, candidate filters) and all of ③ (dates, transforms tried, selection rules, model families) applies to every target. Each target's transform and name are set in ①. ④ saves two configs: `config/<name>.yaml`, with your shared settings, and `config/<name>_system.yaml`, the system, which names each target's own literature workbook (`config/<name>__<target>_literature.xlsx`) and metadata. The system config's `system.base` points at the first, so every target runs with your settings, not a preset. ④ also chooses how targets feed each other (found in the data, or added by hand later as `uses`), and runs `run_system.py`, with or without the out-of-sample test.
 
@@ -368,8 +295,6 @@ Next come the **system story** (an HTML page and a PowerPoint deck, `python tool
 - **Forecasts in the test samples**: for the backtest or the out-of-sample test, pick the quarter the forecast was made at and see each quarter's forecast against the actual balance (chart and table).
 - The residual checks, the balance error by horizon (backtest against out of sample), the forecast under each scenario, the coefficients at each backtest re-estimation (a stability check), the regime history, and the drivers chosen at each out-of-sample origin. The same tables are in `comparison/3_drivers.csv` and its neighbours.
 
-**Panel data in the app.** In ① a bank column (text column with several names repeating over the same dates) is detected and proposed; it can be changed or set to none. ② then shows each bank's history (start, end, quarters, last balance) and a chart per bank; ③ adds the panel settings (models, driver sets, minimum quarters per bank, banks to include, full run per bank); ④ runs `run_panel.py`; ⑤ shows the panel results: leaderboard overall and by bank, the pooled and per-bank coefficients, shrinkage, and each bank's forecasts and scenarios.
-
 "Existing configuration" in the sidebar opens a config you already have, to run it, see its results, or edit any setting in the file directly. Whatever the app saves is an ordinary config file, so `python run_pipeline.py --config config/<name>.yaml` repeats the same run from the command line. The deep-learning and foundation models are off by default in the app (they add several minutes and need extra packages): tick them in ③.
 
 ## Using a new data set (`tools/new_data_setup.py`, `tools/check_config.py`)
@@ -387,20 +312,26 @@ It finds the date and balance columns, takes the scenario names from the file na
 
 "Where to find the data" and "From downloads to the files the project reads" above cover the sources and file formats.
 
-## One master file for all targets (`literature.master`)
+## The literature master: one file for all targets (`literature.master`, required)
 
-Instead of one literature workbook and one metadata file per target, all of them can sit in one Excel file (the `literature_master.xlsx` layout: sheets `models`, `concepts`, `settings`, `how_to_fill` and `metadata` each with a `target` column, `references` with a `used_by` column; `targets`, `sign_matrix` and `README` are summaries and are ignored):
+Every run works from a literature master: one Excel file holding every target's literature and the metadata of every
+macro series (sheets `models`, `concepts`, `settings`, `how_to_fill` and `metadata` each with a `target` column,
+`references` with a `used_by` column, plus `target_names` and `macro_names` for your own names; `targets`,
+`sign_matrix` and `README` are summaries and are ignored). A config without one stops before the run with a plain
+message.
 
 ```yaml
 literature:
-  master: config/literature_master.xlsx   # workbook and metadata both come from here
-  target: mortgage                         # the rows to use (default: run_name; case and _/-/space ignored)
+  master: config/literature_master.xlsx   # literature AND macro metadata come from here
+  target: mortgage                         # the rows to use (default: matched from your target column)
 ```
 
-- The master can also be given as `literature.workbook` and/or `data.metadata.file`; each is then taken from it.
-- Package: `fc.fit(data=..., metadata=M, literature=M, hyperparameters={"literature.target": "mortgage"})`.
-- System: `system.master: config/literature_master.xlsx`; each target uses the rows named like it, or `master_target: commercial_loans`. A target's own `metadata:` / `literature:` still wins.
-- App ①: upload the master as the literature workbook and pick the target.
+- Package: `fc.fit(data=..., master=M)`, with `hyperparameters={"literature.target": "mortgage"}` when the column name
+  does not identify the target.
+- System: `system.master: config/literature_master.xlsx`; each target uses the rows named like it, or `master_target:
+  commercial_loans`.
+- App ①: upload the master and pick the target. The app saves the target's literature table (which you can edit in ②)
+  and records the master it came from as `literature.source_master`.
 - The target's rows are written as ordinary files to `outputs/<run>/inputs/master/` (rewritten only when they change, so the cache still works) and everything else reads those. A target with metadata but no literature rows runs without the literature models. A target not in the master stops with the list of targets it has.
 - `python tools/literature_master.py list|split|build` shows the targets, writes one target's files, or builds a master from per-target files. `config/literature_master_example.xlsx` holds the project's five example targets.
 
@@ -438,7 +369,7 @@ the master's own rows; refreshing the sheets keeps your rows and your entries):
   of every target with that sign, so the screen and the searches can use it.
 
 Every entry point reads it: a single run (`literature.master:` and your column as `data.bank.target_column`; no
-`literature.target` needed), `run_targets.py`, the panel, the app, and a system (`system.master:`; each target's
+`literature.target` needed), `run_targets.py`, the app, and a system (`system.master:`; each target's
 `column` is looked up in `target_names`, so `master_target:` is only needed to override it). The sheet's form, units
 and label are used unless the config sets them.
 
@@ -501,10 +432,10 @@ Copy `config/example_config.yaml`, rename it, and edit it. Everything that depen
 | Bank file, sheet, date column, balance column, monthly or quarterly | `data.bank` |
 | Inorganic events file and its columns (optional) | `data.events` |
 | One file per scenario (any provider), any names, plus the date column | `data.macro.scenarios`, `data.macro.date_column` |
-| Metadata file and **your** column names for mnemonic, description, geography, theme, transform, expected sign | `data.metadata.columns` |
+| The literature master (macro metadata and each target's literature) | `literature.master` |
 | Extra variables built from macro columns (spreads, real rates) | `data.constructed` |
 | Dates: last actual quarter, estimation start, backtest start, dummy quarters | `sample` |
-| Selection settings for each approach and the final model | `features`, `screen_first`, `en_first`, `bayes_first`, `final_model` |
+| Selection settings for each approach and the final model | `features`, `screen_first`, `en_first`, `final_model` |
 
 A few details on the inputs:
 
@@ -661,24 +592,23 @@ passes, until every driver passes. The twin keeps the model's form (an Auto-ARDL
 random-forest twin is still a forest) and competes on equal terms in the backtest, the out-of-sample test and the
 scorecard, next to the original. What happened to each model: `comparison/10_tested_twins.csv`. Not twinned:
 benchmarks, own-history models, the levels ARDL (its bounds test is its own test), combinations, same-growth rules,
-foundation models, and the screen/Elastic Net/Bayesian approaches (they already pass). A twin identical to a model
+foundation models, and the screen / Elastic Net approaches (they already pass). A twin identical to a model
 already in the run is skipped.
 
-## Handling hundreds of macro series: theme factors, stability selection, one form per variable
+## Handling hundreds of macro series: theme factors, one form per variable
 
 With 200+ series, each tried in several forms and at lags 0-4, the search runs over thousands of candidates with
 about 80 quarters of data, and many candidates are near-copies (house prices in a dozen cities). Picking one of them
 is partly luck, and the pick changes from quarter to quarter. Macro data are usually *dense* (many series carry a
-little of the same information: Giannone, Lenza & Primiceri 2021, Econometrica). Three tools address this:
+little of the same information: Giannone, Lenza & Primiceri 2021, Econometrica). Two tools address this (stability
+selection, the Stable first approach, is in the `full` branch):
 
 | Tool | What it does | Where |
 |---|---|---|
-| **Theme factors** | One index per theme (housing, labour, income, rates, ...) from all its series: the first principal component of the members that relate to the target (targeted predictors, Bai & Ng 2008; diffusion indexes, Stock & Watson 2002). Added as candidates `FAC.<THEME>` for every approach, and as the **Factors first** approach (the model built from factors only). Rebuilt from its members everywhere, so scenarios and what-if shocks to a member move it; re-estimated at every out-of-sample origin. Loadings: `factors_first/E2_loadings.csv` | `factors:` |
-| **Stability selection** | The **Stable first** approach: a lasso on 100 half-samples of the history (drawn in 4-quarter blocks); a variable is kept if picked in ≥ 60% of them (Meinshausen & Bühlmann 2010). Counts variables, not forms or lags, and lets closely related variables (correlation > 0.75) vote together, so a dozen city house-price series do not split their votes. Reports the bound on falsely kept variables. Probabilities: `stable_first/F1_selection_probabilities.csv` | `stability:` |
+| **Theme factors** | One index per theme (housing, labour, income, rates, ...) from all its series: the first principal component of the members that relate to the target (targeted predictors, Bai & Ng 2008; diffusion indexes, Stock & Watson 2002). Added as candidates `FAC.<THEME>` for both approaches. Rebuilt from its members everywhere, so scenarios and what-if shocks to a member move it; re-estimated at every out-of-sample origin. | `factors:` |
 | **One form per variable** | `features.form_rule: by_type` tries growth for levels and change for rates only (about 4× fewer candidates); `features.lags: [0, 1, 4]` restricts the lags | `features:` |
 
-The new approaches compete with the others on the scorecard and in the out-of-sample test, so whether they help on
-your data is measured rather than assumed. A what-if can shock a factor directly (`--shock FAC.HOUSING:+1:2`: the
+A what-if can shock a factor directly (`--shock FAC.HOUSING:+1:2`: the
 index one point higher, built up over two quarters).
 
 ## How the economy affects the target: satellite-model analysis (`src/impact/`, `python tools/impact.py`)
@@ -728,7 +658,7 @@ After the two approaches have chosen their drivers, `src/models/zoo.py` builds e
 | Family | Models | How they are specified |
 |---|---|---|
 | Benchmark | AR(1); mean growth | Loan growth on its own lag; average growth (a random walk with drift in the balance) |
-| Data-driven | Screen first; Elastic Net first; Bayesian first; Bayesian model average | The three selection approaches, and the probability-weighted average of the most probable models |
+| Data-driven | Screen first; Elastic Net first | The two selection approaches (Bayesian first and the Bayesian model average are in the `full` branch) |
 | Literature | Classic ARDL (Hofmann; Calza et al.); ECB BEAST loan demand (Budnik et al. 2023); four-channel core (house prices, income, mortgage rate, unemployment); error-correction model | Fixed specifications from published studies, in the literature workbook |
 | Same growth as a driver | Same growth as disposable income; same growth as house prices (each exact, and plus the average gap) | Loan growth = growth of the chosen variable, nothing estimated (or plus its average historical gap); `models.same_growth` in the config |
 | Auto ARDL | Auto-ARDL on the literature core; auto-ARDL on the screen-first drivers; ARDL in levels with the bounds test | EViews-style: lags chosen by BIC/AIC/HQ, again at every re-estimation (`models.auto_ardl`) |
@@ -859,16 +789,12 @@ Every forecast made in the tests, quarter by quarter, next to what happened:
 - `comparison/12_backtest_forecasts.csv` (rolling backtest) and `oos/6_all_forecast_errors.csv` (out of sample, drivers re-selected at each origin): model, origin, quarter, quarters ahead, forecast and actual growth (% q/q), balance at the origin, forecast balance, actual organic and reported balance, error (%), whether the quarter falls in the COVID window.
 - In the app, each model's detail page (⑤) has "Forecasts in the test samples": pick the test and the origin, and see the forecast path against the actual balance.
 
-## Literature workbook (`config/literature_workbook.xlsx`)
+## A target's literature (its rows of the master)
 
-Everything about the literature lives in one Excel workbook: the published models, their expected signs, the concept table, the error-correction and channel settings, the regime threshold and the references. The config only points to it:
-
-```yaml
-literature:
-  workbook: config/literature_workbook.xlsx
-```
-
-The app requires one; `python tools/literature_template.py` writes a template filled with the example's content (the app offers the same file for download).
+Each target's literature is its rows of the master: the published models, their expected signs, the concept table,
+the error-correction and channel settings, the regime threshold and the references. A run writes them out as an
+ordinary workbook (`outputs/<run>/inputs/master/`), laid out as below; `python tools/literature_master.py split`
+does the same for any target, and `build` / `merge` put edited workbooks back into a master.
 
 | Sheet | One row per | Columns |
 |---|---|---|
@@ -955,7 +881,7 @@ python tools/process_story.py --config config/my.yaml --run-dir outputs/my_run/s
 fc.process_story()                                                           # from the package
 ```
 
-Writes `outputs/<run>/process_story/process_story.html` (one long page with a contents sidebar, charts embedded) and `process_story.pptx` (about 50 slides). Both come from the same 45 sections, in 11 chapters: the question; the data (target, one-off events, macro series, expected signs, literature); building candidates (forms, stationarity, lags, the funnel); screen first (screen, best form, clusters, shortlist); Elastic Net first (selection, stability); Bayesian first (inclusion probabilities, the most probable models); the final search (each rule's removals, accuracy ranking, the simplest near-best model); the competition; testing (backtest design, one origin up close, every backtest path, leaderboard, errors by horizon, out of sample vs backtest, driver stability, holdout); the recommended model (equation, effects in words, drivers vs target, coefficient stability, diagnostics); the forecast (scenario inputs, forecasts, each quarter taken apart driver by driver, scenario ordering); limitations, recommendation, glossary and settings.
+Writes `outputs/<run>/process_story/process_story.html` (one long page with a contents sidebar, charts embedded) and `process_story.pptx` (about 50 slides). Both come from the same 45 sections, in 11 chapters: the question; the data (target, one-off events, macro series, expected signs, literature); building candidates (forms, stationarity, lags, the funnel); screen first (screen, best form, clusters, shortlist); Elastic Net first (selection, stability); the final search (each rule's removals, accuracy ranking, the simplest near-best model); the competition; testing (backtest design, one origin up close, every backtest path, leaderboard, errors by horizon, out of sample vs backtest, driver stability, holdout); the recommended model (equation, effects in words, drivers vs target, coefficient stability, diagnostics); the forecast (scenario inputs, forecasts, each quarter taken apart driver by driver, scenario ordering); limitations, recommendation, glossary and settings.
 
 Each section states the finding as its title, a one-line takeaway, what was done, why, what happened in this run and how to read the chart. On the slides the key points and figures sit beside the chart or table, and the full text is in the speaker notes. Titles and takeaways follow the results (e.g. a flagged diagnostic is named, not glossed over). Balance targets are described in growth and percent, rate targets (`target.transform: diff`) in changes and their own units. Needs only python-pptx and matplotlib (no Quarto); the app has a "Build the process story" button under ⑤ Results.
 
@@ -988,7 +914,7 @@ A searchable page with a card for every module, class, function and method in th
 
 - the signature, and what each argument means and what is returned (from the docstring);
 - the config settings the function reads, e.g. `sample.horizon`;
-- what it calls and what calls it, with links. Calls that only show up at run time, like `model.fit` inside the backtest, are taken from the run trace and marked *run*;
+- what it calls and what calls it, with links. Calls that only show up at run time, like `model.fit` inside the backtest, may be missing (the run trace that recorded them is in the `full` branch).
 - **an example from the latest run**: the inputs it actually received, what it returned and a preview of the returned table. If the function has changed since that run, a warning says the example may be out of date;
 - its source code, and the date it was added or last changed.
 
@@ -998,7 +924,7 @@ The page also has a short run flow for each script, listing the steps it ran in 
 
 | When | How |
 |---|---|
-| After every run | `run_pipeline.py` and `run_oos.py` rebuild it at the end if any code or trace changed (about 2 s; `docs:` in the config, `enabled: false` to switch off) |
+| After every run | `run_pipeline.py` and `run_oos.py` rebuild it at the end if any code changed (about 2 s; `docs:` in the config, `enabled: false` to switch off) |
 | While editing | `python tools/make_docs.py --watch` rebuilds every time a `.py` file is saved |
 | On every commit | `python tools/make_docs.py --install-hook` adds a git pre-commit hook that rebuilds it and adds `docs/` to the commit |
 
@@ -1019,87 +945,6 @@ def refit_flags(ctx, origins, every=None):
 ```
 
 Functions without a docstring are listed on the overview page.
-
-## Run trace (automatic, every run)
-
-**Two views.** `trace.html` opens on the **Data story**, written for someone who knows econometrics but not this model. It walks the data through the pipeline in 14 steps (4 for `run_oos.py`: re-selection, accuracy, Diebold-Mariano tests, holdout):
-
-1. data in
-2. organic growth (events removed)
-3. relevance filter
-4. transforms
-5. ADF stationarity tests
-6. lags
-7. univariate screen
-8. correlation clusters
-9. the combination search
-10. Elastic Net with stability selection
-11. the final estimate
-12. one backtest origin worked through, quarter by quarter
-13. the baseline forecast taken apart, driver by driver
-14. the competing models
-
-Each step gives:
-- what goes in, and the operation as an equation (e.g. `y_t = a + ρ y_{t−1} + Σ δ_q D_q + β x_t + e_t`, HAC s.e.);
-- the decision rule, and this run's own counts (e.g. 638 of 738 forms stationary, 2,625 combinations and what each rule removed);
-- tables of the actual data, including the regression's design matrix: the exact rows OLS sees;
-- links to the exact calls in the **Call tree** view.
-
-One variable is followed through every step: the first chosen driver, or `trace.follow` in the config. The story is built from each stage's outputs, so it is complete even when steps come from the cache. The **Call tree** view is the debugger described below.
-
-
-Every run of `run_pipeline.py` or `run_oos.py` writes a detailed trace. Nothing in the code needs marking up. At start-up the tracer wraps:
-- every function and method under `src/`;
-- the entry script's own functions, such as `run()`;
-- functions defined inside other functions, and lambdas, when they are passed to a traced call (such as the work inside each cached step);
-- the library routines that do the numerical work, marked **lib**: statsmodels OLS and the ADF test, the residual tests, scikit-learn's ElasticNet, scipy clustering, numpy least squares, and pandas file reading. What happens inside a library routine is not traced.
-
-A function you add or change is traced on the next run.
-
-For each call the trace records:
-- the function, its file and line, its docstring, and its source code as it was when the run happened;
-- which call it came from, in execution order, and how long it took;
-- every argument and the return value: type, size, column names, values;
-- **the local variables when the call ended**, as a debugger shows them, with small previews of tables. For a loop, these are the values from the last pass;
-- for every regression, the coefficient table (coef, s.e., t, p);
-- a preview of every table it returned, with the full table saved as CSV;
-- the messages it printed;
-- the error, traceback and local variables, if it failed.
-
-A function called many times from the same place, such as one regression per candidate, is shown once with ×N. Its page lists the other calls (up to 500) with a short description of their arguments, start time and duration. Calls with a different text argument, such as the step names `screen_first` and `en_first`, get their own entry.
-
-Output goes to `outputs/<run_name>/trace/<date_time>/` (`trace_oos/` for `run_oos.py`), one folder per run. The newest 10 are kept.
-
-| File | What it is |
-|---|---|
-| `trace.html` | the clickable page: call tree on the left; **Step into / Step over / Step out / Back** (arrow keys) |
-| `trace.log` | the same as an indented text log |
-| `trace.json` | everything, for `tools/trace_to_html.py` |
-| `tables/` | the full tables |
-
-The page is built automatically at the end of the run. To rebuild one (for example from a trace a colleague sent you):
-
-```
-python tools/trace_to_html.py                                   # newest trace under outputs/
-python tools/trace_to_html.py outputs/<run>/trace/<date_time>/trace.json
-```
-
-Settings are in the `trace:` section of the config:
-
-| Setting | Default | What it does |
-|---|---|---|
-| `enabled` | `true` | `--no-trace` also switches it off for one run |
-| `preview_rows` | 20 | rows shown per table in the page |
-| `save_tables` | `true` | save returned tables as CSV |
-| `max_table_cells` | 200000 | larger tables are previewed but not saved |
-| `detail_calls` | 1 | how many repeated calls to record in full |
-| `local_variables` | `true` | record each call's local variables |
-| `local_preview_rows` | 8 | rows shown per local table |
-| `library_functions` | `default` | `default` for the list in `src/utils/trace.py`, `[]` for none, or your own list such as `["statsmodels.tsa.stattools:adfuller"]` |
-| `distinct_labels` | 8 | how many differently labelled calls get their own entry |
-| `keep_runs` | 10 | how many trace folders to keep |
-
-A step loaded from the cache has no calls inside it in the trace. Run with `--force` to trace the full computation. Tracing adds about 1–2 seconds to a 25-second full run.
 
 ## Step-by-step walkthrough (`python tools/walkthrough.py`)
 
@@ -1128,8 +973,8 @@ targets (card charge-offs, HELOC), macro series (oil price, consumer confidence,
 concept and model row of their own. The macro files have late starts, gaps, empty series, a missing last quarter
 and extra columns. The bank file has quarter-end dates, a gap, a late start (deposits from 2006), a target one
 quarter behind (CRE loans), many zeros with leading zeros (charge-offs), zeros until a product launch (HELOC), and
-units that do not match (mortgage in $000). The cases run single targets, a four-target system and a three-bank
-panel through the same scripts the app uses. Each one must finish with a recommended model, use the master's rows
+units that do not match (mortgage in $000). The cases run single targets and a five-target system through the
+same scripts the app uses. Each one must finish with a recommended model, use the master's rows
 for the right target, and pick up the user's additions. Run the suite after every change; add a case whenever
 real data breaks something.
 
@@ -1143,24 +988,22 @@ config/                  one YAML per data set
 data/                    example (simulated) inputs
 tools/simulate_data.py   rebuilds the example data
 tools/walkthrough.py     step-by-step walkthrough (HTML) on the small example
-tools/trace_to_html.py   turns a run trace into a clickable page
 tools/new_data_setup.py  writes a config for a new data set from its files
 tools/check_config.py    checks a config and its data before a run
 tools/make_docs.py       builds the function reference (--watch, --check, --install-hook)
 docs/                    reference.html and REFERENCE.md (generated; do not edit)
-src/utils/trace.py       records every call during a run
 src/utils/               config loading, file reading, package set-up, cache.py (hashing), docs.py (reference)
 src/features/            transformations, stationarity tests, candidate features
 src/selection/           screening.py, clustering.py, elastic_net.py (incl. stability selection)
 src/modelling/           ardl.py (final model), search.py (shared final search), evaluate.py
-src/pipelines/           screen_first.py (A), en_first.py (B), bayes_first.py (C)
+src/pipelines/           screen_first.py (A), en_first.py (B); focus_first.py (the explanatory model of the
+                         impact analysis)
 src/validation/oos.py    out-of-sample test
 src/models/              competing models: zoo.py (builds them all), ecm.py, ml.py, combination.py, foundation.py,
                          hybrid.py, deep.py (TiDE, N-HiTS, TFT, ARIMAX, Theta), theta_overlay.py (Theta baseline +
                          macro overlay), regime.py (regime switching)
 report/                  forecast_deck.qmd (Quarto deck), style_deck.py (design pass), reference.pptx, icons/
-config/literature_workbook.xlsx  everything on the literature: models with expected signs, concepts, settings,
-                         references (literature_references.csv is the source of the template's references sheet)
+config/literature_master_example.xlsx  the example master: every target's literature and the macro metadata
 tools/make_deck.py       builds the styled deck for any run (also the button in the app's Results tab)
 src/reporting/formula.py the recommended model as a formula, its next quarters and the Excel calculator
 src/utils/saved.py       fitted models (save / load) and the saved copies of each run
@@ -1168,7 +1011,7 @@ src/models/simple.py     same-growth-as-a-driver models
 src/models/autoardl.py   auto-ARDL (lags by information criterion), ARDL in levels, bounds test
 src/models/horizon.py    horizon combinations (a different model for each block of quarters ahead)
 src/reporting/           tables, charts, summary
-outputs/<run_name>/      common/, screen_first/, en_first/, bayes_first/, comparison/, summary.md
+outputs/<run_name>/      common/, screen_first/, en_first/, comparison/, summary.md
 ```
 
 ## What each approach does
@@ -1192,15 +1035,6 @@ outputs/<run_name>/      common/, screen_first/, en_first/, bayes_first/, compar
 5. **Stability selection** (optional, on by default): repeat on 100 subsamples built from blocks of consecutive quarters, and keep features selected in at least 60% of them.
 6. Group the picks at |correlation| > 0.75 and keep one per group.
 
-**C: Bayesian first** (`src/pipelines/bayes_first.py`, `src/selection/bayes.py`)
-1. Lagged loan growth and the dummies are in every model; they are partialled out first.
-2. One feature per variable (the form and lag most correlated with the target, with its expected sign). Near-duplicates (|correlation| > `candidate_corr`, e.g. the same series for several cities) are grouped and one is kept, so copies of a series do not split the probability (the "dilution" problem). The strongest `max_candidates` (40) remain.
-3. **Bayesian model averaging** over every combination of up to `max_vars` (6) of them: Zellner's g-prior with g = max(n, K²) (the benchmark prior of Fernández, Ley & Steel 2001; `g: uip` for g = n), a beta-binomial prior on the number of drivers with prior mean `model_size` (4) (Ley & Steel 2009), and prior 0 for any model in which a driver has the wrong sign (as in the IMF's sign-constrained BMA). The model space is searched by MC3 (Madigan & York 1995, 20,000 draws); the posterior probabilities are exact over the models visited.
-4. A driver's **inclusion probability** is the total probability of the models that contain it. Drivers with at least `threshold` (0.5), the median probability model (Barbieri & Berger 2004), are grouped by correlation and passed to the final search.
-5. The forecasts of the most probable models (up to 90% of the probability, at most 20 models), weighted by their probabilities, form an extra model: **Bayesian model average** (`bayes_first.average`).
-
-Tables in `outputs/<run>/bayes_first/`: `C1_bma_settings` (prior, models visited, posterior mean size), `C2_bma_inclusion` (inclusion probability and posterior mean effect of every candidate), `C3_bma_top_models`, `C4_groups`, `C5_search`. On the example data it gives Ontario house prices an inclusion probability of 1.00 and disposable income 0.70 (the drivers the loans were simulated with) and chooses them. Out of sample, the averaged model had a 1–12 quarter error of 1.55%, against 1.84% for its single chosen model and 1.66% for Elastic Net first.
-
 **Shared final step** (`src/modelling/search.py`)
 1. Try every combination of 1–3 candidates. A combination is kept only if:
    - every driver is significant;
@@ -1223,8 +1057,6 @@ No future values are needed, so the out-of-sample test stays honest. Three model
 - **Direct: <approach> drivers:** the macro drivers in direct form, the baseline.
 - **… + financial:** the same plus the financial variables.
 - **Direct: own history + financial:** the financial variables without macro drivers.
-
-**In a panel** (one row per bank and quarter), the financial variables are each bank's own columns in the panel file, e.g. each bank's pipeline or deposit rate. Choose them in ① (type "Several banks") or under `financial.columns`. The same three direct models are pooled across banks (`src/panel/financial.py`): one regression per horizon, a bank intercept and common slopes, so every bank's quarters inform the effects. The panel log and `summary.md` give what they add at each reported horizon, in the backtest and, when it runs, out of sample. They aren't chosen as a bank's best model unless `financial.recommend: true`.
 
 `comparison/15_financial_value.csv`, the log and the process story say what the financial variables add: the baseline's error vs. with them, vs. the best model without them. They're benchmarks, so the recommended model (which drives the scenarios) stays macro-only unless `financial.recommend: true`. Pick a few series you expect to matter, not all of them.
 
@@ -1259,7 +1091,7 @@ the messy test data's delinquency rate the probit models had about 17% smaller e
 - **Back to the rate:** the forecast is Φ(average z), the median path. The mean rate is a little higher; dlog
   balances are treated the same way (exp of average log growth).
 - **Not for** balances, or ratios that can go above 1 (loans-to-deposits); use `dlog` or the log of the ratio.
-- **Where it applies:** single targets, every target of a system (each can have its own form), and panels. The app
+- **Where it applies:** single targets and every target of a system (each can have its own form). The app
   offers the choice under ③ and suggests probit for a column named like a credit rate (delinquency, default,
   charge-off, loss rate, NPL, arrears) whose values are within 0-100. In a literature master, set `form: probit` in
   `target_names`. Formula pages and the live Excel workbook use the back-transform (`NORM.S.DIST(NORM.S.INV(·) + g)`).

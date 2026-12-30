@@ -1,5 +1,5 @@
 """Tested twins: every model whose drivers are not already chosen by the shared search gets a twin whose drivers
-pass the same tests as the data-driven approaches (screen first, Elastic Net first, Bayesian first).
+pass the same tests as the data-driven approaches (screen first, Elastic Net first).
 
 General to specific, starting from the model's own drivers: they are tested with the rules of final_model - each
 driver |t| >= t_min in  y_t = a + rho*y_{t-1} + b'x + dummies,  the expected sign, VIF <= vif_max, one driver per
@@ -23,7 +23,7 @@ import pandas as pd
 from ..features.transforms import feature_matrix, feature_sign, parse_feature
 
 SKIP_CLASSES = {"Combination", "SameGrowth", "LevelsARDL", "FoundationModel", "Theta"}
-SEARCHED = {"Screen first", "Elastic Net first", "Bayesian first"}
+SEARCHED = {"Screen first", "Elastic Net first"}
 
 
 def _drivers(m):

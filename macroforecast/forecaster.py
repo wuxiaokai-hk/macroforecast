@@ -4,8 +4,7 @@
 
     fc = Forecaster(target="loan_balance", path="outputs/mortgages")           # or any column: deposits, a rate ...
     fc.fit(data="data/bank_data.csv",
-           metadata="data/macro_metadata.csv",
-           literature="config/literature_workbook.xlsx",
+           master="config/literature_master_example.xlsx",       # the literature master file
            presets="medium",                                                  # fast | medium | best | full
            hyperparameters={"en_first.target_n": 8, "sample": {"horizon": 8}})  # any config setting
 
@@ -36,7 +35,7 @@ _OFF = {"deep": {"enabled": False}, "foundation": {"enabled": False}}
 PRESETS = {
     "fast": {"models": {"machine_learning": [], "statistical": [], "regime": {"models": []}, **copy.deepcopy(_OFF),
                         "auto_ardl": {"levels": False}},
-             "en_first": {"stability": {"n_subsamples": 30}}, "bayes_first": {"iterations": 8000, "burn_in": 1000},
+             "en_first": {"stability": {"n_subsamples": 30}},
              "oos": {"step": 8}},
     "medium": {"models": {"machine_learning": ["ridge", "random_forest", "gradient_boosting"],
                           "statistical": ["arimax", "theta", "theta_overlay"], "regime": {"models": ["markov", "threshold"]},
@@ -57,15 +56,9 @@ class Forecaster:
             prices) or "diff" (quarterly change: interest rates, spreads, ratios that can be negative).
         label: name used in titles and the deck, e.g. "Ontario deposit balance". units: e.g. "$ millions", "%".
         date_column: date column of the data file (default "date", else the first column).
-        panel: column naming the bank (or region, portfolio) when the file holds several: then drivers are
-            chosen on all banks together and the panel models (separate, pooled, partial pooling, top-down)
-            are compared bank by bank. leaderboard(bank=...), predict(bank=...), coefficients(bank=...),
-            shrinkage() give the results.
     """
 
-    def __init__(self, target=None, path=None, target_form="auto", label=None, units=None, date_column=None,
-                 panel=None):
-        self.panel = panel
+    def __init__(self, target=None, path=None, target_form="auto", label=None, units=None, date_column=None):
         self.target = target
         self.path = _abs(path) if path else None
         self.target_form = target_form
@@ -73,16 +66,16 @@ class Forecaster:
         self.results = None
 
     # ------------------------------------------------------------------------------------------- fit
-    def fit(self, data, metadata, literature=None, *, macro=None, base_scenario=None, events=None,
+    def fit(self, data, master, *, macro=None, base_scenario=None, events=None,
             presets="medium", hyperparameters=None, settings=None, oos=True, deck=False, approach=None,
-            base_config=None, force=False, cache=True, trace=False, check=True):
+            base_config=None, force=False, cache=True, check=True):
         """Select drivers, estimate every model, backtest, forecast the scenarios and (by default) run the
         out-of-sample test. Everything estimated is saved under `path`.
 
         Args:
             data: file (csv/xlsx) with a date column and the target, or a pandas Series / DataFrame.
-            metadata: macro metadata file (mnemonic, description, geography, theme, transform, expected_sign).
-            literature: literature workbook, or None (literature, hybrid and same-growth models switched off).
+            master: the literature master file (.xlsx): its macro_names, target_names, concepts and models sheets
+                give the macro metadata and this target's literature (see tools/literature_master.py).
             macro: scenario files {"Baseline": f1, "Severe": f2, ...} or one file. Default: the example files.
             base_scenario: scenario whose history is used for estimation (default: the first).
             events: inorganic events file (date, series, amount), or None.
@@ -91,8 +84,7 @@ class Forecaster:
             hyperparameters / settings: any config setting, applied on top of the preset (see module note).
             oos: also run the out-of-sample test. deck: also build the PowerPoint deck (needs Quarto).
             approach: "screen_first", "en_first" or None (both). base_config: YAML to start from.
-            force / cache / trace / check: recompute everything / reuse unchanged steps / write the detailed
-                trace / stop on pre-flight errors.
+            force / cache / check: recompute everything / reuse unchanged steps / stop on pre-run errors.
 
         Returns:
             self (so fc.fit(...).leaderboard() works).
@@ -113,16 +105,14 @@ class Forecaster:
         run_name, out_root = None, None
         if self.path:
             out_root, run_name = os.path.dirname(self.path), os.path.basename(self.path.rstrip(os.sep))
-        self.results = run(data, metadata, literature, target_column=self.target, date_column=self.date_column,
+        self.results = run(data, master, target_column=self.target, date_column=self.date_column,
                            macro=macro, base_scenario=base_scenario, events=events, options=opts,
                            base_config=base_config, run_name=run_name, output_dir=out_root, oos=oos, deck=deck,
-                           approach=approach, force=force, cache=cache, trace=trace, check=check,
-                           panel=self.panel)
+                           approach=approach, force=force, cache=cache, check=check)
         self.path = self.results.out_dir
         with open(os.path.join(self.path, "forecaster.json"), "w", encoding="utf-8") as f:
             json.dump({"target": self.target, "target_form": self.target_form, "label": self.label,
-                       "units": self.units, "date_column": self.date_column, "presets": presets,
-                       "panel": self.panel}, f, indent=1)
+                       "units": self.units, "date_column": self.date_column, "presets": presets}, f, indent=1)
         return self
 
     @classmethod
@@ -134,7 +124,7 @@ class Forecaster:
         if os.path.exists(p):
             info = json.load(open(p, encoding="utf-8"))
         fc = cls(info.get("target"), path, info.get("target_form", "auto"), info.get("label"), info.get("units"),
-                 info.get("date_column"), info.get("panel"))
+                 info.get("date_column"))
         fc.results = Results(path, os.path.join(path, "run_config.yaml"))
         return fc
 
@@ -144,21 +134,16 @@ class Forecaster:
             raise RuntimeError("call fit() first, or Forecaster.load(path)")
         return self.results
 
-    def leaderboard(self, basis="auto", bank=None):
+    def leaderboard(self, basis="auto"):
         """Every model ranked by average error over 1..h quarters.
 
         Args:
             basis: "backtest", "oos" (out of sample) or "auto" (out of sample when it was run, else backtest).
-            bank: panel runs: one bank's ranking ("all" = every bank); default the overall ranking
-                (mean across banks, banks won, size-weighted error).
 
         Returns:
             DataFrame, best first. For a diff target the *_pct columns are in the target's units.
         """
         r = self._need()
-        if self.panel:
-            return self._panel_table("1_leaderboard_overall" if bank is None else "2_leaderboard_by_bank", basis,
-                                     bank)
         use_oos = basis == "oos" or (basis == "auto" and r.oos is not None)
         T = r.oos if use_oos else r.comparison
         if T is None:
@@ -173,47 +158,10 @@ class Forecaster:
 
     @property
     def best_model(self):
-        """Name of the most accurate model (out of sample when available); for a panel, the best overall."""
-        if self.panel:
-            return self.leaderboard().iloc[0]["model"]
+        """Name of the most accurate model (out of sample when available)."""
         return (self._need().best or {}).get("best_model")
 
-    # ------------------------------------------------------------------------------------------- panel
-    def _pdir(self):
-        return os.path.join(self._need().out_dir, "panel")
-
-    def _panel_table(self, name, basis="auto", bank=None):
-        d = self._pdir()
-        oosf = os.path.join(d, "oos", f"{name}.csv")
-        use_oos = basis == "oos" or (basis == "auto" and os.path.exists(oosf))
-        f = oosf if use_oos else os.path.join(d, f"{name}.csv")
-        T = pd.read_csv(f)
-        if bank not in (None, "all") and "bank" in T:
-            T = T[T["bank"] == bank].reset_index(drop=True)
-            cols = sorted([c for c in T.columns if c.startswith("avg_1_") and T[c].notna().any()],
-                          key=lambda c: int(c.split("_")[2]))
-            if cols:
-                T = T.sort_values(cols[-1]).reset_index(drop=True)
-        T.attrs["basis"] = "out of sample" if use_oos else "backtest"
-        return T
-
-    @property
-    def banks(self):
-        """Banks in a panel run."""
-        m = json.load(open(os.path.join(self._pdir(), "fitted", "manifest.json"), encoding="utf-8"))
-        return m["banks"]
-
-    def best_by_bank(self):
-        """{bank: its most accurate model} (out of sample when available)."""
-        m = json.load(open(os.path.join(self._pdir(), "fitted", "manifest.json"), encoding="utf-8"))
-        return m["best_by_bank"]
-
-    def shrinkage(self, bank=None):
-        """Partial pooling: each bank's own coefficient, the pooled one, tau^2 and the weight on its own."""
-        T = pd.read_csv(os.path.join(self._pdir(), "6_shrinkage.csv"))
-        return T[T["bank"] == bank].reset_index(drop=True) if bank else T
-
-    def predict(self, model=None, scenario=None, macro=None, horizon=None, bank=None):
+    def predict(self, model=None, scenario=None, macro=None, horizon=None):
         """Forecasts of the target level and its quarterly change.
 
         Args:
@@ -226,19 +174,6 @@ class Forecaster:
             DataFrame: model, scenario, date, change_forecast (model form: log growth or change), level_forecast.
         """
         r = self._need()
-        if self.panel:
-            if macro is not None:
-                raise NotImplementedError("panel runs forecast the scenarios of the run; add the scenario to macro=")
-            S = pd.read_csv(os.path.join(self._pdir(), "7_scenario_forecasts.csv"))
-            best = self.best_by_bank()
-            if bank is not None:
-                S = S[S["bank"] == bank]
-            S = S[S["model"] == model] if model else S[S["model"] == S["bank"].map(best)]
-            if scenario is not None:
-                S = S[S["scenario"] == scenario]
-            if horizon:
-                S = S.groupby(["bank", "scenario"], sort=False).head(int(horizon))
-            return S.reset_index(drop=True)
         name = model or self.best_model
         if macro is not None:
             return self._predict_new(name, macro, horizon, scenario or "new scenario")
@@ -293,10 +228,6 @@ class Forecaster:
     # ------------------------------------------------------------------------------------------- fitted results
     def models(self):
         """Every model estimated on all history: {name: model}."""
-        if self.panel:
-            import pickle
-            raw = pickle.load(open(os.path.join(self._pdir(), "fitted", "models.pkl"), "rb"))
-            return {k: pickle.loads(b) for k, b in raw.items()}
         return self._need().models()
 
     def model(self, name=None):
@@ -314,26 +245,12 @@ class Forecaster:
         T = pd.read_csv(p)
         return T[T["model"] == model].reset_index(drop=True) if model else T
 
-    def _panel_csv(self, name, model, bank):
-        T = pd.read_csv(os.path.join(self._pdir(), name))
-        if model:
-            T = T[T["model"] == model]
-        if bank:
-            T = T[T["bank"] == bank]
-        return T.reset_index(drop=True)
-
-    def fitted_values(self, model=None, bank=None):
+    def fitted_values(self, model=None):
         """In-sample one-step fit: actual, fitted, residual and levels per quarter (all models, or one)."""
-        if self.panel:
-            return self._panel_csv("8_fitted_values.csv", model, bank)
         return self._fitted_csv("fitted_values.csv", model)
 
-    def coefficients(self, model=None, bank=None):
-        """Every coefficient with standard error, t and p value (all models, or one).
-        Panel runs: every bank's equation; bank "(common)" holds the pooled coefficients with
-        Driscoll-Kraay standard errors."""
-        if self.panel:
-            return self._panel_csv("5_coefficients.csv", model, bank)
+    def coefficients(self, model=None):
+        """Every coefficient with standard error, t and p value (all models, or one)."""
         return self._fitted_csv("coefficients.csv", model)
 
     def fit_statistics(self):
@@ -342,23 +259,11 @@ class Forecaster:
 
     def backtest_models(self, name=None):
         """The model as re-estimated at every backtest origin: {origin: model}."""
-        if self.panel:
-            return self._panel_origins("backtest_models.pkl", name or self.best_model)
         from src.utils.saved import load_origin_models
         return load_origin_models(self._need().out_dir, name or self.best_model)
 
-    def _panel_origins(self, fname, name=None):
-        import pickle
-        raw = pickle.load(open(os.path.join(self._pdir(), "fitted", fname), "rb"))
-        if name:
-            return {o: pickle.loads(d[name]) for o, d in raw.items() if name in d}
-        return {o: {k: pickle.loads(b) for k, b in d.items()} for o, d in raw.items()}
-
     def oos_models(self, origin=None):
         """Out-of-sample models: {origin: {model name: model}} (or one origin's dict)."""
-        if self.panel:
-            allm = self._panel_origins("oos_models.pkl")
-            return allm[str(origin)] if origin is not None else allm
         from src.utils.saved import load_origin_models
         d = os.path.join(self._need().out_dir, "oos", "fitted_models")
         if not os.path.isdir(d):
@@ -392,10 +297,6 @@ class Forecaster:
     def __repr__(self):
         if self.results is None:
             return f"Forecaster(target={self.target!r}, form={self.target_form!r}, not fitted)"
-        if self.panel:
-            lb = self.leaderboard()
-            return (f"Forecaster(target={self.target!r}, panel={self.panel!r}, path={self.path!r})\n"
-                    f"  {len(self.banks)} banks; best overall ({lb.attrs['basis']}): {lb.iloc[0]['model']}")
         b = self.results.best or {}
         return (f"Forecaster(target={self.target!r}, path={self.path!r})\n  best: {b.get('best_model')} "
                 f"({b.get('best_error_pct')} {b.get('horizon', '')}, {b.get('basis', '')})")
