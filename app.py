@@ -421,6 +421,29 @@ CREDIT_RATE_WORDS = ("delinq", "default", "charge-off", "chargeoff", "charge off
                      "impair", "utili", "prepay", "pd ", "write-off", "writeoff")
 
 
+def series_columns(df):
+    """The columns of a target file that can be targets: numbers in at least 8 quarters (a target that starts late,
+    or a product launched recently, is mostly empty and still a target), not the date column."""
+    from src.utils.io import parse_quarters
+    out = []
+    for c in df.columns:
+        v = pd.to_numeric(df[c], errors="coerce")
+        filled = df[c].notna() & (df[c].astype(str).str.strip() != "")
+        if v.notna().sum() < 8 or (filled.sum() and v.notna().sum() / filled.sum() < 0.8):
+            continue
+        if str(c).lower().startswith(("date", "quarter", "period")) and not str(c).lower().startswith("period-end"):
+            continue
+        if c == df.columns[0]:                        # a first column of dates written as numbers (20200331, Excel
+            try:                                      # dates): every value a different quarter, in order
+                q = pd.Series(parse_quarters(df[c])).dropna()
+                if len(q) > 0.8 * len(df) and q.is_unique and (q.is_monotonic_increasing or q.is_monotonic_decreasing):
+                    continue
+            except Exception:                         # noqa: BLE001
+                pass
+        out.append(c)
+    return out
+
+
 def guess_form(col, s):
     """dlog for a balance; probit for a credit rate within 0-100% (default, delinquency, losses); diff for another
     rate or anything that can be zero or negative."""
@@ -1069,8 +1092,7 @@ try:                                          # the page: any error is explained
                         from src.utils.io import read_table as _rt
                         _bp = save_upload(up_bank, os.path.join(HERE, "data", name))
                         _bd = _rt(_bp, None)
-                        _num = [c for c in _bd.columns if pd.to_numeric(_bd[c], errors="coerce").notna().mean() > 0.5
-                                and not str(c).lower().startswith(("date", "quarter", "period"))]
+                        _num = series_columns(_bd)
                         S["sys_cols"] = []
                         S["fin_cols"] = []
                         S["bank_num"] = _num
@@ -1102,8 +1124,9 @@ try:                                          # the page: any error is explained
                                          "benchmark models: the macro drivers alone, with them, and them alone. The "
                                          "comparison shows what they add; the recommended model stays macro-only. Pick a "
                                          "few you expect to matter, not all.")
-                    except Exception:
-                        pass
+                    except Exception as _ex:                   # say it: a hidden error looks like 'no targets'
+                        st.error(f"Could not read the target file to list its series: {type(_ex).__name__}: "
+                                 f"{str(_ex)[:300]}. Check it has a date column and one column per series.")
                 master_t = None
                 S["lit_is_master"] = False
                 if up_lit is not None:

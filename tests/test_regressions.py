@@ -386,3 +386,31 @@ def test_relative_paths_from_the_configs_own_folder(tmp_path):
     cfg = load_config(str(p))
     assert cfg["data"]["bank"]["file"] == str(own / "data" / "bank_data.csv")
     assert cfg["out_dir"].startswith(str(own))
+
+
+def test_sample_dates_for_a_target_that_starts_late(tmp_path):
+    """46 quarters stopped with 'too short for a backtest' although 6+ years can be estimated and 2+ tested."""
+    from macroforecast.api import infer_dates
+    q = pd.period_range("2014Q3", "2025Q4", freq="Q")
+    pd.DataFrame({"date": q.astype(str), "y": np.linspace(100, 200, len(q))}).to_csv(tmp_path / "t.csv", index=False)
+    mq = pd.period_range("2000Q1", "2030Q4", freq="Q")
+    pd.DataFrame({"date": mq.astype(str), "x": 1.0}).to_csv(tmp_path / "m.csv", index=False)
+    cfg = {"data": {"bank": {"file": str(tmp_path / "t.csv"), "target_column": "y", "date_column": "date"},
+                    "macro": {"scenarios": {"B": str(tmp_path / "m.csv")}, "base_scenario": "B"}}}
+    d = infer_dates(cfg)
+    est, bt, end = (pd.Period(d[k], freq="Q") for k in ("estimation_start", "backtest_start", "hist_end"))
+    assert (bt - est).n >= 24 and (end - bt).n + 1 >= 8
+    short = pd.period_range("2019Q1", "2025Q4", freq="Q")
+    pd.DataFrame({"date": short.astype(str), "y": 1.0 + np.arange(len(short))}).to_csv(tmp_path / "t.csv", index=False)
+    with pytest.raises(ValueError, match="at least 32"):
+        infer_dates(cfg)
+
+
+def test_rows_ending_with_a_separator_keep_their_header(tmp_path):
+    """Exports whose data rows end with ',' made the header look like a title line: the first row became the header."""
+    from src.utils.io import read_table
+    p = tmp_path / "bank.csv"
+    p.write_text("date,loan_balance,deposit_balance\n" + "".join(f"2020Q{q},{100 + q},{50 + q},\n" for q in range(1, 5)))
+    d = read_table(str(p))
+    assert list(d.columns[:3]) == ["date", "loan_balance", "deposit_balance"] and len(d) == 4
+    assert list(d["date"]) == ["2020Q1", "2020Q2", "2020Q3", "2020Q4"] and list(d["loan_balance"]) == [101, 102, 103, 104]

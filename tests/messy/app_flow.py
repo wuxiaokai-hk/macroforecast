@@ -93,6 +93,33 @@ def flow_single(info):
         raise AssertionError("the financial variable chosen was not saved")
 
 
+def flow_system_late_targets(info):
+    """Targets that start late (mostly empty columns) must be offered, and saved, like the others."""
+    import numpy as np
+    import pandas as pd
+    d = pd.read_csv(info["bank"])
+    d.loc[: int(len(d) * 0.6), "Deposit Balance"] = np.nan
+    d.loc[: int(len(d) * 0.55), "NIM (%)"] = np.nan
+    late = os.path.join(os.path.dirname(info["bank"]), "bank_late.csv")
+    d.to_csv(late, index=False)
+    at = start("system", "appflow_late", {**info, "bank": late})
+    ms = [m for m in at.multiselect if m.key == "target_picks"]
+    if not ms:
+        raise AssertionError("no target picker")
+    for c in ("Deposit Balance", "NIM (%)", "Residential Mortgage Balance"):
+        if c not in ms[0].options:
+            raise AssertionError(f"'{c}' is not offered as a target (options: {ms[0].options})")
+    ms[0].set_value(["Residential Mortgage Balance", "Deposit Balance", "NIM (%)"]).run()
+    problems(at, "late targets picked")
+    button(at, "Read the files and propose settings")
+    problems(at, "read files")
+    button(at, "Save the configuration and check it")
+    problems(at, "save")
+    s = yaml.safe_load(open(os.path.join(ROOT, "config", "appflow_late_system.yaml"), encoding="utf-8"))["system"]
+    if len(s["targets"]) != 3:
+        raise AssertionError(f"{len(s['targets'])} targets saved")
+
+
 def flow_system(info):
     at = start("system", "appflow_system", info)
     at.multiselect(key="target_picks").set_value(["Residential Mortgage Balance", "Deposit Balance",
@@ -128,7 +155,8 @@ def flow_existing(info):
             _ = t.label
 
 
-FLOWS = {"single": flow_single, "system": flow_system, "existing": flow_existing}
+FLOWS = {"single": flow_single, "system": flow_system, "late_targets": flow_system_late_targets,
+         "existing": flow_existing}
 
 
 def main():
@@ -146,15 +174,16 @@ def main():
             print(f"app {n:10s} FAIL {type(e).__name__}: {str(e)[:400]}", flush=True)
             traceback.print_exc(limit=3)
     for f in ("appflow_single.yaml", "appflow_single_literature.xlsx", "appflow_system.yaml",
-              "appflow_system_system.yaml", "appflow_system_literature.xlsx"):
+              "appflow_system_system.yaml", "appflow_system_literature.xlsx", "appflow_late.yaml",
+              "appflow_late_system.yaml", "appflow_late_literature.xlsx"):
         p = os.path.join(ROOT, "config", f)
         if os.path.exists(p):
             os.remove(p)
     for f in os.listdir(os.path.join(ROOT, "config")):
-        if f.startswith("appflow_system__"):
+        if f.startswith(("appflow_system__", "appflow_late__")):
             os.remove(os.path.join(ROOT, "config", f))
     import shutil
-    for d in ("appflow_single", "appflow_system"):           # the data folders the app wrote
+    for d in ("appflow_single", "appflow_system", "appflow_late"):    # the data folders the app wrote
         shutil.rmtree(os.path.join(ROOT, "data", d), ignore_errors=True)
     sys.exit(1 if bad else 0)
 

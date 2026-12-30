@@ -79,8 +79,9 @@ class SystemStory:
 
     def build(self):
         self.load()
-        for f in (self.s_title, self.s_question, self.s_targets, self.s_links, self.s_chain, self.s_methods,
-                  self.s_backtest, self.s_by_target, self.s_overall, self.s_by_horizon, self.s_oos,
+        for f in (self.s_title, self.s_question, self.s_targets, self.s_links, self.s_chain, self.s_chain_equations,
+                  self.s_methods, self.s_backtest, self.s_by_target, self.s_overall, self.s_joint_equations,
+                  self.s_by_horizon, self.s_oos,
                   self.s_structure, self.s_sur, self.s_vecm, self.s_scenarios, self.s_fan, self.s_ratios,
                   self.s_reconcile, self.s_limits, self.s_next):
             try:
@@ -184,6 +185,110 @@ class SystemStory:
                  result=list(lk["reading"].map(lambda x: str(x)[:220])) if len(lk) else [],
                  read="Each target's own story (drivers, tests, diagnostics) is in its folder targets/<name>/.",
                  table=tab)
+
+    # ---------------------------------------------------------------------------------------- the equations
+    def _formula(self, name):
+        """A target's recommended formula from targets/<name>/formula/: (model, equation lines, notes, terms)."""
+        d = os.path.join(self.out, "targets", name, "formula")
+        f = os.path.join(d, "formula.md")
+        if not os.path.exists(f):
+            return None
+        md = open(f, encoding="utf-8").read()
+        head = next((ln for ln in md.splitlines() if ln.startswith("# ")), "")
+        model = head.split(":", 1)[1].strip() if ":" in head else head.lstrip("# ").strip()
+        eq = md.split("```")[1].strip().splitlines() if md.count("```") >= 2 else []
+        est = next((ln.strip() for ln in md.splitlines() if ln.strip().startswith("Estimated on")), "")
+        terms = pd.DataFrame()
+        tf = os.path.join(d, "1_terms.csv")
+        if os.path.exists(tf) and os.path.getsize(tf):
+            t = pd.read_csv(tf)
+            cols = [c for c in ("symbol", "coefficient", "definition", "meaning") if c in t]
+            terms = t[cols].copy()
+            if "coefficient" in terms:
+                terms["coefficient"] = terms["coefficient"].map(lambda v: f"{v:.4g}" if isinstance(v, (int, float)) else v)
+            terms = terms.rename(columns={"symbol": "Symbol", "coefficient": "Coefficient", "definition": "Definition",
+                                          "meaning": "Meaning"})
+        return {"model": model, "eq": [ln.strip() for ln in eq if ln.strip()], "est": est, "terms": terms}
+
+    def s_chain_equations(self):
+        """One slide per target: the equation of its own recommended model, as used in the chain."""
+        tdir = os.path.join(self.out, "targets")
+        if not os.path.isdir(tdir):
+            return
+        names = [n for n in self.names if os.path.isdir(os.path.join(tdir, n))] + \
+                [n for n in sorted(os.listdir(tdir)) if n not in self.names and os.path.isdir(os.path.join(tdir, n))]
+        chain_model = dict(zip(self.chain["target"], self.chain["best_model"])) if len(self.chain) else {}
+        for i, n in enumerate(names):
+            F = self._formula(n)
+            if not F or not F["eq"]:
+                continue
+            notes = []
+            cm = chain_model.get(n)
+            if cm and cm != F["model"]:
+                notes.append(f"The chain uses {cm}, which has no written formula; this is the best model that "
+                             "has one.")
+            if any("SYS." in str(v) for v in F["terms"].astype(str).values.ravel()) if len(F["terms"]) else False:
+                notes.append("SYS.<name> terms are other targets of the system: in the chain they are those "
+                             "targets' forecasts.")
+            tot = n not in set(self.chain["target"]) if len(self.chain) else False
+            self.add("4. Each target's own model",
+                     f"{self.label.get(n, n)}: the estimated equation" + (" (a total)" if tot else ""),
+                     F["model"],
+                     what=[f"Model: {F['model']}."],
+                     result=F["eq"] + ([F["est"]] if F["est"] else []) + notes,
+                     read="g(t) is the quarterly change in the model's form (log growth for balances, the change for "
+                          "rates); L(t) the level. Each symbol is defined in the table. The live version is "
+                          f"targets/{n}/formula/recommended_model_calculator.xlsx.",
+                     table=F["terms"][[c for c in ("Symbol", "Coefficient", "Meaning") if c in F["terms"]]]
+                     if len(F["terms"]) else None)
+
+    JOINT = {"SUR chain": ("7b_sur_coefficients.csv", "estimated jointly (SUR)"),
+             "Selected structure (SUR)": ("7g_structure_coefficients.csv", "the selected structure, estimated jointly"),
+             "VECM": ("7d_vecm_coefficients.csv", "a vector error-correction model"),
+             "BVARX": ("7_bvarx_coefficients.csv", "a Bayesian VAR with the macro drivers"),
+             "BVARX (all targets)": ("7_bvarx_coefficients.csv", "a Bayesian VAR with the macro drivers")}
+
+    def s_joint_equations(self):
+        """When a joint model is recommended: its estimated equations, one slide per target."""
+        rec = str(self.REC).replace(", reconciled", "")
+        if rec not in self.JOINT:
+            return
+        f, what = self.JOINT[rec]
+        K = self.read(f)
+        if K.empty or "equation" not in K:
+            return
+        cc = "coef" if "coef" in K else "coefficient"
+        for n, g in K.groupby("equation", sort=False):
+            g = g.copy()
+            g["_abs"] = g[cc].abs() * (g["term"].astype(str) != "constant")
+            const = g.loc[g["term"].astype(str) == "constant", cc]
+            rest = g[g["term"].astype(str) != "constant"].sort_values("_abs", ascending=False)
+            dummy = rest["term"].astype(str).str.match(r"^D_\d{4}Q[1-4]$")   # one-quarter dummies: named at the end
+            nd = int(dummy.sum())
+            rest = rest[~dummy]
+            form = self.form.get(n, "dlog")
+            lhs = "Δln L(t)" if form == "dlog" else "ΔL(t)"
+            parts = [f"{float(const.iloc[0]):.4g}"] if len(const) else []
+            for _, r in rest.head(8).iterrows():
+                c = float(r[cc])
+                parts.append(f"{'-' if c < 0 else '+'} {abs(c):.4g}·[{r['term']}]")
+            eq = f"{lhs} = " + " ".join(parts).lstrip("+ ") + (" + ..." if len(rest) > 8 else "") + \
+                (f" + {nd} one-quarter dummies (D_2020Q2 ...)" if nd else "")
+            tab = g.drop(columns=["_abs"])
+            keep = [c for c in ("term", cc, "std_err", "t") if c in tab]
+            tab = tab[keep].rename(columns={"term": "Term", cc: "Coefficient", "std_err": "Std. error", "t": "t"})
+            for c in ("Coefficient", "Std. error", "t"):
+                if c in tab:
+                    tab[c] = tab[c].map(lambda v: f"{v:.4g}" if isinstance(v, (int, float)) and v == v else "")
+            smp = g["sample"].iloc[0] if "sample" in g else ""
+            self.add("7. Results", f"{self.label.get(n, n)}: its equation in the recommended {rec}",
+                     f"The recommended system model is {what}.",
+                     result=[eq] + ([f"Estimated on {smp}."] if smp else []) +
+                            ([f"{len(rest) - 8} smaller terms are in the table and in system/{f}."] if len(rest) > 8 else []),
+                     read="Each [term] is a series in a stationary form (its name says the transform and the lag); "
+                          "SYS.<name> is another target. The largest terms are written in the equation; all are in "
+                          f"the table and in system/{f}.",
+                     table=tab)
 
     def s_methods(self):
         from ..system.recommend import DESCRIBE

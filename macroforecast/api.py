@@ -133,7 +133,8 @@ def infer_dates(cfg):
 
     hist_end           last quarter with a balance
     estimation_start   first quarter with both a balance and macro data, plus room for lags and 4-quarter changes
-    backtest_start     8 years before hist_end, but at least 10 years after estimation_start
+    backtest_start     8 years before hist_end, but at least 10 years after estimation_start; with a
+                       shorter history, 6+ years to estimate and 2-4 years of backtest
 
     Returns:
         dict of the inferred dates (strings like 2018Q1).
@@ -151,10 +152,18 @@ def infer_dates(cfg):
     first = max(s.index[0], mq.min())
     end = s.index[-1]
     est = first + lag + 5                                   # 4 for year-on-year changes, 1 for the growth rate
-    bt = max(end - 31, est + 40)
-    if bt >= end - 4:
-        raise ValueError(f"only {(end - first).n + 1} quarters of data ({first}-{end}): too short for a backtest; "
-                         "set sample.estimation_start and sample.backtest_start in options")
+    n = (end - est).n + 1                                   # usable quarters
+    if n >= 40 + 8:                                         # 10 years to estimate, up to 8 years of backtest
+        L = min(32, n - 40)
+    elif n >= 24 + 8:                                       # a shorter history (a target that starts late): 6+
+        L = min(16, n - 24)
+        print(f"  short history ({n} usable quarters from {est}): the models are first estimated on "
+              f"{n - L} quarters and backtested on the last {L} (with 13 years of data: 10 and 8 years)", flush=True)
+    else:
+        raise ValueError(f"only {(end - first).n + 1} quarters of data ({first}-{end}): too short for a backtest. "
+                         f"After {lag + 5} quarters for lags and changes, {n} are usable; at least 32 are needed "
+                         "(24 to estimate the models, 8 to test them), so about 10 years of data")
+    bt = end - L + 1
     return {"hist_end": str(end), "estimation_start": str(est), "backtest_start": str(bt)}
 
 

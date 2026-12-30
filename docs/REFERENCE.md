@@ -8849,7 +8849,7 @@ read(name)
 |---|---|---|
 | `name` |  | display name. |
 
-**Called by:** `SystemStory.load`, `SystemStory.s_by_horizon`, `SystemStory.s_chain`, `SystemStory.s_links`, `SystemStory.s_ratios`, `SystemStory.s_reconcile`, `SystemStory.s_structure`, `SystemStory.s_sur`, `SystemStory.s_vecm`
+**Called by:** `SystemStory.load`, `SystemStory.s_by_horizon`, `SystemStory.s_chain`, `SystemStory.s_joint_equations`, `SystemStory.s_links`, `SystemStory.s_ratios`, `SystemStory.s_reconcile`, `SystemStory.s_structure`, `SystemStory.s_sur`, `SystemStory.s_vecm`
 
 <sub>src/reporting/system_story.py:40</sub>
 
@@ -8888,7 +8888,7 @@ e(v, t)
 
 **Called by:** `SystemStory.s_by_target`
 
-<sub>src/reporting/system_story.py:92</sub>
+<sub>src/reporting/system_story.py:93</sub>
 
 ### `SystemStory.s_title`
 
@@ -8896,7 +8896,7 @@ e(v, t)
 s_title()
 ```
 
-<sub>src/reporting/system_story.py:96</sub>
+<sub>src/reporting/system_story.py:97</sub>
 
 ### `SystemStory.s_question`
 
@@ -8904,7 +8904,7 @@ s_title()
 s_question()
 ```
 
-<sub>src/reporting/system_story.py:106</sub>
+<sub>src/reporting/system_story.py:107</sub>
 
 ### `SystemStory.s_targets`
 
@@ -8912,7 +8912,7 @@ s_question()
 s_targets()
 ```
 
-<sub>src/reporting/system_story.py:117</sub>
+<sub>src/reporting/system_story.py:118</sub>
 
 ### `SystemStory.s_links`
 
@@ -8922,7 +8922,7 @@ s_links()
 
 **Calls:** `SystemStory.read`
 
-<sub>src/reporting/system_story.py:146</sub>
+<sub>src/reporting/system_story.py:147</sub>
 
 ### `SystemStory.s_chain`
 
@@ -8932,7 +8932,47 @@ s_chain()
 
 **Calls:** `SystemStory.read`
 
-<sub>src/reporting/system_story.py:170</sub>
+<sub>src/reporting/system_story.py:171</sub>
+
+### `SystemStory._formula`
+
+```python
+_formula(name)
+```
+
+A target's recommended formula from targets/<name>/formula/: (model, equation lines, notes, terms).
+
+| argument | default | meaning |
+|---|---|---|
+| `name` |  | display name. |
+
+**Called by:** `SystemStory.s_chain_equations`
+
+<sub>src/reporting/system_story.py:190</sub>
+
+### `SystemStory.s_chain_equations`
+
+```python
+s_chain_equations()
+```
+
+One slide per target: the equation of its own recommended model, as used in the chain.
+
+**Calls:** `SystemStory._formula`
+
+<sub>src/reporting/system_story.py:213</sub>
+
+### `SystemStory.s_joint_equations`
+
+```python
+s_joint_equations()
+```
+
+When a joint model is recommended: its estimated equations, one slide per target.
+
+**Calls:** `SystemStory.read`
+
+<sub>src/reporting/system_story.py:251</sub>
 
 ### `SystemStory.s_methods`
 
@@ -8942,7 +8982,7 @@ s_methods()
 
 **Calls:** `get`
 
-<sub>src/reporting/system_story.py:188</sub>
+<sub>src/reporting/system_story.py:293</sub>
 
 ### `SystemStory.s_backtest`
 
@@ -8950,7 +8990,7 @@ s_methods()
 s_backtest()
 ```
 
-<sub>src/reporting/system_story.py:204</sub>
+<sub>src/reporting/system_story.py:309</sub>
 
 ### `SystemStory._ratio_frame`
 
@@ -8960,7 +9000,7 @@ _ratio_frame()
 
 **Called by:** `SystemStory.s_by_target`
 
-<sub>src/reporting/system_story.py:213</sub>
+<sub>src/reporting/system_story.py:318</sub>
 
 ### `SystemStory.s_by_target`
 
@@ -8970,7 +9010,7 @@ s_by_target()
 
 **Calls:** `Story.fig`, `SystemStory._ratio_frame`, `SystemStory.e`
 
-<sub>src/reporting/system_story.py:221</sub>
+<sub>src/reporting/system_story.py:326</sub>
 
 ### `SystemStory.s_overall`
 
@@ -8980,7 +9020,7 @@ s_overall()
 
 **Calls:** `Story.fig`
 
-<sub>src/reporting/system_story.py:255</sub>
+<sub>src/reporting/system_story.py:360</sub>
 
 ### `SystemStory.s_by_horizon`
 
@@ -8990,7 +9030,7 @@ s_by_horizon()
 
 **Calls:** `SystemStory.read`
 
-<sub>src/reporting/system_story.py:288</sub>
+<sub>src/reporting/system_story.py:393</sub>
 
 ### `SystemStory.s_oos`
 
@@ -8998,7 +9038,7 @@ s_by_horizon()
 s_oos()
 ```
 
-<sub>src/reporting/system_story.py:312</sub>
+<sub>src/reporting/system_story.py:417</sub>
 
 ### `SystemStory.s_structure`
 
@@ -9008,7 +9048,7 @@ s_structure()
 
 **Calls:** `SystemStory.read`
 
-<sub>src/reporting/system_story.py:324</sub>
+<sub>src/reporting/system_story.py:429</sub>
 
 ### `SystemStory.s_sur`
 
@@ -9018,7 +9058,7 @@ s_sur()
 
 **Calls:** `Story.fig`, `SystemStory.read`, `Report.text`
 
-<sub>src/reporting/system_story.py:336</sub>
+<sub>src/reporting/system_story.py:441</sub>
 
 ### `SystemStory.s_vecm`
 
@@ -9028,7 +9068,7 @@ s_vecm()
 
 **Calls:** `SystemStory.read`
 
-<sub>src/reporting/system_story.py:361</sub>
+<sub>src/reporting/system_story.py:466</sub>
 
 ### `SystemStory.s_scenarios`
 
@@ -9036,7 +9076,7 @@ s_vecm()
 s_scenarios()
 ```
 
-<sub>src/reporting/system_story.py:373</sub>
+<sub>src/reporting/system_story.py:478</sub>
 
 ### `SystemStory.s_fan`
 
@@ -9044,7 +9084,7 @@ s_scenarios()
 s_fan()
 ```
 
-<sub>src/reporting/system_story.py:414</sub>
+<sub>src/reporting/system_story.py:519</sub>
 
 ### `SystemStory.s_ratios`
 
@@ -9054,7 +9094,7 @@ s_ratios()
 
 **Calls:** `Story.fig`, `SystemStory.read`, `get`
 
-<sub>src/reporting/system_story.py:421</sub>
+<sub>src/reporting/system_story.py:526</sub>
 
 ### `SystemStory.s_reconcile`
 
@@ -9064,7 +9104,7 @@ s_reconcile()
 
 **Calls:** `SystemStory.read`
 
-<sub>src/reporting/system_story.py:441</sub>
+<sub>src/reporting/system_story.py:546</sub>
 
 ### `SystemStory.s_limits`
 
@@ -9072,7 +9112,7 @@ s_reconcile()
 s_limits()
 ```
 
-<sub>src/reporting/system_story.py:449</sub>
+<sub>src/reporting/system_story.py:554</sub>
 
 ### `SystemStory.s_next`
 
@@ -9080,7 +9120,7 @@ s_limits()
 s_next()
 ```
 
-<sub>src/reporting/system_story.py:458</sub>
+<sub>src/reporting/system_story.py:563</sub>
 
 ### `make`
 
@@ -9102,7 +9142,7 @@ Build the system story. Returns {html, pptx, sections, warnings}.
 
 **Called by:** `main`
 
-<sub>src/reporting/system_story.py:464</sub>
+<sub>src/reporting/system_story.py:569</sub>
 
 
 ## src/reporting/themes.py
@@ -12478,7 +12518,7 @@ An Excel sheet with the title rows above its header skipped (see read_table).
 
 **Called by:** `read_table`
 
-<sub>src/utils/io.py:185</sub>
+<sub>src/utils/io.py:191</sub>
 
 ### `_fields`
 
@@ -12495,7 +12535,7 @@ Number of fields in each line, with quoted separators ('"1,234"') not counted.
 
 **Called by:** `_header_line`, `_separator`
 
-<sub>src/utils/io.py:221</sub>
+<sub>src/utils/io.py:227</sub>
 
 ### `_separator`
 
@@ -12513,7 +12553,7 @@ The column separator of a CSV: the one that splits most of the first lines into 
 
 **Called by:** `read_table`
 
-<sub>src/utils/io.py:230</sub>
+<sub>src/utils/io.py:236</sub>
 
 ### `_header_line`
 
@@ -12532,7 +12572,7 @@ How many lines to skip before the header: title lines (fewer separators than the
 
 **Called by:** `read_table`
 
-<sub>src/utils/io.py:249</sub>
+<sub>src/utils/io.py:255</sub>
 
 ### `_year2`
 
@@ -12548,7 +12588,7 @@ Two-digit year: 00-68 -> 2000s, 69-99 -> 1900s (the usual rule).
 
 **Called by:** `_quarter_label`
 
-<sub>src/utils/io.py:276</sub>
+<sub>src/utils/io.py:282</sub>
 
 ### `_quarter_label`
 
@@ -12566,7 +12606,7 @@ _quarter_label(x)
 
 **Called by:** `parse_quarters`
 
-<sub>src/utils/io.py:282</sub>
+<sub>src/utils/io.py:288</sub>
 
 ### `parse_quarters`
 
@@ -12586,7 +12626,7 @@ Reads '2020Q1', '2020 Q1', '2020-Q1', 'Q1 2020', 'Q1-2020', '1Q2020', '2020:1', 
 
 **Called by:** `_check_columns`, `drop_undated`, `to_quarters`, `_dates`
 
-<sub>src/utils/io.py:302</sub>
+<sub>src/utils/io.py:308</sub>
 
 ### `years_only`
 
@@ -12602,7 +12642,7 @@ True when (nearly) every date is a year alone (2000, '2001'): annual data, or th
 
 **Called by:** `drop_undated`, `parse_quarters`, `to_quarters`, `_dates`
 
-<sub>src/utils/io.py:358</sub>
+<sub>src/utils/io.py:364</sub>
 
 ### `to_quarters`
 
@@ -12620,7 +12660,7 @@ to_quarters(values)
 
 **Called by:** `Story.s_events`, `SystemStory.load`, `_augment`, `run`, `load_bank`, `load_financial`, `load_macro`, `organic_growth`, `columns`, `_dates`, `_q`, `_table`, `load`, `find_date_column`, `read_bank`, `read_macro`, `main`
 
-<sub>src/utils/io.py:370</sub>
+<sub>src/utils/io.py:376</sub>
 
 ### `drop_undated`
 
@@ -12641,7 +12681,7 @@ Rows whose date cannot be read (footnotes, notes, blank rows at the end) are dro
 
 **Called by:** `_augment`, `run`, `load_bank`, `load_financial`, `load_macro`, `organic_growth`
 
-<sub>src/utils/io.py:386</sub>
+<sub>src/utils/io.py:392</sub>
 
 ### `_need`
 
@@ -12659,7 +12699,7 @@ Raise a clear error if columns are missing from an input file.
 
 **Called by:** `load_bank`, `load_macro`, `load_metadata`, `organic_growth`
 
-<sub>src/utils/io.py:410</sub>
+<sub>src/utils/io.py:416</sub>
 
 ### `load_bank`
 
@@ -12681,7 +12721,7 @@ Load the target as a quarterly series (monthly data: last month of each quarter)
 
 **Called by:** `Context.__init__`, `main`
 
-<sub>src/utils/io.py:421</sub>
+<sub>src/utils/io.py:427</sub>
 
 ### `fill_gaps`
 
@@ -12701,7 +12741,7 @@ Quarters missing inside a quarterly series filled by interpolation: geometric wh
 
 **Called by:** `load_bank`
 
-<sub>src/utils/io.py:462</sub>
+<sub>src/utils/io.py:468</sub>
 
 ### `organic_growth`
 
@@ -12722,7 +12762,7 @@ y_t = ln((L_t - A_t) / L_{t-1}) for a dlog target, (L_t - A_t) - L_{t-1} for a d
 
 **Called by:** `Context.__init__`, `main`
 
-<sub>src/utils/io.py:486</sub>
+<sub>src/utils/io.py:492</sub>
 
 ### `load_macro`
 
@@ -12744,7 +12784,7 @@ Load every scenario file.
 
 **Called by:** `Context.__init__`, `main`
 
-<sub>src/utils/io.py:503</sub>
+<sub>src/utils/io.py:509</sub>
 
 ### `_norm_name`
 
@@ -12758,7 +12798,7 @@ _norm_name(c)
 
 **Called by:** `align_scenarios`
 
-<sub>src/utils/io.py:528</sub>
+<sub>src/utils/io.py:534</sub>
 
 ### `align_scenarios`
 
@@ -12783,7 +12823,7 @@ Make every scenario match the base scenario, the way people save scenario files 
 
 **Called by:** `load_macro`
 
-<sub>src/utils/io.py:532</sub>
+<sub>src/utils/io.py:538</sub>
 
 ### `load_metadata`
 
@@ -12805,7 +12845,7 @@ Load the variable metadata (description, geography, theme, expected sign) and re
 
 **Called by:** `_outcome_codes`, `Context.__init__`, `main`
 
-<sub>src/utils/io.py:600</sub>
+<sub>src/utils/io.py:606</sub>
 
 ### `load_financial`
 
@@ -12828,7 +12868,7 @@ The financial variables you chose from the bank file (financial.columns): their 
 
 **Called by:** `Context.__init__`
 
-<sub>src/utils/io.py:622</sub>
+<sub>src/utils/io.py:628</sub>
 
 ### `drop_duplicates`
 
@@ -12850,7 +12890,7 @@ A variable listed twice (two metadata rows, or two columns of a scenario file) w
 
 **Called by:** `Context.__init__`
 
-<sub>src/utils/io.py:652</sub>
+<sub>src/utils/io.py:658</sub>
 
 ### `add_constructed`
 
@@ -12872,7 +12912,7 @@ Build the variables listed under data.constructed in every scenario.
 
 **Called by:** `mdf_with`, `Member.panel_with`, `_panel_with`, `Context.__init__`, `main`
 
-<sub>src/utils/io.py:674</sub>
+<sub>src/utils/io.py:680</sub>
 
 ### `Context`
 
@@ -12890,7 +12930,7 @@ Everything both approaches need: target, macro data, metadata, sample indices.
 
 **Called by:** `run`, `run`, `Story.load`, `Member.__init__`, `make`, `main`
 
-<sub>src/utils/io.py:700</sub>
+<sub>src/utils/io.py:706</sub>
 
 ### `Context.__init__`
 
@@ -12908,7 +12948,7 @@ Load and align everything a run needs: target, organic growth, scenarios, metada
 
 **Calls:** `attach`, `apply_signs`, `load`, `add_constructed`, `drop_duplicates`, `load_bank`, `load_financial`, `load_macro`, `load_metadata`, `log`, `organic_growth`, `where`, `form`, `rate_scale`, `resolve`, `set_form`, `set_reference`, `state`, `state_name`, `describe`, `info`
 
-<sub>src/utils/io.py:703</sub>
+<sub>src/utils/io.py:709</sub>
 
 
 ## src/utils/master.py

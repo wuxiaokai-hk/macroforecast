@@ -151,10 +151,16 @@ def read_table(path, sheet=None):
             skip = _header_line(head, sep)
             # European files (';' between columns) write decimals with ',' and thousands with '.'
             kw = {"sep": sep, "decimal": ",", "thousands": "."} if sep == ";" else {"sep": sep}
-            try:
-                df = pd.read_csv(path, encoding=enc, skiprows=skip, **kw)
-            except pd.errors.ParserError:
-                df = pd.read_csv(path, encoding=enc, skiprows=skip, engine="python", on_bad_lines="skip", **kw)
+            # index_col=False: rows with one more field than the header (ending with a separator) must not turn
+            # the first column into the row index, which shifts every column by one
+            import warnings
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", pd.errors.ParserWarning)
+                try:
+                    df = pd.read_csv(path, encoding=enc, skiprows=skip, index_col=False, **kw)
+                except pd.errors.ParserError:
+                    df = pd.read_csv(path, encoding=enc, skiprows=skip, engine="python", on_bad_lines="skip",
+                                     index_col=False, **kw)
             break
         if df is None:
             raise err
@@ -211,7 +217,7 @@ def _read_excel(path, sheet, old=False):
         return pd.DataFrame()
     counts = grid.notna().sum(axis=1)
     width = int(counts.max())
-    hdr = next(i for i, c in counts.items() if c >= max(2, 0.8 * width))   # title rows have one or two cells
+    hdr = next((i for i, c in counts.items() if c >= max(2, 0.8 * width)), counts.index[0])   # title rows: 1-2 cells
     body = grid.loc[hdr:].iloc[1:]
     cols = [str(c) if pd.notna(c) else f"Unnamed: {j}" for j, c in enumerate(grid.loc[hdr])]
     out = pd.DataFrame(body.values, columns=cols).reset_index(drop=True)
@@ -254,8 +260,8 @@ def _header_line(text, sep):
     if not counts:
         return 0
     modal = max(set(counts), key=counts.count)
-    for i, (ln, c) in enumerate(zip(lines, each)):
-        if ln.strip() and c >= modal:
+    for i, (ln, c) in enumerate(zip(lines, each)):        # the header may have fewer fields than the rows (rows
+        if ln.strip() and c >= max(1, 0.6 * modal):       # ending with a separator); a title line has one or two
             return i
     return 0
 

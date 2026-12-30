@@ -75,6 +75,8 @@ def layouts(bank):
     L["utf16_tab"] = (lambda: (csv_text(b, sep="\t").encode("utf-16"), ".txt", {}), "read")      # Excel "Unicode text"
     L["tab_tsv"] = (lambda: (csv_text(b, sep="\t").encode(), ".tsv", {}), "read")
     L["pipe_separated"] = (lambda: (csv_text(b, sep="|").encode(), ".csv", {}), "read")
+    L["rows_end_with_separator"] = (lambda: ("\n".join([csv_text(b).splitlines()[0]] + [ln + "," for ln in
+                                                         csv_text(b).splitlines()[1:]]).encode(), ".csv", {}), "read")
     L["mac_cr_only"] = (lambda: (csv_text(b).replace("\n", "\r").encode(), ".csv", {}), "either")
 
     # --- headers, extra rows and columns -----------------------------------------------------------------

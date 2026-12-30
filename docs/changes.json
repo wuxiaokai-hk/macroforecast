@@ -930,7 +930,7 @@
   "changed": ""
  },
  "src.utils.io.read_table": {
-  "hash": "f35a591934cb",
+  "hash": "2212ba89c80a",
   "added": "",
   "changed": "2026-12-30"
  },
@@ -4020,9 +4020,9 @@
   "changed": "2026-12-16"
  },
  "src.reporting.system_story.SystemStory": {
-  "hash": "e056f36c743f",
+  "hash": "816d47595449",
   "added": "2026-12-16",
-  "changed": "2026-12-16"
+  "changed": "2026-12-30"
  },
  "src.reporting.system_story.SystemStory.__init__": {
   "hash": "87aaf3b8857f",
@@ -4040,9 +4040,9 @@
   "changed": "2026-12-16"
  },
  "src.reporting.system_story.SystemStory.build": {
-  "hash": "460963de162b",
+  "hash": "96305563ecb5",
   "added": "2026-12-16",
-  "changed": "2026-12-16"
+  "changed": "2026-12-30"
  },
  "src.reporting.system_story.SystemStory.e": {
   "hash": "015e84b22dcf",
@@ -4730,7 +4730,7 @@
   "changed": "2026-12-30"
  },
  "src.utils.io._read_excel": {
-  "hash": "f7c0b1199b6a",
+  "hash": "565ffdf4ca08",
   "added": "2026-12-30",
   "changed": "2026-12-30"
  },
@@ -4740,7 +4740,7 @@
   "changed": "2026-12-30"
  },
  "src.utils.io._header_line": {
-  "hash": "d9e4944a8f8c",
+  "hash": "68079f85df7d",
   "added": "2026-12-30",
   "changed": "2026-12-30"
  },
@@ -4779,47 +4779,22 @@
   "added": "2026-12-30",
   "changed": "2026-12-30"
  },
+ "src.reporting.system_story.SystemStory._formula": {
+  "hash": "d9caa5a31221",
+  "added": "2026-12-30",
+  "changed": "2026-12-30"
+ },
+ "src.reporting.system_story.SystemStory.s_chain_equations": {
+  "hash": "cc770c61e2bf",
+  "added": "2026-12-30",
+  "changed": "2026-12-30"
+ },
+ "src.reporting.system_story.SystemStory.s_joint_equations": {
+  "hash": "bd7be6e59cd3",
+  "added": "2026-12-30",
+  "changed": "2026-12-30"
+ },
  "_log": [
-  {
-   "date": "2026-12-29",
-   "id": "src.panel.run.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.system.run._stage",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.system.run._augment",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.system.run.run",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.config._norm",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.config._check_columns",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.config.load_config",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.io.to_number",
-   "what": "added"
-  },
   {
    "date": "2026-12-29",
    "id": "src.utils.io._numberish",
@@ -6279,6 +6254,46 @@
    "date": "2026-12-30",
    "id": "tools.literature_master.names_sheet",
    "what": "changed"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "src.utils.io._read_excel",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "src.utils.io.read_table",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "src.utils.io._header_line",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "src.reporting.system_story.SystemStory",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "src.reporting.system_story.SystemStory.build",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "src.reporting.system_story.SystemStory._formula",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "src.reporting.system_story.SystemStory.s_chain_equations",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "src.reporting.system_story.SystemStory.s_joint_equations",
+   "what": "added"
   }
  ]
 }
