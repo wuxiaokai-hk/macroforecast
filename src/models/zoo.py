@@ -295,6 +295,9 @@ def build(cfg, ctx, sel, log=print):
         fin = getattr(ctx, "financial", None)
         if fin is not None and len(fin.columns):            # your other series: what they add (direct forecasts)
             from .financial import DirectFinancial
+            fcfg = cfg.get("financial") or {}
+            fsel = {"select": fcfg.get("select", True), "max_selected": fcfg.get("max_selected", 3),
+                    "min_t": fcfg.get("min_t", 1.96)}
             Hf = int(cfg["sample"]["horizon"])
             fcols = list(fin.columns)
             tag = "screen first" if sel.get("screen_first") else ("elastic net first" if sel.get("en_first") else "")
@@ -303,9 +306,9 @@ def build(cfg, ctx, sel, log=print):
             if champion:
                 add(DirectFinancial(f"Direct: {tag} drivers", champion, [], Hf),
                     "Direct forecasts with the macro drivers only: the baseline for the financial versions", how)
-                add(DirectFinancial(f"Direct: {tag} drivers + financial", champion, fcols, Hf),
+                add(DirectFinancial(f"Direct: {tag} drivers + financial", champion, fcols, Hf, **fsel),
                     f"Direct forecasts with the macro drivers and the financial variables {fcols}", how)
-            add(DirectFinancial("Direct: own history + financial", [], fcols, Hf),
+            add(DirectFinancial("Direct: own history + financial", [], fcols, Hf, **fsel),
                 f"Direct forecasts with the target's own change and the financial variables {fcols}", how)
 
     with safe.section("models: censored (zeros)", log) as _sec:

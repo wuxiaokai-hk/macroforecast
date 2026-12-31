@@ -5,9 +5,9 @@
   "changed": "2026-12-29"
  },
  "run_pipeline.run": {
-  "hash": "922cf65fe0ff",
+  "hash": "d3950e55ce68",
   "added": "",
-  "changed": "2026-12-30"
+  "changed": "2026-12-31"
  },
  "run_oos.main": {
   "hash": "fb983db204de",
@@ -585,9 +585,9 @@
   "changed": ""
  },
  "src.models.zoo.build": {
-  "hash": "2d63ea756d7c",
+  "hash": "e75d57ca3346",
   "added": "",
-  "changed": "2026-12-29"
+  "changed": "2026-12-31"
  },
  "src.pipelines.en_first.run": {
   "hash": "3d3826898f55",
@@ -2760,7 +2760,7 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story": {
-  "hash": "60c970db2479",
+  "hash": "2d119a9967fc",
   "added": "2026-11-18",
   "changed": "2026-12-31"
  },
@@ -2800,9 +2800,9 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story.load": {
-  "hash": "6f88b9c0a261",
+  "hash": "d63130124461",
   "added": "2026-11-18",
-  "changed": "2026-12-29"
+  "changed": "2026-12-31"
  },
  "src.reporting.process_story.Story._n_vars": {
   "hash": "7be895c18434",
@@ -2815,9 +2815,9 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story.build": {
-  "hash": "58c4d2d8d9bc",
+  "hash": "7e8afad11663",
   "added": "2026-11-18",
-  "changed": "2026-12-29"
+  "changed": "2026-12-31"
  },
  "src.reporting.process_story.Story.s_title": {
   "hash": "13ff62fcb0d8",
@@ -4235,9 +4235,9 @@
   "changed": "2026-12-16"
  },
  "src.reporting.process_story.Story.s_data_needs": {
-  "hash": "13a51e6a6222",
+  "hash": "90b5935287c9",
   "added": "2026-12-16",
-  "changed": "2026-12-16"
+  "changed": "2026-12-31"
  },
  "src.models.censored._Levels": {
   "hash": "c945a20cd6ab",
@@ -4320,14 +4320,14 @@
   "changed": "2026-12-16"
  },
  "src.models.financial.DirectFinancial": {
-  "hash": "d8a4f3d2ab30",
+  "hash": "517d61852a19",
   "added": "2026-12-17",
-  "changed": "2026-12-17"
+  "changed": "2026-12-31"
  },
  "src.models.financial.DirectFinancial.__init__": {
-  "hash": "dc2f6b7f54c6",
+  "hash": "1a3de5d22938",
   "added": "2026-12-17",
-  "changed": "2026-12-17"
+  "changed": "2026-12-31"
  },
  "src.models.financial.DirectFinancial.panel": {
   "hash": "3af3713cf151",
@@ -4340,14 +4340,14 @@
   "changed": "2026-12-17"
  },
  "src.models.financial.DirectFinancial.spec": {
-  "hash": "5729bf188082",
+  "hash": "5663222382ea",
   "added": "2026-12-17",
-  "changed": "2026-12-17"
+  "changed": "2026-12-31"
  },
  "src.models.financial.DirectFinancial.fit": {
-  "hash": "6378dea8a630",
+  "hash": "0fd53d54471d",
   "added": "2026-12-17",
-  "changed": "2026-12-17"
+  "changed": "2026-12-31"
  },
  "src.models.financial.DirectFinancial.forecast": {
   "hash": "51c41037d254",
@@ -4365,9 +4365,9 @@
   "changed": "2026-12-31"
  },
  "src.reporting.process_story.Story.s_financial": {
-  "hash": "335655fe3f58",
+  "hash": "20578bc0586f",
   "added": "2026-12-17",
-  "changed": "2026-12-17"
+  "changed": "2026-12-31"
  },
  "src.models.theta_overlay._dummies": {
   "hash": "692742a06079",
@@ -4804,92 +4804,37 @@
   "added": "2026-12-31",
   "changed": "2026-12-31"
  },
+ "run_pipeline.financial_selection": {
+  "hash": "4b3343467bd4",
+  "added": "2026-12-31",
+  "changed": "2026-12-31"
+ },
+ "src.models.financial.DirectFinancial._ols": {
+  "hash": "4142e967c0c3",
+  "added": "2026-12-31",
+  "changed": "2026-12-31"
+ },
+ "src.models.financial.DirectFinancial._choose": {
+  "hash": "439c2833c4c3",
+  "added": "2026-12-31",
+  "changed": "2026-12-31"
+ },
+ "src.models.financial.DirectFinancial.selection": {
+  "hash": "5a72026276cb",
+  "added": "2026-12-31",
+  "changed": "2026-12-31"
+ },
+ "src.models.financial._ranges": {
+  "hash": "58c24d34979a",
+  "added": "2026-12-31",
+  "changed": "2026-12-31"
+ },
+ "src.reporting.process_story.Story._fin_selected": {
+  "hash": "683579f7f8e0",
+  "added": "2026-12-31",
+  "changed": "2026-12-31"
+ },
  "_log": [
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.preflight.check",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe.where",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe.step",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe._test_failure",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe.section",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe.section.__init__",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe.section.__enter__",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe.section.check",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe.section.__exit__",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe.note",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe.problems",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe.reset",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe.write_problems",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe._columns_hint",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe.explain",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe.save_error",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.safe.message",
-   "what": "added"
-  },
   {
    "date": "2026-12-29",
    "id": "src.utils.safe.main",
@@ -6303,6 +6248,91 @@
   {
    "date": "2026-12-31",
    "id": "src.reporting.process_story.Story.s_scorecard",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "run_pipeline.financial_selection",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "run_pipeline.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.models.financial.DirectFinancial",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.models.financial.DirectFinancial.__init__",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.models.financial.DirectFinancial.spec",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.models.financial.DirectFinancial._ols",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.models.financial.DirectFinancial._choose",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.models.financial.DirectFinancial.selection",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.models.financial.DirectFinancial.fit",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.models.financial._ranges",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.models.zoo.build",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story.load",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story.build",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story.s_financial",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story._fin_selected",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story.s_data_needs",
    "what": "changed"
   }
  ]

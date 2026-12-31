@@ -390,7 +390,16 @@ def financial_summary(targets, out_dir, fin_cols, log=print):
             continue
         g = dict(zip(T["comparison"], T["error"]))
         b0, b1 = g.get("Macro drivers, direct (baseline)"), g.get("Macro drivers + financial, direct")
+        sel = "all"
+        sf = os.path.join(out_dir, "targets", t["name"], "comparison", "15b_financial_selection.csv")
+        if os.path.exists(sf) and os.path.getsize(sf):
+            S = pd.read_csv(sf)
+            if "horizons_selected" in S:
+                S = S[S["model"].astype(str).str.contains(r"drivers \+ financial")]
+                sel = ", ".join(f"{r.variable} (h {r.selected_at_horizons})" for r in S.itertuples()
+                                if r.horizons_selected > 0) or "none"
         rows.append({"target": t["name"], "financial_variables": ", ".join(c for c in fin_cols if c != t["column"]),
+                     "selected": sel,
                      "macro_direct": b0, "macro_plus_financial": b1,
                      "financial_only": g.get("Financial only (own history + financial), direct"),
                      "best_model_no_financial": g.get("Best model overall (no financial)"),

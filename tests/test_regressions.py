@@ -429,3 +429,18 @@ def test_financial_variables_from_their_own_file(tmp_path):
     F = load_financial(cfg, log=lambda *a: None)
     assert list(F.columns) == ["FIN.card", "FIN.nim"] and len(F) == 12
     assert abs(F["FIN.nim"].dropna().iloc[0] - 100 * np.log((2 + 1 / 11) / 2)) < 1e-9   # always positive: log growth x100
+
+
+def test_financial_variables_are_selected_not_all_used():
+    """Noise series are left out; a series that leads the target is kept (screen by |t|, then BIC)."""
+    from src.models.financial import DirectFinancial
+    rng = np.random.default_rng(0)
+    n = 80
+    lead = rng.normal(0, 1, n)
+    y = np.r_[0.0, 0.8 * lead[:-1]] + rng.normal(0, 0.3, n)        # y(t+1) depends on lead(t)
+    q = pd.period_range("2000Q1", periods=n, freq="Q")
+    P = pd.DataFrame({"y": y, "FIN.lead": lead, **{f"FIN.noise{i}": rng.normal(0, 1, n) for i in range(4)}}, index=q)
+    m = DirectFinancial("t", [], [c for c in P.columns if c.startswith("FIN.")], 2).fit(P, q[0], q[-1])
+    assert m.selected[1] == ["FIN.lead"]
+    allm = DirectFinancial("t", [], [c for c in P.columns if c.startswith("FIN.")], 2, select=False).fit(P, q[0], q[-1])
+    assert len(allm.eq[1][0]) == 2 + 5                              # const, own change, all five

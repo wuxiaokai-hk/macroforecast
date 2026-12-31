@@ -218,6 +218,7 @@ class Story:
         self.litstat, self.btf = R("comparison", "10_literature_variables.csv"), R("comparison", "12_backtest_forecasts.csv")
         self.dneeds = R("comparison", "14_data_needs.csv")
         self.finval = R("comparison", "15_financial_value.csv")
+        self.finsel = R("comparison", "15b_financial_selection.csv")
         self.forms = R("common", "stationarity_tests.csv")
         self.a1, self.a2, self.a3, self.a4, self.a5, self.a6 = (R("screen_first", f) for f in (
             "A1_screen_all.csv", "A2_screen_best_per_variable.csv", "A3_clusters.csv", "A4_shortlist.csv",
@@ -1161,7 +1162,7 @@ class Story:
                        "Macro drivers enter as in every model, from the scenario."],
                  why=["They have no scenario paths, so they are a benchmark: the recommended model, which drives the "
                       "scenarios, uses the macro data only (financial.recommend: true to allow them)."],
-                 result=[f"Tested: {', '.join(str(c).replace('FIN.', '') for c in cols)}.",
+                 result=self._fin_selected(cols) + [
                          f"Direct, macro drivers: {b0.error:.3f}%; adding the financial variables: {b1.error:.3f}%."
                          if b0 and b1 else "",
                          f"Financial variables without macro drivers: {al.error:.3f}%." if al else "",
@@ -1169,6 +1170,27 @@ class Story:
                          (": still more accurate than the direct model with them." if b1 and best.error < b1.error
                           else ": the direct model with them beats it." if b1 else ".") if best else ""],
                  table=tab)
+
+    def _fin_selected(self, cols):
+        """Bullets: which financial variables were selected (screen by |t|, then BIC), and which left out."""
+        S = self.finsel
+        names = [str(c).replace("FIN.", "") for c in cols]
+        if S.empty or "variable" not in S:
+            return [f"Tested: {', '.join(names)}."]
+        w = S[S["model"].astype(str).str.contains(r"drivers \+ financial")]
+        w = w if len(w) else S
+        fs = self.cfg.get("financial") or {}
+        if not fs.get("select", True):
+            return [f"All used (no selection): {', '.join(names)}."]
+        used = w[w["horizons_selected"] > 0]
+        out = [f"Selected from {len(w)} candidates (each kept only if |t| >= {float(fs.get('min_t', 1.96)):g} "
+               f"alone, then by BIC, at most {int(fs.get('max_selected', 3))} per horizon): "
+               + (", ".join(f"{r.variable} (horizons {r.selected_at_horizons})" for r in used.itertuples())
+                  if len(used) else "none") + "."]
+        lo = w.loc[w["horizons_selected"] == 0, "variable"].tolist()
+        if lo:
+            out.append(f"Left out at every horizon: {', '.join(lo)}.")
+        return out
 
     def s_data_needs(self):
         D = self.dneeds
