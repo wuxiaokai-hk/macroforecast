@@ -1562,9 +1562,9 @@ try:                                          # the page: any error is explained
                 st.caption("Every model competes. Score = accuracy + interpretation + sensitivity to the economy, with "
                            "these weights; a model must be within the error limit and respond to the focus drivers.")
                 r1, r2, r3, r4, r5 = st.columns(5)
-                wa = r1.slider("Accuracy", 0.0, 1.0, 0.5, 0.05, key="rec_wa")
-                wi = r2.slider("Interpretation", 0.0, 1.0, 0.25, 0.05, key="rec_wi")
-                ws = r3.slider("Sensitivity", 0.0, 1.0, 0.25, 0.05, key="rec_ws")
+                wa = r1.slider("Accuracy", 0.0, 1.0, 0.6, 0.05, key="rec_wa")
+                wi = r2.slider("Interpretation", 0.0, 1.0, 0.3, 0.05, key="rec_wi")
+                ws = r3.slider("Sensitivity", 0.0, 1.0, 0.1, 0.05, key="rec_ws")
                 ov["recommend.weights"] = f"{{accuracy: {wa:g}, interpretation: {wi:g}, sensitivity: {ws:g}}}"
                 ov["recommend.max_error_ratio"] = str(r4.number_input("Error limit (x best)", 1.0, 10.0, 1.5, 0.1,
                                                                       key="rec_mer"))

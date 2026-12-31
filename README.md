@@ -735,7 +735,7 @@ auto-ARDL, regime switching, ARIMAX, machine learning, combinations, ...) is sco
 | Interpretation | transparency of the model type (a written equation 1.0, ARIMAX 0.7, regime switching 0.6, machine learning 0.2, deep and foundation models 0.1) × the average of: coefficients with the expected sign, at most `max_drivers` drivers, drivers that are not other outcomes of the economy (credit, deposits) |
 | Sensitivity | the average of: share of the focus drivers it responds to, share of those responses in the expected direction, share of the scenarios whose gap from the base moves the same way as the explanatory model's |
 
-`score = 0.5 × accuracy + 0.25 × interpretation + 0.25 × sensitivity` (`recommend.weights`). To be recommended, a
+`score = 0.6 × accuracy + 0.3 × interpretation + 0.1 × sensitivity` (`recommend.weights`). To be recommended, a
 model must be within `recommend.max_error_ratio` (1.5) × the best error **and** respond to at least
 `recommend.min_coverage` (a quarter) of the focus drivers: a model that cannot answer what-if questions about the
 economy is not a satellite model. It must also be **dynamically stable** (`recommend.require_stable`, on by default):

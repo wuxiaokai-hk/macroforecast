@@ -2760,9 +2760,9 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story": {
-  "hash": "8243527f6724",
+  "hash": "60c970db2479",
   "added": "2026-11-18",
-  "changed": "2026-12-29"
+  "changed": "2026-12-31"
  },
  "src.reporting.process_story.Story.__init__": {
   "hash": "c145cee124cb",
@@ -3710,9 +3710,9 @@
   "changed": "2026-12-18"
  },
  "src.reporting.process_story.Story.s_scorecard": {
-  "hash": "3551ead59e04",
+  "hash": "b2482fede0ec",
   "added": "2026-11-25",
-  "changed": "2026-11-25"
+  "changed": "2026-12-31"
  },
  "src.features.factors.settings": {
   "hash": "70a78b894f3a",
@@ -4805,16 +4805,6 @@
   "changed": "2026-12-31"
  },
  "_log": [
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.preflight._dates",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.preflight._fit_dates",
-   "what": "added"
-  },
   {
    "date": "2026-12-29",
    "id": "src.utils.preflight.check",
@@ -6303,6 +6293,16 @@
   {
    "date": "2026-12-31",
    "id": "src.reporting.system_story.SystemStory.s_financial",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story.s_scorecard",
    "what": "changed"
   }
  ]

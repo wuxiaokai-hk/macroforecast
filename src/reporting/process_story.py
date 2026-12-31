@@ -1748,7 +1748,7 @@ class Story:
         S = self.SC
         if S.empty:
             return
-        W = self.SCJ.get("weights") or {"accuracy": 0.5, "interpretation": 0.25, "sensitivity": 0.25}
+        W = self.SCJ.get("weights") or {"accuracy": 0.6, "interpretation": 0.3, "sensitivity": 0.1}
         d = S.head(12).iloc[::-1]
         f, ax, p = self.fig("scorecard", 9, 0.42 * len(d) + 1.5)
         left = np.zeros(len(d))
