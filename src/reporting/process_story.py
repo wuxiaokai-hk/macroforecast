@@ -1451,8 +1451,8 @@ class Story:
                  result=bullets[:4],
                  read=f"Read each line from the dot to the square: the variable's {what_t} in the dot's quarter (known "
                       f"when forecasting, so no guess of its future is needed) helps forecast the {tname} in the square's "
-                      "quarter. 'Lag' = quarters between the dot and the data end; green = higher value, higher "
-                      f"{what_t}; red = lower.",
+                      f"quarter. Green: a higher value goes with higher {what_t}; red: lower. Effects are from the "
+                      "final fit on the whole history.",
                  chart=self.save(f, p), table=T)
 
     def _fin_selected(self, cols):
