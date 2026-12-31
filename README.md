@@ -747,6 +747,8 @@ those coefficients, the largest root and "dynamically stable" yes/no. Files: `1_
 `recommended.json`, `summary.md`, `scorecard.png`. The app (③ Settings) has sliders for the weights; ⑤ Results shows
 the scorecard; the process story has a scorecard page before the recommended model.
 
+Only a model with a **written formula** can be recommended (`recommend.require_formula: true`, the default): an ARDL, error-correction model, auto-ARDL, ARDL in levels or same-growth rule, whose forecast can be written down and checked by hand. Machine learning, neural networks, foundation models, regime switching and combinations are still scored and kept in `recommendation/1_scorecard.csv` (marked `has_formula: no`) and on the process story's slide "For expert judgement", which compares their accuracy and end-of-horizon forecast with the recommended model's.
+
 ## The recommended model as a formula (`outputs/<run>/formula/`)
 
 Every run writes the recommended model **as a formula you can write down** (or, when it has none, the highest-scoring

@@ -27,6 +27,11 @@ Stability gate (recommend.require_stable, default true): a model whose own-lag d
                      it drifts or explodes over long horizons), an error-correction model whose adjustment coefficient
                      is not negative, or growth dynamics with a root of 1 or more (src/models/stability.py).
 
+Formula gate (recommend.require_formula, default true): only a model with a written equation (ARDL, error-correction,
+auto-ARDL, ARDL in levels, same growth) can be recommended: the recommendation must be explainable and reproducible
+by hand. The others (machine learning, deep learning, foundation models, regime switching, combinations, ARIMAX) are
+scored and kept in the scorecard for expert judgement, marked "no written formula".
+
 Models without a fitted object (horizon combinations) are scored on what is available. Look-ahead checks are never
 eligible. Writes outputs/<run>/recommendation/: 1_scorecard.csv, recommended.json, summary.md, scorecard.png.
 """
@@ -45,7 +50,7 @@ TRANSPARENCY = {"Benchmark": 1.0, "Literature": 1.0, "Data-driven": 1.0, "Explan
                 "AI foundation model": 0.1}
 DEFAULTS = {"weights": {"accuracy": 0.6, "interpretation": 0.3, "sensitivity": 0.1}, "max_error_ratio": 1.5,
             "min_coverage": 0.25, "max_drivers": 5, "transparency": {}, "require_stable": True,
-                       "allow_data_hungry": False}
+                       "allow_data_hungry": False, "require_formula": True}
 
 
 def settings(cfg):
@@ -201,6 +206,10 @@ def score(cfg, models, ranking, run_dir, basis, log=print):
         if "enough_data" in r.index and pd.notna(r["enough_data"]) and not bool(r["enough_data"]) \
                 and not st.get("allow_data_hungry", False):           # src/models/data_needs.py
             why_not.append(f"too little data: {r.get('data_note', '')}")
+        from ..reporting.formula import has_formula
+        formula_ok = (m is not None and has_formula(m)) or fam == "Financial (direct)"   # equations; benchmarks
+        if st.get("require_formula", True) and not formula_ok:
+            why_not.append("no written formula: kept for expert judgement (recommend.require_formula: false to allow)")
         if st.get("require_stable", True) and m is not None:      # explosive / unit-root / no error correction
             stb = stability.check(m)
             if stb and not stb["stable"]:
@@ -211,12 +220,13 @@ def score(cfg, models, ranking, run_dir, basis, log=print):
                      "accuracy": acc, "transparency": tr, "model_type": tr_why, "sign_share": signs, "drivers": nd,
                      "parsimony": pars, "economic_drivers": econ, "interpretation": interp, "coverage": cov, "direction": dirn,
                      "scenario_agreement": scen_ok, "sensitivity": sens, "score": total, "eligible": eligible,
-                     "responds_to_economy": responds,
+                     "responds_to_economy": responds, "has_formula": formula_ok,
                      "not_eligible_because": "; ".join(why_not)})
     # order: eligible models by score; then those that at least respond to the economy (fallbacks, e.g. for the
     # formula when no eligible model has one); then the rest
-    S = pd.DataFrame(rows).sort_values(["eligible", "responds_to_economy", "score"],
-                                       ascending=[False, False, False]).reset_index(drop=True)
+    keys = ["eligible", "has_formula", "responds_to_economy", "score"] if st.get("require_formula", True) else \
+        ["eligible", "responds_to_economy", "score"]
+    S = pd.DataFrame(rows).sort_values(keys, ascending=[False] * len(keys)).reset_index(drop=True)
     S.insert(0, "rank", range(1, len(S) + 1))
     S.attrs.update(col=col, basis=basis, weights=W, horizon=h_imp)
     write(S, cfg, run_dir, basis, col, W, st, log)

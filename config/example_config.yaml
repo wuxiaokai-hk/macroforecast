@@ -311,6 +311,8 @@ impact:
 # the formula, the app and the process story use it. run_oos.py scores again on out-of-sample errors.
 recommend:
   weights: {accuracy: 0.6, interpretation: 0.3, sensitivity: 0.1}
+  require_formula: true            # only a model with a written equation is recommended; the others stay in the
+                                    #   scorecard and the deck for expert judgement
   max_error_ratio: 1.5              # eligible only within 1.5x the most accurate model's error
   min_coverage: 0.25                # and responding to at least a quarter of the focus drivers (0 = no such rule)
   require_stable: true              # and dynamically stable: no levels model with lagged-level coefficients summing to >= 1

@@ -177,8 +177,14 @@ class DirectFinancial:
 
     def funnel_table(self):
         """Per horizon: candidates -> screened -> best form -> clusters -> significant together."""
-        return pd.DataFrame([{"horizon": h, **f, "kept": ", ".join(self.selected.get(h, []))}
-                             for h, f in sorted(self.funnel.items())])
+        crit = self.screen_crit()
+        rows = []
+        for h, f in sorted(self.funnel.items()):
+            scr = sorted({c.split("|")[0] for c, t in self.screen_t.get(h, {}).items() if abs(t) >= crit})
+            rows.append({"horizon": h, **f, "kept": ", ".join(self.selected.get(h, [])),
+                         "kept_t": ", ".join(f"{c}:{t:.2f}" for c, t in self.joint_t.get(h, {}).items()),
+                         "passed_screen": ", ".join(scr)})
+        return pd.DataFrame(rows)
 
     # ---------------------------------------------------------------------------------------- estimation
     @staticmethod

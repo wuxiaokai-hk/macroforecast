@@ -297,8 +297,8 @@ class Story:
                   self.s_stability, self.s_focus, self.s_search_rules, self.s_search_rank, self.s_search_pick, self.s_families, self.s_ardl_family, self.s_long_run, self.s_bounds, self.s_twins,
                   self.s_backtest_design, self.s_one_origin, self.s_all_origins, self.s_leaderboard, self.s_data_needs,
                   self.s_by_horizon, self.s_oos_design, self.s_oos_gap, self.s_oos_vintages, self.s_driver_stability, self.s_holdout,
-                  self.s_financial,
-                  self.s_scorecard, self.s_rec_model, self.s_rec_effects, self.s_rec_fit, self.s_coef_paths, self.s_diagnostics,
+                  self.s_fin_kept, self.s_financial,
+                  self.s_scorecard, self.s_expert, self.s_rec_model, self.s_rec_effects, self.s_rec_fit, self.s_coef_paths, self.s_diagnostics,
                   self.s_scen_inputs, self.s_scen_forecast, self.s_contrib, self.s_scen_check,
                   self.s_impact_responses, self.s_impact_reliability, self.s_impact_attribution, self.s_impact_whatif,
                   self.s_limits,
@@ -358,7 +358,9 @@ class Story:
                  ("Build candidates", f"{n_var} variables x forms x lags = {num(n_feat) if n_feat else 'many'} candidates"),
                  ("Choose drivers", choose),
                  ("Compete", f"{len(self.comp)} models in {self.comp['family'].nunique()} families"),
-                 ("Test", "Backtest and out-of-sample test, 1-12 quarters"),
+                 ("Test", "Backtest and out-of-sample test, 1-12 quarters"
+                  + (f"; {len(self._fin_kept_short().split('; '))} financial variable(s) kept"
+                     if self._fin_kept_short() else "")),
                  ("Recommend", f"{self.REC['model']}"),
                  ("Forecast", "Every scenario, explained driver by driver")]
         f, ax, p = self.fig("overview", 11, 4.6)
@@ -1334,6 +1336,87 @@ class Story:
                           else ": the direct model with them beats it." if b1 else ".") if best else ""],
                  table=tab)
 
+    def _fin_kept_short(self):
+        """'applications (at the origin, 1 quarter ahead); deposits (...)' or '' when none was kept."""
+        S = self.finsel
+        if S.empty or "horizons_selected" not in S:
+            return ""
+        w = S[S["model"].astype(str).str.contains(r"drivers \+ financial")]
+        w = (w if len(w) else S)
+        w = w[w["horizons_selected"] > 0]
+        def lag(fl):
+            l = str(fl).split("|")[-1]
+            k = int(l[1:]) if l[1:].isdigit() else 0
+            return "at the origin" if k == 0 else f"{k} quarter{'s' if k > 1 else ''} earlier"
+        return "; ".join(f"{r.variable} ({lag(r.form_lag)}; {r.selected_at_horizons} q ahead)" for r in w.itertuples())
+
+    def s_fin_kept(self):
+        """The financial variables kept, unmissable: a variable x horizon grid and a table."""
+        S, Fn = self.finsel, self.finfun
+        if S.empty or "horizons_selected" not in S or Fn.empty or "kept_t" not in Fn:
+            return
+        fs = self.cfg.get("financial") or {}
+        if not fs.get("select", True):
+            return
+        w = S[S["model"].astype(str).str.contains(r"drivers \+ financial")]
+        w = w if len(w) else S
+        g = Fn[Fn["model"].astype(str).str.contains(r"drivers \+ financial")]
+        g = g if len(g) else Fn
+        V = list(w["variable"])
+        H = list(g["horizon"].astype(int))
+        M = np.zeros((len(V), len(H)))
+        lab = [["" for _ in H] for _ in V]
+        for j, r in enumerate(g.itertuples()):
+            kt = {c.split(":")[0]: float(c.split(":")[1]) for c in str(r.kept_t).split(", ") if ":" in c}
+            ps = {x.strip() for x in str(getattr(r, "passed_screen", "")).split(",") if x.strip()}
+            for i, v in enumerate(V):
+                hit = [(k, t) for k, t in kt.items() if k.split("|")[0] == v]
+                if hit:
+                    M[i, j] = 2
+                    k, t = hit[0]
+                    lab[i][j] = f"L{k.split('|L')[-1]}\n{t:+.1f}"
+                elif v in ps:
+                    M[i, j] = 1
+        kept = w[w["horizons_selected"] > 0]
+        f, ax, p = self.fig("financial_kept", 8, 0.55 * len(V) + 1.6)
+        from matplotlib.colors import ListedColormap
+        ax.imshow(M, cmap=ListedColormap(["#EEF1F4", "#C9DCE6", C["green"]]), vmin=0, vmax=2, aspect="auto")
+        ax.grid(False)
+        ax.set_xticks(range(len(H)))
+        ax.set_xticklabels([str(h) for h in H], fontsize=9)
+        ax.set_yticks(range(len(V)))
+        ax.set_yticklabels(V, fontsize=9.5)
+        ax.set_xlabel("quarters ahead", fontsize=9)
+        for i in range(len(V)):
+            for j in range(len(H)):
+                if lab[i][j]:
+                    ax.text(j, i, lab[i][j], ha="center", va="center", fontsize=7.5, color="white", fontweight="bold")
+        ax.set_title("green: kept (lag, t together)   light blue: passed the screen only   grey: not significant",
+                     loc="left", fontsize=8.5)
+        T = pd.DataFrame({"Variable": w["variable"],
+                          "Kept": ["yes" if n > 0 else "no" for n in w["horizons_selected"]],
+                          "Quarters ahead": [h if n > 0 else "-" for h, n in zip(w["selected_at_horizons"],
+                                                                                  w["horizons_selected"])],
+                          "Lag": [str(fl).split("|")[-1].replace("L", "") if n > 0 else "-"
+                                  for fl, n in zip(w["form_lag"], w["horizons_selected"])],
+                          "|t| together": [f"{v:.1f}" if v == v else "-" for v in w["median_abs_t_joint"]]})
+        head = (f"Financial variables kept: {', '.join(kept['variable'])}" if len(kept) else
+                "No financial variable is significant at any horizon")
+        self.add(self.FIN, head,
+                 f"{len(kept)} of {len(w)} candidates carry information beyond the macro drivers"
+                 + (f"; left out: {', '.join(w.loc[w['horizons_selected'] == 0, 'variable'])}."
+                    if (w["horizons_selected"] == 0).any() else "."),
+                 result=[f"{r.variable}: kept {r.selected_at_horizons} quarter(s) ahead, "
+                         + ("at the forecast origin" if str(r.form_lag).endswith("L0") else
+                            f"{str(r.form_lag).split('L')[-1]} quarter(s) before the origin")
+                         + (f" (|t| {r.median_abs_t_joint:.1f})" if r.median_abs_t_joint == r.median_abs_t_joint else "")
+                         + "." for r in kept.itertuples()][:4]
+                        + ["Selected like the macro drivers for each horizon: screen, best lag, clusters, all "
+                           "significant together."],
+                 read="Each cell is one horizon's equation. The lag is quarters before the forecast origin; t is the "
+                      "robust (Newey-West) t-value in the joint equation.",
+                 chart=self.save(f, p), table=T)
+
     def _fin_selected(self, cols):
         """Bullets: how the financial variables were selected (like the macro drivers), which were kept."""
         S = self.finsel
@@ -2001,7 +2084,8 @@ class Story:
                        "Sensitivity: does the model respond to the focus drivers, in the expected direction, and do its "
                        "scenarios move the same way as the explanatory model's?",
                        f"To be recommended, a model must be within {self.SCJ.get('max_error_ratio', 1.5):g}x the best "
-                       "error and respond to at least one focus driver."],
+                       "error, respond to at least one focus driver and have a written formula (the others are kept "
+                       "for expert judgement)."],
                  why=["The most accurate model is not always the most useful: a model that cannot say how the economy "
                       "moves the target, or whose drivers cannot be explained, is hard to defend and cannot answer "
                       "what-if questions."],
@@ -2012,6 +2096,54 @@ class Story:
                  read=f"Weights: accuracy {W['accuracy']:.0%}, interpretation {W['interpretation']:.0%}, sensitivity "
                       f"{W['sensitivity']:.0%} (config recommend.weights).",
                  chart=self.save(f, p), table=T)
+
+    def _expert(self):
+        """Models without a written formula, best score first: not recommended, kept for expert judgement."""
+        S = self.SC
+        if S.empty or "has_formula" not in S:
+            return []
+        return [m for m in S.loc[~S["has_formula"].astype(bool) & (S["family"] != "Look-ahead check"), "model"]]
+
+    def s_expert(self):
+        S = self.SC
+        names = self._expert()
+        if not names:
+            return
+        rec = self.REC["model"]
+        E = S[S["model"].isin(names)].sort_values("error_pct").head(8)
+        r0 = S[S["model"] == rec]
+        e0 = float(r0["error_pct"].iloc[0]) if len(r0) else np.nan
+        sc = self.scen
+        base = (self.cfg["data"]["macro"].get("base_scenario") or "") if not sc.empty else ""
+        endv = {}
+        if not sc.empty and "balance_forecast" in sc:
+            b = sc[sc["scenario"].astype(str) == str(base)] if base else sc
+            last = b["date"].max() if len(b) else None
+            endv = dict(zip(b.loc[b["date"] == last, "model"], b.loc[b["date"] == last, "balance_forecast"]))
+        v0 = endv.get(rec)
+        T = pd.DataFrame({"Model": list(E["model"]) + [f"{rec} (recommended)"],
+                          "Family": list(E["family"]) + [str(r0["family"].iloc[0]) if len(r0) else ""],
+                          "Error": [self.err(v) for v in E["error_pct"]] + [self.err(e0)],
+                          "vs recommended": [f"{v / e0:.2f}x" if e0 == e0 and e0 else "" for v in E["error_pct"]] + ["1.00x"],
+                          f"{base} at the horizon end": [(f"{endv[m] / v0 - 1:+.1%} vs recommended" if v0 and m in endv
+                                                          else "") for m in E["model"]] + [num(v0) if v0 else ""]})
+        better = E[E["error_pct"] < e0]
+        self.add("9. The recommended model",
+                 f"For expert judgement: {len(names)} models without a written formula"
+                 + (f", {len(better)} of them more accurate" if len(better) else ""),
+                 "They are not recommended: their forecasts cannot be written down and checked by hand. Their results "
+                 "are kept so that an expert can compare them with the recommended model.",
+                 what=["Machine learning, neural networks, foundation models, regime switching and combinations: "
+                       "scored like every model, but only a model with a written equation is recommended "
+                       "(recommend.require_formula)."],
+                 result=([f"More accurate than the recommended model: {', '.join(better['model'].head(3))}: worth a "
+                          "look; if they tell a different story, ask why before relying on either."] if len(better) else
+                         ["None of them is more accurate than the recommended model."])
+                        + ["Their scenario paths: comparison/6_scenario_forecasts.csv; scores: recommendation/"
+                           "1_scorecard.csv."],
+                 read=f"The last column: each model's {base} forecast at the end of the horizon, relative to the "
+                      "recommended model's: a quick check of whether the black-box models agree.",
+                 table=T)
 
     def s_recommend(self):
         rec = self.REC["model"]
@@ -2030,7 +2162,11 @@ class Story:
                  what=[f"Use {rec} for the {self.TARGET} forecast under each scenario.",
                        "Drivers: " + "; ".join(self.label(d) for d in self.rec_drivers) + "." if self.rec_drivers else "",
                        "Re-run the process each quarter when new data arrive; check whether the drivers and the ranking change.",
-                       "Keep the runner-up models as challengers and report their forecasts alongside."],
+                       "Keep the runner-up models as challengers and report their forecasts alongside."]
+                      + ([f"Your financial variables that add information: {self._fin_kept_short()} (in the "
+                          "benchmark models; they have no scenario paths)."] if self._fin_kept_short() else [])
+                      + ([f"For expert judgement (no written formula, not recommended): {', '.join(self._expert()[:3])}."]
+                         if self._expert() else []),
                  kind="closing")
 
     # ---------------------------------------------------------------------------------------------- impact

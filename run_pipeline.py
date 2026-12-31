@@ -105,7 +105,9 @@ def financial_selection(all_fitted, cfg, out, log=print):
     tabs = {"15b_financial_selection": S}
     if fun:
         Fn = pd.concat(fun, ignore_index=True)
-        Fn["kept"] = Fn["kept"].astype(str).str.replace("FIN.", "", regex=False)
+        for c in ("kept", "kept_t", "passed_screen"):
+            if c in Fn:
+                Fn[c] = Fn[c].fillna("").astype(str).str.replace("FIN.", "", regex=False)
         tabs["15c_financial_funnel"] = Fn
     report.write_tables(os.path.join(out, "comparison"), tabs)
     fsel = cfg.get("financial") or {}
