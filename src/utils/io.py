@@ -636,16 +636,19 @@ def load_financial(cfg, log=print):
     if not cols:
         return pd.DataFrame()
     b = cfg["data"]["bank"]
-    df = read_table(b["file"], b["sheet"])
+    fin = cfg.get("financial") or {}
+    src, dcol = (fin["file"], fin.get("date_column") or "date") if fin.get("file") else (b["file"], b["date_column"])
+    df = read_table(src, None if fin.get("file") else b["sheet"])     # financial.file: a system's data file
     miss = [c for c in cols if c not in df.columns]
     if miss:
         log(f"  financial variables not in the bank file, left out: {miss}")
     out = {}
-    df = drop_undated(df, b["date_column"], "bank file", log)
-    q = to_quarters(df[b["date_column"]])
+    df = drop_undated(df, dcol, "bank file", log)
+    q = to_quarters(df[dcol])
     for c in [c for c in cols if c in df.columns]:
         v = pd.Series(to_number(df[c])[0].values, index=q)
-        v = v.groupby(level=0).last() if b["frequency"].upper() == "M" else v[~v.index.duplicated(keep="last")]
+        v = v.groupby(level=0).last() if str(b.get("frequency") or "Q").upper() == "M" and not fin.get("file") \
+            else v[~v.index.duplicated(keep="last")]
         v = v.sort_index().loc[:pd.Period(cfg["sample"]["hist_end"], freq="Q")]
         pos = v.dropna()
         out[f"FIN.{c}"] = (np.log(v).diff() * 100) if len(pos) and (pos > 0).all() else v.diff()

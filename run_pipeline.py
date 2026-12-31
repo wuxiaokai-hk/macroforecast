@@ -79,7 +79,7 @@ def financial_value(comp, cfg, log=print):
         b0, b1 = float(base[col].iloc[0]), float(withf[col].iloc[0])
         T.attrs["gain_pct"] = (b0 - b1) / b0 * 100 if b0 else float("nan")
         log(f"  financial variables: direct error {b0:.3f} with the macro drivers, {b1:.3f} adding the financial "
-            f"variables ({(b0 - b1) / b0 * 100:+.1f}%); financial only {float(alone[col].iloc[0]) if len(alone) else float('nan'):.3f}; "
+            f"variables ({abs(b0 - b1) / b0 * 100:.1f}% {'smaller' if b1 < b0 else 'larger'} error); financial only {float(alone[col].iloc[0]) if len(alone) else float('nan'):.3f}; "
             f"best model without them {float(best[col].iloc[0]):.3f} ({best['model'].iloc[0]})")
     return T
 

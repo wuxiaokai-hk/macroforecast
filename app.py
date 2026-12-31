@@ -455,7 +455,8 @@ def guess_form(col, s):
     return "diff" if hint or (len(v) and v.min() <= 0) else "dlog"
 
 
-def write_system_config(P, name, base_path, targets, links, master=None, lit_first=None, per_target=None):
+def write_system_config(P, name, base_path, targets, links, master=None, lit_first=None, per_target=None,
+                        financial=None):
     """config/<name>_system.yaml: the targets, with every target using your config (base_path) for its settings.
 
     Args:
@@ -465,6 +466,7 @@ def write_system_config(P, name, base_path, targets, links, master=None, lit_fir
         lit_first: the first target's reviewed literature workbook (②).
         per_target: {column: dict(literature=<xlsx or None>, metadata=<file>, same_growth=[...])}, each target's
             own settings from ② (then the master is not needed any more: its rows are already in these files).
+        financial: columns of the target file used as financial variables (each target's benchmark check).
 
     Returns:
         path of the system config.
@@ -508,6 +510,7 @@ def write_system_config(P, name, base_path, targets, links, master=None, lit_fir
                       "base": rel(base_path), "links": links,
                       **({"master": rel(master)} if master and not per_target else {}),
                       **({"source_master": rel(master)} if master and per_target else {}),
+                      **({"financial": list(financial)} if financial else {}),
                       "targets": tl}}
     path = os.path.join(HERE, "config", f"{name}_system.yaml")
     head = ("# System set-up written by the app: the targets below are forecast together (run_system.py).\n"
@@ -1108,6 +1111,13 @@ try:                                          # the page: any error is explained
                             elif len(_picks) > 1:
                                 st.caption(f"System of {len(_picks)} targets. ② and ③ are proposed from the first one "
                                            f"({_picks[0]}); each target's transform is set below.")
+                                S["fin_cols"] = st.multiselect(
+                                    "Financial variables from this file (optional)",
+                                    [c for c in _num if c not in _picks], key="sys_fin_cols",
+                                    help="Your other series (other balances, rates, margins). For every target, three "
+                                         "benchmark models are added: its macro drivers alone, with these, and these "
+                                         "alone, so the results show what they add. They have no scenario paths, so the "
+                                         "recommended models stay macro-only. Pick a few you expect to matter.")
                             else:
                                 st.caption("Pick two or more.")
                         elif len(_num) > 1:
@@ -1687,7 +1697,7 @@ try:                                          # the page: any error is explained
                                 per[r["column"]] = {"literature": lp, "metadata": Q["meta_file"],
                                                     "same_growth": [v for v in sg if v in ids or v in P["base"].columns]}
                         sp = write_system_config(P, name, path, _st, links, master=S.get("sys_master_file"),
-                                                 lit_first=lit_path, per_target=per)
+                                                 lit_first=lit_path, per_target=per, financial=S.get("fin_cols"))
                         S["sys_saved"] = sp
                         st.success(f"Saved the system `{setup.rel(sp)}`")
                 if S.get("saved") == cfg_path and os.path.exists(cfg_path):

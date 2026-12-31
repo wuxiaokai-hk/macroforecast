@@ -309,6 +309,16 @@ def run_chain(scfg, base_cfg, data, out_dir, log=print):
     if len(links_tab):
         links_tab.to_csv(os.path.join(out_dir, "system", "0_target_links.csv"), index=False)
     log("System order: " + " -> ".join(t["name"] for t in targets))
+    # your financial variables (system.financial, or the base config's financial.columns): each target compares
+    # its macro model with and without them (three benchmark models), as a single run does
+    fin_cols = list(scfg.get("financial") or (base_cfg.get("financial") or {}).get("columns") or [])
+    fin_cols = [c for c in fin_cols if c in data.columns]
+    fin_file = None
+    if fin_cols:
+        fin_file = os.path.join(inputs, "financial_variables.csv")
+        data[fin_cols].rename_axis("date").reset_index().assign(date=lambda d: d["date"].astype(str)).to_csv(
+            fin_file, index=False)
+        log(f"System: financial variables for every target's benchmark check: {fin_cols}")
     done, outs = {}, {}
     for t in targets:
         col = t["column"]
@@ -334,6 +344,9 @@ def run_chain(scfg, base_cfg, data, out_dir, log=print):
                                              units=t.get("units") or ("pp" if form == "diff" else None))
         if cons:
             opts.setdefault("data", {})["constructed"] = list(base_cfg["data"].get("constructed") or []) + cons
+        if fin_file:                                   # never the target itself
+            opts["financial"] = {**(opts.get("financial") or {}), "columns": [c for c in fin_cols if c != col],
+                                 "file": fin_file, "date_column": "date"}
         series = s.rename(col)
         series.index = series.index.astype(str)
         src_m = t.get("_master") or scfg.get("_master_path")
@@ -355,7 +368,41 @@ def run_chain(scfg, base_cfg, data, out_dir, log=print):
         outs[t["name"]] = {"results": res, "best": best, "paths": paths, "form": form, "column": col}
         done[t["name"]] = t
         log(f"  {t['name']}: best model {best}")
+    if fin_file:
+        try:
+            financial_summary(targets, out_dir, fin_cols, log)
+        except Exception as e:                        # noqa: BLE001 - a summary, never a reason to stop
+            log(f"  financial variables: summary not written ({type(e).__name__}: {e})")
     return targets, done, outs
+
+
+def financial_summary(targets, out_dir, fin_cols, log=print):
+    """system/9_financial_value.csv: for every target, the direct model's backtest error with its macro drivers
+    alone, adding the financial variables, and with the financial variables alone (from each target's
+    comparison/15_financial_value.csv), and the change the financial variables make."""
+    rows = []
+    for t in targets:
+        f = os.path.join(out_dir, "targets", t["name"], "comparison", "15_financial_value.csv")
+        if not os.path.exists(f) or not os.path.getsize(f):
+            continue
+        T = pd.read_csv(f)
+        if "comparison" not in T or "error" not in T:
+            continue
+        g = dict(zip(T["comparison"], T["error"]))
+        b0, b1 = g.get("Macro drivers, direct (baseline)"), g.get("Macro drivers + financial, direct")
+        rows.append({"target": t["name"], "financial_variables": ", ".join(c for c in fin_cols if c != t["column"]),
+                     "macro_direct": b0, "macro_plus_financial": b1,
+                     "financial_only": g.get("Financial only (own history + financial), direct"),
+                     "best_model_no_financial": g.get("Best model overall (no financial)"),
+                     "change_pct": (b1 - b0) / b0 * 100 if b0 and b1 is not None and b0 == b0 and b1 == b1 else None,
+                     "units": "pp" if t.get("form") == "diff" else "%"})
+    if rows:
+        R = pd.DataFrame(rows)
+        R.to_csv(os.path.join(out_dir, "system", "9_financial_value.csv"), index=False)
+        for r in R.itertuples():
+            if r.change_pct == r.change_pct and r.change_pct is not None:
+                log(f"  financial variables, {r.target}: direct error {r.macro_direct:.3f} -> "
+                    f"{r.macro_plus_financial:.3f}{r.units} ({r.change_pct:+.1f}%)")
 
 
 def series_level(s):

@@ -125,6 +125,11 @@ def flow_system(info):
     at.multiselect(key="target_picks").set_value(["Residential Mortgage Balance", "Deposit Balance",
                                                   "Card Delinquency Rate (%)"]).run()
     problems(at, "targets picked")
+    fin = at.multiselect(key="sys_fin_cols")                 # financial variables: the series that are not targets
+    if "CRE Loans" not in fin.options or "Deposit Balance" in fin.options:
+        raise AssertionError(f"financial-variable choices wrong: {fin.options}")
+    fin.set_value(["CRE Loans"]).run()
+    problems(at, "financial variables picked")
     button(at, "Read the files and propose settings")
     problems(at, "read files")
     button(at, "Save the configuration and check it")
@@ -137,6 +142,8 @@ def flow_system(info):
         raise AssertionError("the system config records no master")
     if len(s["targets"]) != 3:
         raise AssertionError(f"{len(s['targets'])} targets saved")
+    if s.get("financial") != ["CRE Loans"]:
+        raise AssertionError(f"financial variables not saved: {s.get('financial')}")
     check_config(os.path.join(ROOT, "config", "appflow_system.yaml"))
 
 

@@ -1069,6 +1069,12 @@ No future values are needed, so the out-of-sample test stays honest. Three model
 
 `comparison/15_financial_value.csv`, the log and the process story say what the financial variables add: the baseline's error vs. with them, vs. the best model without them. They're benchmarks, so the recommended model (which drives the scenarios) stays macro-only unless `financial.recommend: true`. Pick a few series you expect to matter, not all of them.
 
+**In a system:** choose them in the app's system set-up (the series of the file that are not targets), or under
+`system.financial` in the system config. Every target gets the same three models (never with its own series), and
+`system/9_financial_value.csv` and a slide of the system deck compare, target by target, the error with and without
+them. Where they help a lot, consider making them targets of the system: then they get a forecast in every scenario
+and can drive the other targets.
+
 **Rates between 0 and 100%: probit and logit** (`target.transform: probit | logit`, `src/utils/target.py`)
 
 For a rate such as a default, delinquency, charge-off or loss rate, a utilisation or a market share, the model can work

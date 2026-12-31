@@ -414,3 +414,18 @@ def test_rows_ending_with_a_separator_keep_their_header(tmp_path):
     d = read_table(str(p))
     assert list(d.columns[:3]) == ["date", "loan_balance", "deposit_balance"] and len(d) == 4
     assert list(d["date"]) == ["2020Q1", "2020Q2", "2020Q3", "2020Q4"] and list(d["loan_balance"]) == [101, 102, 103, 104]
+
+
+def test_financial_variables_from_their_own_file(tmp_path):
+    """A system passes each target its financial variables in a separate file (the target's run sees only itself)."""
+    from src.utils.io import load_financial
+    q = pd.period_range("2015Q1", periods=12, freq="Q")
+    pd.DataFrame({"date": q.astype(str), "card": np.linspace(100, 130, 12), "nim": np.linspace(2, 3, 12)}).to_csv(
+        tmp_path / "fin.csv", index=False)
+    cfg = {"financial": {"columns": ["card", "nim", "y"], "file": str(tmp_path / "fin.csv"), "date_column": "date"},
+           "data": {"bank": {"file": "unused.csv", "target_column": "y", "date_column": "x", "sheet": None,
+                             "frequency": "Q"}},
+           "sample": {"hist_end": "2017Q4"}}
+    F = load_financial(cfg, log=lambda *a: None)
+    assert list(F.columns) == ["FIN.card", "FIN.nim"] and len(F) == 12
+    assert abs(F["FIN.nim"].dropna().iloc[0] - 100 * np.log((2 + 1 / 11) / 2)) < 1e-9   # always positive: log growth x100

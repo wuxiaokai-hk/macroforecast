@@ -2390,9 +2390,9 @@
   "changed": "2026-12-29"
  },
  "src.system.run.run_chain": {
-  "hash": "a5b2db2fc977",
+  "hash": "81597932df46",
   "added": "2026-11-04",
-  "changed": "2026-12-30"
+  "changed": "2026-12-31"
  },
  "src.system.run.series_level": {
   "hash": "5d1ea218d0b7",
@@ -4020,9 +4020,9 @@
   "changed": "2026-12-16"
  },
  "src.reporting.system_story.SystemStory": {
-  "hash": "816d47595449",
+  "hash": "eaf714a34188",
   "added": "2026-12-16",
-  "changed": "2026-12-30"
+  "changed": "2026-12-31"
  },
  "src.reporting.system_story.SystemStory.__init__": {
   "hash": "87aaf3b8857f",
@@ -4040,9 +4040,9 @@
   "changed": "2026-12-16"
  },
  "src.reporting.system_story.SystemStory.build": {
-  "hash": "96305563ecb5",
+  "hash": "e7369e7e0b5b",
   "added": "2026-12-16",
-  "changed": "2026-12-30"
+  "changed": "2026-12-31"
  },
  "src.reporting.system_story.SystemStory.e": {
   "hash": "015e84b22dcf",
@@ -4355,14 +4355,14 @@
   "changed": "2026-12-17"
  },
  "src.utils.io.load_financial": {
-  "hash": "dfc2769882a4",
+  "hash": "d83f7f433c12",
   "added": "2026-12-17",
-  "changed": "2026-12-29"
+  "changed": "2026-12-31"
  },
  "run_pipeline.financial_value": {
-  "hash": "9e368eaa0704",
+  "hash": "001812119c27",
   "added": "2026-12-17",
-  "changed": "2026-12-17"
+  "changed": "2026-12-31"
  },
  "src.reporting.process_story.Story.s_financial": {
   "hash": "335655fe3f58",
@@ -4794,57 +4794,17 @@
   "added": "2026-12-30",
   "changed": "2026-12-30"
  },
+ "src.reporting.system_story.SystemStory.s_financial": {
+  "hash": "96821c37390d",
+  "added": "2026-12-31",
+  "changed": "2026-12-31"
+ },
+ "src.system.run.financial_summary": {
+  "hash": "7fb56a7aa7f4",
+  "added": "2026-12-31",
+  "changed": "2026-12-31"
+ },
  "_log": [
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.io._numberish",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.io.read_table",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.io._separator",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.io.parse_quarters",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.io.to_quarters",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.io.drop_undated",
-   "what": "added"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.io.load_bank",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.io.organic_growth",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.io.load_macro",
-   "what": "changed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.io.load_financial",
-   "what": "changed"
-  },
   {
    "date": "2026-12-29",
    "id": "src.utils.preflight._dates",
@@ -6294,6 +6254,56 @@
    "date": "2026-12-30",
    "id": "src.reporting.system_story.SystemStory.s_joint_equations",
    "what": "added"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.system.run.run_chain",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.utils.io.load_financial",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.system_story.SystemStory",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.system_story.SystemStory.build",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.system_story.SystemStory.s_financial",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.system.run.run_chain",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.system.run.financial_summary",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "run_pipeline.financial_value",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.system_story.SystemStory",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.system_story.SystemStory.s_financial",
+   "what": "changed"
   }
  ]
 }

@@ -14,6 +14,9 @@ system:
   master: config/literature_master_example.xlsx   # required: macro names and each target's literature
   date_column: date
   presets: fast              # fast | medium | best | full, for every target
+  # financial: [card_balance, nim]   # optional: other series of the data file (not targets). Every target gets
+                             #   three benchmark models (its macro drivers alone, with these, these alone); the
+                             #   results: system/9_financial_value.csv and a slide of the system deck
   # base: config/my_bank.yaml  # optional: every target starts from your own single-target config (geographies,
                              #   deflator, constructed series, sample, models) instead of a preset; the app writes this.
                              #   Per target: literature: none = no literature models for that target
