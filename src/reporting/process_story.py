@@ -1337,84 +1337,122 @@ class Story:
                  table=tab)
 
     def _fin_kept_short(self):
-        """'applications (at the origin, 1 quarter ahead); deposits (...)' or '' when none was kept."""
-        S = self.finsel
-        if S.empty or "horizons_selected" not in S:
+        """'applications (its growth in 2025Q4 helps 2026Q1); ...' or '' when none was kept."""
+        U = self._fin_uses()
+        if U.empty:
             return ""
+        out = []
+        for v in dict.fromkeys(U.sort_values("t", key=abs, ascending=False)["variable"]):
+            r = U[U["variable"] == v].sort_values("t", key=abs, ascending=False).iloc[0]
+            out.append(f"{v} (its {r.measured} in {r.used} helps {r.target_q})")
+        return "; ".join(out)
+
+    def _fin_uses(self):
+        """One row per (kept financial variable, horizon): the quarter of the variable used, the forecast quarter,
+        the coefficient and t (final fit), read in calendar quarters from the end of the history."""
+        S, Fn = self.finsel, self.finfun
+        if S.empty or Fn.empty or "kept_t" not in Fn:
+            return pd.DataFrame()
+        g = Fn[Fn["model"].astype(str).str.contains(r"drivers \+ financial")]
+        g = g if len(g) else Fn
         w = S[S["model"].astype(str).str.contains(r"drivers \+ financial")]
-        w = (w if len(w) else S)
-        w = w[w["horizons_selected"] > 0]
-        def lag(fl):
-            l = str(fl).split("|")[-1]
-            k = int(l[1:]) if l[1:].isdigit() else 0
-            return "at the origin" if k == 0 else f"{k} quarter{'s' if k > 1 else ''} earlier"
-        return "; ".join(f"{r.variable} ({lag(r.form_lag)}; {r.selected_at_horizons} q ahead)" for r in w.itertuples())
+        w = w if len(w) else S
+        meas = dict(zip(w["variable"], w["measured_as"])) if "measured_as" in w else {}
+        end = pd.Period(str(self.cfg["sample"]["hist_end"]), freq="Q")
+        form = str(getattr(self.ctx, "target_form", "dlog"))
+        rows = []
+        for r in g.itertuples():
+            kt = {c.split(":")[0]: float(c.split(":")[1]) for c in str(r.kept_t).split(", ") if ":" in c}
+            kb = {c.split(":")[0]: float(c.split(":")[1]) for c in str(getattr(r, "kept_b", "")).split(", ") if ":" in c}
+            for c, t in kt.items():
+                v, _, lag = c.split("|")
+                lag = int(lag[1:])
+                b = kb.get(c, np.nan)
+                eff = b * 100 if form == "dlog" else b          # the target's change in pp
+                rows.append({"variable": v, "horizon": int(r.horizon), "lag": lag, "used": str(end - lag),
+                             "target_q": str(end + int(r.horizon)), "coef": b, "effect_pp": eff, "t": t,
+                             "measured": meas.get(v, "") or "growth"})
+        return pd.DataFrame(rows)
 
     def s_fin_kept(self):
-        """The financial variables kept, unmissable: a variable x horizon grid and a table."""
-        S, Fn = self.finsel, self.finfun
-        if S.empty or "horizons_selected" not in S or Fn.empty or "kept_t" not in Fn:
+        """The financial variables kept, in calendar quarters: which quarter of each variable helps forecast which
+        quarter of the target, and by how much."""
+        S = self.finsel
+        if S.empty or "horizons_selected" not in S:
             return
-        fs = self.cfg.get("financial") or {}
-        if not fs.get("select", True):
+        if not (self.cfg.get("financial") or {}).get("select", True):
             return
         w = S[S["model"].astype(str).str.contains(r"drivers \+ financial")]
         w = w if len(w) else S
-        g = Fn[Fn["model"].astype(str).str.contains(r"drivers \+ financial")]
-        g = g if len(g) else Fn
-        V = list(w["variable"])
-        H = list(g["horizon"].astype(int))
-        M = np.zeros((len(V), len(H)))
-        lab = [["" for _ in H] for _ in V]
-        for j, r in enumerate(g.itertuples()):
-            kt = {c.split(":")[0]: float(c.split(":")[1]) for c in str(r.kept_t).split(", ") if ":" in c}
-            ps = {x.strip() for x in str(getattr(r, "passed_screen", "")).split(",") if x.strip()}
-            for i, v in enumerate(V):
-                hit = [(k, t) for k, t in kt.items() if k.split("|")[0] == v]
-                if hit:
-                    M[i, j] = 2
-                    k, t = hit[0]
-                    lab[i][j] = f"L{k.split('|L')[-1]}\n{t:+.1f}"
-                elif v in ps:
-                    M[i, j] = 1
-        kept = w[w["horizons_selected"] > 0]
-        f, ax, p = self.fig("financial_kept", 8, 0.55 * len(V) + 1.6)
-        from matplotlib.colors import ListedColormap
-        ax.imshow(M, cmap=ListedColormap(["#EEF1F4", "#C9DCE6", C["green"]]), vmin=0, vmax=2, aspect="auto")
+        U = self._fin_uses()
+        left = w.loc[w["horizons_selected"] == 0, "variable"].tolist()
+        end = pd.Period(str(self.cfg["sample"]["hist_end"]), freq="Q")
+        tname = str(self.TARGET)
+        form = str(getattr(self.ctx, "target_form", "dlog"))
+        what_t = "growth" if form == "dlog" else "change"
+        if U.empty:
+            self.add(self.FIN, "None of your financial variables helps the forecast",
+                     f"Tested: {', '.join(w['variable'])}. None is significant at any horizon once the macro drivers and "
+                     f"the {tname}'s own past are in the equation.",
+                     result=["They are left out of every horizon's equation, so the financial models equal the macro "
+                             "model."])
+            return
+        kept = list(dict.fromkeys(U.sort_values("t", key=abs, ascending=False)["variable"]))
+
+        def unit(m):
+            return "1% faster growth" if m == "growth" else "a 1-unit larger change"
+
+        bullets = []
+        for v in kept:
+            u = U[U["variable"] == v].sort_values("t", key=abs, ascending=False)
+            r = u.iloc[0]
+            also = u.iloc[1:]
+            bullets.append(f"{v}: its {r.measured} in {r.used} helps forecast the {tname} {what_t} in {r.target_q} "
+                           f"({r.horizon} quarter{'s' if r.horizon > 1 else ''} ahead): {unit(r.measured)} goes with "
+                           f"{r.effect_pp:+.2f} pp {what_t} (t = {r.t:.1f})."
+                           + (f" Also used {len(also)} other horizon(s)." if len(also) else ""))
+        # timeline: history on the left, forecast quarters on the right; arrows from the quarter used to the quarter
+        # it helps forecast
+        H = int(self.H)
+        lo = -max(4, int(U["lag"].max()) + 1)
+        f, ax, p = self.fig("financial_timeline", 9.5, 0.75 * len(kept) + 1.6)
+        ax.axvspan(lo - 0.5, 0.5, color="#EEF1F4", zorder=0)
+        ax.axvline(0.5, color=C["ink"], lw=1)
+        ax.text(0.45, len(kept) - 0.35, f"data end {end}  ", ha="right", va="bottom", fontsize=8, color=C["ink"])
+        ax.text(0.6, len(kept) - 0.35, "  forecast", ha="left", va="bottom", fontsize=8, color=C["ink"])
+        for i, v in enumerate(kept[::-1]):
+            u = U[U["variable"] == v]
+            for r in u.itertuples():
+                x0, x1 = -r.lag, r.horizon
+                col = C["green"] if r.effect_pp > 0 else C["red"]
+                ax.annotate("", xy=(x1, i), xytext=(x0, i), arrowprops=dict(arrowstyle="->", color=col, lw=1.4,
+                                                                          connectionstyle="arc3,rad=-0.25"))
+                ax.plot([x0], [i], "o", color=C["ink"], ms=7, zorder=3)
+                ax.plot([x1], [i], "s", color=col, ms=7, zorder=3)
+                ax.text(x1, i - 0.32, f"{r.effect_pp:+.2f}", ha="center", va="top", fontsize=7.5, color=col)
+        ticks = list(range(lo, H + 1))
+        ax.set_xticks(ticks)
+        ax.set_xticklabels([str(end + k)[2:] if k % 2 == 0 or len(ticks) < 14 else "" for k in ticks], fontsize=7.5)
+        ax.set_yticks(range(len(kept)))
+        ax.set_yticklabels(kept[::-1], fontsize=9.5)
+        ax.set_ylim(-0.8, len(kept) - 0.2)
+        ax.set_xlim(lo - 0.5, H + 0.5)
         ax.grid(False)
-        ax.set_xticks(range(len(H)))
-        ax.set_xticklabels([str(h) for h in H], fontsize=9)
-        ax.set_yticks(range(len(V)))
-        ax.set_yticklabels(V, fontsize=9.5)
-        ax.set_xlabel("quarters ahead", fontsize=9)
-        for i in range(len(V)):
-            for j in range(len(H)):
-                if lab[i][j]:
-                    ax.text(j, i, lab[i][j], ha="center", va="center", fontsize=7.5, color="white", fontweight="bold")
-        ax.set_title("green: kept (lag, t together)   light blue: passed the screen only   grey: not significant",
-                     loc="left", fontsize=8.5)
-        T = pd.DataFrame({"Variable": w["variable"],
-                          "Kept": ["yes" if n > 0 else "no" for n in w["horizons_selected"]],
-                          "Quarters ahead": [h if n > 0 else "-" for h, n in zip(w["selected_at_horizons"],
-                                                                                  w["horizons_selected"])],
-                          "Lag": [str(fl).split("|")[-1].replace("L", "") if n > 0 else "-"
-                                  for fl, n in zip(w["form_lag"], w["horizons_selected"])],
-                          "|t| together": [f"{v:.1f}" if v == v else "-" for v in w["median_abs_t_joint"]]})
-        head = (f"Financial variables kept: {', '.join(kept['variable'])}" if len(kept) else
-                "No financial variable is significant at any horizon")
-        self.add(self.FIN, head,
-                 f"{len(kept)} of {len(w)} candidates carry information beyond the macro drivers"
-                 + (f"; left out: {', '.join(w.loc[w['horizons_selected'] == 0, 'variable'])}."
-                    if (w["horizons_selected"] == 0).any() else "."),
-                 result=[f"{r.variable}: kept {r.selected_at_horizons} quarter(s) ahead, "
-                         + ("at the forecast origin" if str(r.form_lag).endswith("L0") else
-                            f"{str(r.form_lag).split('L')[-1]} quarter(s) before the origin")
-                         + (f" (|t| {r.median_abs_t_joint:.1f})" if r.median_abs_t_joint == r.median_abs_t_joint else "")
-                         + "." for r in kept.itertuples()][:4]
-                        + ["Selected like the macro drivers for each horizon: screen, best lag, clusters, all "
-                           "significant together."],
-                 read="Each cell is one horizon's equation. The lag is quarters before the forecast origin; t is the "
-                      "robust (Newey-West) t-value in the joint equation.",
+        ax.set_title(f"dot: the quarter of the variable used   square: the {tname} quarter it helps forecast "
+                     f"(effect in pp of {what_t})", loc="left", fontsize=8.5)
+        T = pd.DataFrame({"Variable": U["variable"], f"Its {U['measured'].iloc[0]} in": U["used"],
+                          f"Forecasts {what_t} in": [f"{q} ({h}q ahead)" for q, h in zip(U["target_q"], U["horizon"])],
+                          "Effect": [f"{e:+.2f} pp per {('1%' if m == 'growth' else '1 unit')}"
+                                     for e, m in zip(U["effect_pp"], U["measured"])],
+                          "t": [f"{t:.1f}" for t in U["t"]]}).sort_values(["Variable", f"Forecasts {what_t} in"]).head(12)
+        self.add(self.FIN, f"Financial variables that help: {', '.join(kept)}",
+                 f"{len(kept)} of {len(w)} tested add information beyond the macro drivers"
+                 + (f"; not used: {', '.join(left)}." if left else "."),
+                 result=bullets[:4],
+                 read=f"Read each line from the dot to the square: the variable's {what_t} in the dot's quarter (known "
+                      f"when forecasting, so no guess of its future is needed) helps forecast the {tname} in the square's "
+                      "quarter. 'Lag' = quarters between the dot and the data end; green = higher value, higher "
+                      f"{what_t}; red = lower.",
                  chart=self.save(f, p), table=T)
 
     def _fin_selected(self, cols):

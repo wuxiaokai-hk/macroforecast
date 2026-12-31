@@ -5,7 +5,7 @@
   "changed": "2026-12-29"
  },
  "run_pipeline.run": {
-  "hash": "d3950e55ce68",
+  "hash": "7c8b73c62a3e",
   "added": "",
   "changed": "2026-12-31"
  },
@@ -2760,7 +2760,7 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story": {
-  "hash": "1b8c8d3954ac",
+  "hash": "1d471e4c8c6f",
   "added": "2026-11-18",
   "changed": "2026-12-31"
  },
@@ -2830,7 +2830,7 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story.s_overview": {
-  "hash": "ac158a077936",
+  "hash": "39e381e9f0b3",
   "added": "2026-11-18",
   "changed": "2026-12-31"
  },
@@ -4320,7 +4320,7 @@
   "changed": "2026-12-16"
  },
  "src.models.financial.DirectFinancial": {
-  "hash": "47de118854a7",
+  "hash": "92b4fa4e4ea3",
   "added": "2026-12-17",
   "changed": "2026-12-31"
  },
@@ -4355,7 +4355,7 @@
   "changed": "2026-12-31"
  },
  "src.utils.io.load_financial": {
-  "hash": "d83f7f433c12",
+  "hash": "3565883ec833",
   "added": "2026-12-17",
   "changed": "2026-12-31"
  },
@@ -4805,7 +4805,7 @@
   "changed": "2026-12-31"
  },
  "run_pipeline.financial_selection": {
-  "hash": "8be806b8f1be",
+  "hash": "95e8c156b698",
   "added": "2026-12-31",
   "changed": "2026-12-31"
  },
@@ -4845,7 +4845,7 @@
   "changed": "2026-12-31"
  },
  "src.models.financial.DirectFinancial.funnel_table": {
-  "hash": "9124729bb017",
+  "hash": "46485ca2bc46",
   "added": "2026-12-31",
   "changed": "2026-12-31"
  },
@@ -4880,12 +4880,12 @@
   "changed": "2026-12-31"
  },
  "src.reporting.process_story.Story._fin_kept_short": {
-  "hash": "0ac154705f82",
+  "hash": "37e1bae1dacd",
   "added": "2026-12-31",
   "changed": "2026-12-31"
  },
  "src.reporting.process_story.Story.s_fin_kept": {
-  "hash": "c57bb2b77c39",
+  "hash": "849c6583b63d",
   "added": "2026-12-31",
   "changed": "2026-12-31"
  },
@@ -4895,66 +4895,16 @@
   "changed": "2026-12-31"
  },
  "src.reporting.process_story.Story.s_expert": {
-  "hash": "0c3fbe6c327e",
+  "hash": "3bcba80cf9a1",
+  "added": "2026-12-31",
+  "changed": "2026-12-31"
+ },
+ "src.reporting.process_story.Story._fin_uses": {
+  "hash": "dd01d1b3dba1",
   "added": "2026-12-31",
   "changed": "2026-12-31"
  },
  "_log": [
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.trace.start",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.trace.finish",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "tools.trace_to_html.build",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "tools.trace_to_html.main",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.reporting.story.fmt",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.reporting.story.tbl",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.reporting.story.step",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.reporting.story._pick_follow",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.reporting.story.build",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.reporting.story._model_steps",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.reporting.story.build_oos",
-   "what": "removed"
-  },
   {
    "date": "2026-12-29",
    "id": "src.utils.trace.add_story",
@@ -6398,6 +6348,61 @@
   {
    "date": "2026-12-31",
    "id": "src.selection.scorecard.score",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "run_pipeline.financial_selection",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "run_pipeline.run",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.models.financial.DirectFinancial",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.models.financial.DirectFinancial.funnel_table",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story.s_overview",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story._fin_kept_short",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story._fin_uses",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story.s_fin_kept",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story.s_expert",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.utils.io.load_financial",
    "what": "changed"
   }
  ]

@@ -183,6 +183,8 @@ class DirectFinancial:
             scr = sorted({c.split("|")[0] for c, t in self.screen_t.get(h, {}).items() if abs(t) >= crit})
             rows.append({"horizon": h, **f, "kept": ", ".join(self.selected.get(h, [])),
                          "kept_t": ", ".join(f"{c}:{t:.2f}" for c, t in self.joint_t.get(h, {}).items()),
+                         "kept_b": ", ".join(f"{c}:{float(self.eq[h][0][c]):.6g}" for c in self.selected.get(h, [])
+                                             if h in self.eq and c in self.eq[h][0]),
                          "passed_screen": ", ".join(scr)})
         return pd.DataFrame(rows)
 

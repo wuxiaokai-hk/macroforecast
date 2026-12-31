@@ -642,7 +642,7 @@ def load_financial(cfg, log=print):
     miss = [c for c in cols if c not in df.columns]
     if miss:
         log(f"  financial variables not in the bank file, left out: {miss}")
-    out = {}
+    out, measured = {}, {}
     df = drop_undated(df, dcol, "bank file", log)
     q = to_quarters(df[dcol])
     for c in [c for c in cols if c in df.columns]:
@@ -651,10 +651,13 @@ def load_financial(cfg, log=print):
             else v[~v.index.duplicated(keep="last")]
         v = v.sort_index().loc[:pd.Period(cfg["sample"]["hist_end"], freq="Q")]
         pos = v.dropna()
-        out[f"FIN.{c}"] = (np.log(v).diff() * 100) if len(pos) and (pos > 0).all() else v.diff()
+        grow = bool(len(pos) and (pos > 0).all())
+        out[f"FIN.{c}"] = (np.log(v).diff() * 100) if grow else v.diff()
+        measured[f"FIN.{c}"] = "growth" if grow else "change"
     F = pd.DataFrame(out)
     if len(F.columns):
         log(f"  financial variables (their values at each forecast origin, direct forecasts): {list(F.columns)}")
+    F.attrs["measured"] = measured                      # 'growth' (log growth x100) or 'change' per column
     return F
 
 

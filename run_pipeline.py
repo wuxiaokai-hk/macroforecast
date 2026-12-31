@@ -84,7 +84,7 @@ def financial_value(comp, cfg, log=print):
     return T
 
 
-def financial_selection(all_fitted, cfg, out, log=print):
+def financial_selection(all_fitted, cfg, out, log=print, ctx=None):
     """comparison/15b_financial_selection.csv (per variable: kept at which horizons, in which form and lag) and
     15c_financial_funnel.csv (per horizon: candidates -> screen -> best form -> clusters -> significant together),
     from the final fit on the whole sample."""
@@ -101,11 +101,13 @@ def financial_selection(all_fitted, cfg, out, log=print):
     if not rows:
         return None
     S = pd.concat(rows, ignore_index=True)
+    meas = (getattr(getattr(ctx, "financial", None), "attrs", {}) or {}).get("measured", {}) if ctx is not None else {}
+    S["measured_as"] = S["variable"].map(lambda v: meas.get(v, ""))
     S["variable"] = S["variable"].astype(str).str.replace("FIN.", "", regex=False)
     tabs = {"15b_financial_selection": S}
     if fun:
         Fn = pd.concat(fun, ignore_index=True)
-        for c in ("kept", "kept_t", "passed_screen"):
+        for c in ("kept", "kept_t", "kept_b", "passed_screen"):
             if c in Fn:
                 Fn[c] = Fn[c].fillna("").astype(str).str.replace("FIN.", "", regex=False)
         tabs["15c_financial_funnel"] = Fn
@@ -387,7 +389,7 @@ def run(cfg, args):
                 all_fitted[k] = pickle.loads(v["fitted"])
             except Exception:
                 pass
-    safe.step("financial-variable selection", lambda: financial_selection(all_fitted, cfg, out, log), log)
+    safe.step("financial-variable selection", lambda: financial_selection(all_fitted, cfg, out, log, ctx), log)
     if (cfg.get("impact") or {}).get("enabled", True):
         log("\nHow the economy affects the target (impact/) ...")
         try:
