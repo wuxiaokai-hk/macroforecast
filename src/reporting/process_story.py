@@ -219,6 +219,7 @@ class Story:
         self.dneeds = R("comparison", "14_data_needs.csv")
         self.finval = R("comparison", "15_financial_value.csv")
         self.finsel = R("comparison", "15b_financial_selection.csv")
+        self.finfun = R("comparison", "15c_financial_funnel.csv")
         self.forms = R("common", "stationarity_tests.csv")
         self.a1, self.a2, self.a3, self.a4, self.a5, self.a6 = (R("screen_first", f) for f in (
             "A1_screen_all.csv", "A2_screen_best_per_variable.csv", "A3_clusters.csv", "A4_shortlist.csv",
@@ -1165,14 +1166,13 @@ class Story:
                  result=self._fin_selected(cols) + [
                          f"Direct, macro drivers: {b0.error:.3f}%; adding the financial variables: {b1.error:.3f}%."
                          if b0 and b1 else "",
-                         f"Financial variables without macro drivers: {al.error:.3f}%." if al else "",
                          f"Best model without them: {best.model} ({best.error:.3f}%)" +
                          (": still more accurate than the direct model with them." if b1 and best.error < b1.error
                           else ": the direct model with them beats it." if b1 else ".") if best else ""],
                  table=tab)
 
     def _fin_selected(self, cols):
-        """Bullets: which financial variables were selected (screen by |t|, then BIC), and which left out."""
+        """Bullets: how the financial variables were selected (like the macro drivers), which were kept."""
         S = self.finsel
         names = [str(c).replace("FIN.", "") for c in cols]
         if S.empty or "variable" not in S:
@@ -1182,11 +1182,24 @@ class Story:
         fs = self.cfg.get("financial") or {}
         if not fs.get("select", True):
             return [f"All used (no selection): {', '.join(names)}."]
+        out = []
+        Fn = self.finfun
+        if not Fn.empty and "candidates" in Fn:
+            g = Fn[Fn["model"].astype(str).str.contains(r"drivers \+ financial")]
+            g = g if len(g) else Fn
+            r = g.iloc[0]
+            out.append(f"Selected like the macro drivers, per horizon. 1 quarter ahead: {int(r.candidates)} candidates "
+                       f"-> {int(r.screened)} pass the screen -> {int(r.best_form)} best lag -> {int(r.clustered)} "
+                       f"after clusters -> {int(r.significant)} significant together.")
+
+        def plain(fl):
+            f, l = (str(fl).split("|") + ["L0"])[:2]
+            lag = int(l[1:]) if l[1:].isdigit() else 0
+            return (("change over 4 quarters" if f == "yoy" else "quarterly change")
+                    + (", at the origin" if lag == 0 else f", {lag} quarter{'s' if lag > 1 else ''} earlier"))
         used = w[w["horizons_selected"] > 0]
-        out = [f"Selected from {len(w)} candidates (each kept only if |t| >= {float(fs.get('min_t', 1.96)):g} "
-               f"alone, then by BIC, at most {int(fs.get('max_selected', 3))} per horizon): "
-               + (", ".join(f"{r.variable} (horizons {r.selected_at_horizons})" for r in used.itertuples())
-                  if len(used) else "none") + "."]
+        out.append("Kept: " + ("; ".join(f"{r.variable} ({plain(r.form_lag)}; horizons {r.selected_at_horizons})"
+                                         for r in used.itertuples()) if len(used) else "none") + ".")
         lo = w.loc[w["horizons_selected"] == 0, "variable"].tolist()
         if lo:
             out.append(f"Left out at every horizon: {', '.join(lo)}.")

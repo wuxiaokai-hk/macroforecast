@@ -1064,13 +1064,23 @@ Your other series (other balances, rates, flows) may carry more information than
 
 No future values are needed, so the out-of-sample test stays honest.
 
-They are **selected, not all used** (`financial.select: true`, the default), for each horizon and on each
-estimation window only, so the backtest stays honest: each candidate is first added alone to the equation (with
-the target's change, the macro drivers and the dummies) and kept if |t| >= `financial.min_t` (1.96); then, among
-those kept, forward selection by BIC adds the one that lowers the BIC most, then the next, while the BIC falls, up
-to `financial.max_selected` (3). A horizon where none is selected uses the macro drivers only.
-`comparison/15b_financial_selection.csv`, the log and the process story say which were selected at which horizons
-and which were left out. `financial.select: false` uses all of them.
+They are **selected the way the macro drivers are** (`financial.select: true`, the default), for each horizon and
+on each estimation window only, so the backtest stays honest:
+1. **candidates:** each variable's quarterly change (`financial.forms: [chg]`; `yoy`, the change over four
+   quarters, can be added) at lags 0 to `financial.max_lag` (4) before the forecast origin;
+2. **screen:** each candidate alone in the equation (with the target's change, the macro drivers and the
+   dummies), Newey-West t, kept if p <= `financial.screen_p` (0.05) for the variable as a whole (its lags share the
+   5%, `financial.per_variable`), so a variable with nothing to add rarely gets through by luck;
+3. **best form:** per variable, the lag (and form) with the largest |t|;
+4. **clusters:** of two survivors correlated above `financial.cluster_corr` (0.75), the stronger;
+5. **significant together:** all survivors in one equation; the weakest is dropped while any |t| <
+   `financial.t_min` (1.96). Every variable that stays significant is kept (`financial.max_selected` caps it).
+
+In the one-off quarters (`sample.dummy_quarters`), where the target has a dummy, the financial variables get their
+median, so a few extreme quarters do not decide what is kept. A horizon where none is kept uses the macro drivers
+only. `comparison/15b_financial_selection.csv` (per variable: kept at which horizons, at which lag),
+`15c_financial_funnel.csv` (per horizon: candidates, screened, best form, clusters, significant), the log and the
+process story show the result. `financial.select: false` uses all of them as they are.
 
 Three models make the comparison:
 - **Direct: <approach> drivers:** the macro drivers in direct form, the baseline.

@@ -432,15 +432,29 @@ def test_financial_variables_from_their_own_file(tmp_path):
 
 
 def test_financial_variables_are_selected_not_all_used():
-    """Noise series are left out; a series that leads the target is kept (screen by |t|, then BIC)."""
+    """Selected like the macro drivers: noise is left out; a series that leads the target is kept, at its lag; and
+    every one that is significant together is kept (no cap)."""
     from src.models.financial import DirectFinancial
     rng = np.random.default_rng(0)
-    n = 80
-    lead = rng.normal(0, 1, n)
-    y = np.r_[0.0, 0.8 * lead[:-1]] + rng.normal(0, 0.3, n)        # y(t+1) depends on lead(t)
+    n = 90
+    lead, lag2 = rng.normal(0, 1, n), rng.normal(0, 1, n)
+    y = np.r_[0.0, 0.8 * lead[:-1]] + np.r_[0.0, 0.0, 0.0, 0.6 * lag2[:-3]] + rng.normal(0, 0.3, n)
     q = pd.period_range("2000Q1", periods=n, freq="Q")
-    P = pd.DataFrame({"y": y, "FIN.lead": lead, **{f"FIN.noise{i}": rng.normal(0, 1, n) for i in range(4)}}, index=q)
-    m = DirectFinancial("t", [], [c for c in P.columns if c.startswith("FIN.")], 2).fit(P, q[0], q[-1])
-    assert m.selected[1] == ["FIN.lead"]
-    allm = DirectFinancial("t", [], [c for c in P.columns if c.startswith("FIN.")], 2, select=False).fit(P, q[0], q[-1])
-    assert len(allm.eq[1][0]) == 2 + 5                              # const, own change, all five
+    fin = pd.DataFrame({"FIN.lead": lead, "FIN.lag2": lag2, **{f"FIN.noise{i}": rng.normal(0, 1, n) for i in range(4)}},
+                       index=q)
+
+    def panel(m):
+        P = pd.DataFrame({"y": y}, index=q)
+        for c in m.fin:
+            form = {"chg": fin[c], "yoy": fin[c].rolling(4).sum()}
+            for f in m.forms:
+                for l in range(m.max_lag + 1):
+                    P[f"{c}|{f}|L{l}"] = form[f].shift(l)
+        return P
+    m = DirectFinancial("t", [], list(fin.columns), 2, forms=("chg", "yoy"))
+    m.fit(panel(m), q[5], q[-1])
+    assert sorted(m.selected[1]) == ["FIN.lag2|chg|L2", "FIN.lead|chg|L0"], m.selected[1]
+    assert m.funnel[1]["candidates"] == 6 * 2 * 5 and m.funnel[1]["significant"] == 2
+    allm = DirectFinancial("t", [], list(fin.columns), 2, select=False)
+    allm.fit(panel(allm), q[5], q[-1])
+    assert len(allm.eq[1][0]) == 2 + 6                              # const, own change, all six as they are

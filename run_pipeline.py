@@ -85,19 +85,29 @@ def financial_value(comp, cfg, log=print):
 
 
 def financial_selection(all_fitted, cfg, out, log=print):
-    """comparison/15b_financial_selection.csv: which financial variables the direct models selected, at which
-    horizons (the final fit on the whole sample), and which were left out."""
-    rows = []
+    """comparison/15b_financial_selection.csv (per variable: kept at which horizons, in which form and lag) and
+    15c_financial_funnel.csv (per horizon: candidates -> screen -> best form -> clusters -> significant together),
+    from the final fit on the whole sample."""
+    rows, fun = [], []
     for k, m in all_fitted.items():
         if getattr(m, "family", "") == "Financial (direct)" and getattr(m, "fin", None) and hasattr(m, "selection"):
             T = m.selection()
             T.insert(0, "model", k)
             rows.append(T)
+            if hasattr(m, "funnel_table"):
+                Fn = m.funnel_table()
+                Fn.insert(0, "model", k)
+                fun.append(Fn)
     if not rows:
         return None
     S = pd.concat(rows, ignore_index=True)
     S["variable"] = S["variable"].astype(str).str.replace("FIN.", "", regex=False)
-    report.write_tables(os.path.join(out, "comparison"), {"15b_financial_selection": S})
+    tabs = {"15b_financial_selection": S}
+    if fun:
+        Fn = pd.concat(fun, ignore_index=True)
+        Fn["kept"] = Fn["kept"].astype(str).str.replace("FIN.", "", regex=False)
+        tabs["15c_financial_funnel"] = Fn
+    report.write_tables(os.path.join(out, "comparison"), tabs)
     fsel = cfg.get("financial") or {}
     w = S[S["model"].str.contains(r"drivers \+ financial")]
     w = w if len(w) else S
@@ -105,9 +115,11 @@ def financial_selection(all_fitted, cfg, out, log=print):
     if not fsel.get("select", True):
         log(f"  financial variables: all used (financial.select: false): {list(w['variable'])}")
     else:
-        log(f"  financial variables selected (|t| >= {float(fsel.get('min_t', 1.96)):g}, then BIC, at most "
-            f"{int(fsel.get('max_selected', 3))} per horizon): "
-            + (", ".join(f"{r.variable} (horizons {r.selected_at_horizons})" for r in used.itertuples()) or "none")
+        log("  financial variables selected like the macro drivers (screen p <= "
+            f"{float(fsel.get('screen_p', 0.05)):g}, best form, clusters, all significant together at |t| >= "
+            f"{float(fsel.get('t_min', 1.96)):g}): "
+            + (", ".join(f"{r.variable} ({r.form_lag}, horizons {r.selected_at_horizons})" for r in used.itertuples())
+               or "none")
             + (f"; left out: {', '.join(w.loc[w['horizons_selected'] == 0, 'variable'])}"
                if (w["horizons_selected"] == 0).any() else ""))
     return S

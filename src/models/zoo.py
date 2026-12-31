@@ -296,8 +296,11 @@ def build(cfg, ctx, sel, log=print):
         if fin is not None and len(fin.columns):            # your other series: what they add (direct forecasts)
             from .financial import DirectFinancial
             fcfg = cfg.get("financial") or {}
-            fsel = {"select": fcfg.get("select", True), "max_selected": fcfg.get("max_selected", 3),
-                    "min_t": fcfg.get("min_t", 1.96)}
+            fsel = {"select": fcfg.get("select", True), "max_selected": fcfg.get("max_selected"),
+                    "screen_p": fcfg.get("screen_p", 0.05), "t_min": fcfg.get("t_min", 1.96),
+                    "cluster_corr": fcfg.get("cluster_corr", 0.75), "forms": fcfg.get("forms") or ["chg"],
+                    "max_lag": fcfg.get("max_lag", (cfg.get("features") or {}).get("max_lag", 4)),
+                    "per_variable": fcfg.get("per_variable", True)}
             Hf = int(cfg["sample"]["horizon"])
             fcols = list(fin.columns)
             tag = "screen first" if sel.get("screen_first") else ("elastic net first" if sel.get("en_first") else "")

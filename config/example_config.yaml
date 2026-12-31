@@ -257,9 +257,15 @@ en_first:                           # Elastic Net -> group correlated picks -> s
 financial:                        # your other series in the bank file: what do they add? (src/models/financial.py)
   columns: []                     # e.g. [mortgage_rate, deposit_balance]: used only at the forecast origin (direct
                                   #   forecasts, one regression per horizon) in three benchmark models
-  select: true                    # pick among them per horizon (|t| >= min_t alone, then BIC); false = use all
-  max_selected: 3                 # at most this many per horizon
-  min_t: 1.96                     # the screen
+  select: true                    # selected like the macro drivers, per horizon (false = all, as they are):
+  forms: [chg]                    #   candidates: quarterly change (add yoy, the change over 4 quarters: it is
+                                  #   persistent and lets more noise through), at lags 0..max_lag before the origin
+  max_lag: 4
+  screen_p: 0.05                  #   screen: each alone, Newey-West t, kept if p <= screen_p
+  per_variable: true              #   ... for the variable as a whole (its forms and lags share the 5%)
+  cluster_corr: 0.75              #   best form per variable; of two correlated above this, the stronger
+  t_min: 1.96                     #   all left in one equation; the weakest dropped while any |t| < t_min
+  max_selected: null              #   null = keep all that are significant; a number caps it
   recommend: false                # true: they may be recommended (they have no scenario paths)
 
 data_needs:                       # is each model's smallest training sample big enough? (src/models/data_needs.py)

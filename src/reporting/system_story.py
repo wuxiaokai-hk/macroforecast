@@ -309,7 +309,7 @@ class SystemStory:
             "Financial only": [f"{v:.3f}{u}" if v == v else "-" for v, u in zip(F["financial_only"], F["units"])],
             "Change": [f"{v:+.1f}%" if v == v else "-" for v in ch]})
         if "selected" in F:
-            tab.insert(1, "Selected", F["selected"].fillna("").astype(str).str.replace(r" \(h [^)]*\)", "", regex=True))
+            tab.insert(1, "Selected", F["selected"].fillna("").astype(str).str.replace(r" \([^)]*\)", "", regex=True))
         f, ax, p = self.fig("system_financial_value", 8, 0.9 + 0.3 * len(F))
         y = np.arange(len(F))
         ax.barh(y, ch.fillna(0).values, color=[C["green"] if v < -2 else C["red"] if v > 2 else C["grey"]
@@ -323,7 +323,8 @@ class SystemStory:
                  "Each target's direct model with and without your financial variables: the difference is what they "
                  "add beyond the macro data.",
                  what=[f"Financial variables: {', '.join(cols)} (never a target's own series); for each target "
-                       "and horizon only those that pass a screen (|t| >= 1.96) and lower the BIC are used.",
+                       "and horizon they are selected like the macro drivers (screen, best form, clusters) and all that "
+                       "are significant together are kept.",
                        "For every target, three benchmark models: its macro drivers alone, with the financial "
                        "variables, and the financial variables alone (one regression per horizon, the financial "
                        "variables' values at the forecast origin, so the backtest is honest)."],
