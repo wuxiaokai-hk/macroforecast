@@ -294,7 +294,7 @@ class Story:
         for f in (self.s_title, self.s_question, self.s_impact_headline, self.s_overview, self.s_target, self.s_zeros, self.s_events, self.s_macro,
                   self.s_signs, self.s_literature, self.s_transforms, self.s_stationarity, self.s_lags,
                   self.s_funnel, self.s_screen, self.s_bestform, self.s_clusters, self.s_shortlist, self.s_en,
-                  self.s_stability, self.s_focus, self.s_search_rules, self.s_search_rank, self.s_search_pick, self.s_families, self.s_twins,
+                  self.s_stability, self.s_focus, self.s_search_rules, self.s_search_rank, self.s_search_pick, self.s_families, self.s_ardl_family, self.s_long_run, self.s_bounds, self.s_twins,
                   self.s_backtest_design, self.s_one_origin, self.s_all_origins, self.s_leaderboard, self.s_data_needs,
                   self.s_by_horizon, self.s_oos_design, self.s_oos_gap, self.s_oos_vintages, self.s_driver_stability, self.s_holdout,
                   self.s_financial,
@@ -915,7 +915,7 @@ class Story:
         M = self.mlist.copy()
         fams = [f for f in FAM_ORDER if f in set(M["family"])] + sorted(set(M["family"]) - set(FAM_ORDER))
         DESC = {"Benchmark": "Naive rules any model must beat: last quarter's growth carried forward (AR(1)), or average growth.",
-                "Data-driven": "The models whose drivers were chosen from the data in the previous steps (one per approach).",
+                "Data-driven": "ARDL models whose drivers were chosen from the data in the previous steps (one per approach).",
                 "Literature": "Published specifications rebuilt with our series; drivers and lags fixed by the source.",
                 "Hybrid": "Theory and data combined: the literature core plus data-chosen drivers, or averages of the two.",
                 "Auto ARDL": "Lag lengths chosen automatically by information criterion (as in EViews' automatic ARDL).",
@@ -934,6 +934,169 @@ class Story:
                  why=["A model can only be called good relative to the alternatives. Benchmarks show whether the drivers "
                       "add anything at all; machine learning and regime models show whether a more flexible form would "
                       "be worth its loss of transparency."],
+                 table=T)
+
+    # ------------------------------------------------------------------- the ARDL and long-run models
+    @staticmethod
+    def _ardl_kind(name, family):
+        n = str(name)
+        if "error-correction" in n or "long run + data short run" in n:
+            return "Error-correction: long run + short run"
+        if n.startswith("Auto-ARDL in levels"):
+            return "ARDL in levels, lags by criterion (bounds test)"
+        if n.startswith("Auto-ARDL"):
+            return "ARDL, lags chosen by criterion"
+        if family == "Data-driven":
+            return "ARDL, drivers chosen from the data"
+        if family == "Literature":
+            return "ARDL, specification from the literature"
+        if family == "Hybrid" and "50/50" not in n and "weighted" not in n:
+            return "ARDL, theory + data drivers"
+        if family == "Financial (direct)":
+            return None
+        return None
+
+    def _err_col(self):
+        c = f"avg_1_{self.H}_pct"
+        return c if c in self.comp else next((x for x in self.comp.columns if x.startswith("avg_1_")), None)
+
+    def s_ardl_family(self):
+        """All ARDL-type models of the run side by side (growth ARDLs, auto-ARDLs, levels ARDLs, error-correction)."""
+        C, col = self.comp, self._err_col()
+        if C.empty or col is None:
+            return
+        C = C.copy()
+        C["kind"] = [self._ardl_kind(m, f) for m, f in zip(C["model"], C["family"])]
+        A = C[C["kind"].notna() & ~C["model"].astype(str).str.endswith("(tested)")].sort_values(col)
+        if A.empty:
+            return
+        C = C.sort_values(col).reset_index(drop=True)
+        rank = {m: i + 1 for i, m in enumerate(C["model"])}
+        lags = {}
+        if not self.diag.empty and "lags" in self.diag:
+            lags = {m: str(v) for m, v in zip(self.diag["model"], self.diag["lags"]) if isinstance(v, str) and v}
+        T = pd.DataFrame({"Model": A["model"], "Kind": A["kind"],
+                          "Lags": [lags.get(m, "") for m in A["model"]],
+                          "Error": [f"{v:.2f}%" for v in A[col]],
+                          "Rank": [f"{rank[m]} of {len(C)}" for m in A["model"]]}).head(16)
+        kinds = A["kind"].value_counts()
+        best = A.iloc[0]
+        tw = int(C["model"].astype(str).str.endswith("(tested)").sum())
+        self.add("7. The competition", f"{len(A)} ARDL models compete, of {kinds.size} kinds",
+                 f"The most accurate of them: {best['model']} ({best[col]:.2f}%, rank {rank[best['model']]} of {len(C)}).",
+                 what=["ARDL: growth on its own past growth and drivers at chosen lags. Who chooses differs: the data, "
+                       "the literature, or a criterion for the lags; some add a long-run level relation."]
+                      + ["; ".join(f"{k}: {v}" for k, v in kinds.items()) + "."],
+                 why=["One form with different drivers and lags shows how much of the accuracy comes from the choice of "
+                      "drivers, and how much from the dynamics."],
+                 read=f"Error: average backtest error over 1-{self.H} quarters ahead; the rank is among all {len(C)} "
+                      f"models. Lags: (own, each driver) when chosen by the criterion."
+                      + (f" {tw} 'tested' twins (only significant drivers kept) are in the comparison table." if tw else ""),
+                 table=T)
+
+    def s_long_run(self):
+        """The error-correction models: the long-run relation, how fast a gap closes, the short run, the accuracy."""
+        D, C, col = self.drv, self.comp, self._err_col()
+        names = [m for m in C["model"].astype(str) if ("error-correction" in m or "long run + data short run" in m)
+                 and not m.endswith("(tested)")] if not C.empty else []
+        if not names:
+            lit = self.cfg.get("literature") or {}
+            self.add("7. The competition", "No long-run (error-correction) model in this run",
+                     "A long-run model needs a long-run relation from the literature for this target.",
+                     what=["In the literature master: the target's row ecm_enabled = yes in the sheet 'settings', and at "
+                           "least one concept with a long_run_form (log, log_real, level or real_rate) in the sheet "
+                           "'concepts', whose series is in your macro data."],
+                     result=[("This run has no literature workbook for the target (metadata only)."
+                              if not lit.get("workbook") else
+                              "The literature for this target has no long-run relation (ecm_enabled no, or no concept "
+                              "with a long_run_form found in the macro data).")])
+            return
+        C2 = C.sort_values(col).reset_index(drop=True) if col else C
+        best = C2.iloc[0]
+        for n in names:
+            d = D[D["model"].astype(str) == n] if not D.empty else pd.DataFrame()
+            lr = d[d["term"].astype(str).str.startswith("long run:")]
+            ect = d[d["term"].astype(str) == "ect_lag1"]
+            sr = d[~d["term"].astype(str).str.startswith("long run:") & ~d["term"].astype(str).isin(["ect_lag1", "const"])
+                   & ~d["term"].astype(str).str.match(r"^D_\d{4}Q[1-4]$")]
+            lam = float(ect["coef"].iloc[0]) if len(ect) else np.nan
+            lt = float(ect["t"].iloc[0]) if len(ect) and pd.notna(ect["t"].iloc[0]) else np.nan
+            half = np.log(0.5) / np.log(1 + lam) if lam == lam and -1 < lam < 0 else np.nan
+            note = ""
+            if not self.diag.empty:
+                g = self.diag[self.diag["model"].astype(str) == n]
+                note = str(g["note"].iloc[0]) if len(g) and "note" in g else ""
+            eg = re.search(r"Engle-Granger ADF p = ([0-9.]+)", note)
+            err = float(C.loc[C["model"] == n, col].iloc[0]) if col else np.nan
+            rk = int(C2.index[C2["model"] == n][0]) + 1 if col else 0
+            if lam == lam and lam < 0:
+                head = (f"{n.split(':')[0]} long-run anchor: {-lam:.0%} of a gap closes each quarter"
+                        + (f" (half in {half:.0f} quarters)" if half == half else ""))
+            else:
+                head = f"{n}: no pull back to the long-run level (speed {lam:.3f})"
+            def lr_read(term, c):
+                t = str(term).replace("long run: ", "")
+                if t == "constant":
+                    return "the level of the relation"
+                form = t.split(":")[-1]
+                if form in ("log", "log_real"):
+                    return f"1% higher -> {c:+.2f}% higher real level"
+                return f"1 pp higher -> {100 * c:+.2f}% real level"
+            rows = [{"Part": "long run", "Term": str(t).replace("long run: ", ""), "Coefficient": f"{c:.3g}",
+                     "Reading": lr_read(t, c)} for t, c in zip(lr["term"], lr["coef"])]
+            rows += [{"Part": "adjustment", "Term": "gap last quarter", "Coefficient": f"{lam:.3g}",
+                      "Reading": f"t = {lt:.2f}" if lt == lt else ""}] if len(ect) else []
+            rows += [{"Part": "short run", "Term": str(t), "Coefficient": f"{c:.3g}",
+                      "Reading": f"t = {tt:.2f}" if pd.notna(tt) else ""}
+                     for t, c, tt in zip(sr["term"], sr["coef"], sr["t"])]
+            T = pd.DataFrame(rows).head(16)
+            lrs = ", ".join(f"{str(t).replace('long run: ', '').split(':')[0]} ({c:+.2f})"
+                            for t, c in zip(lr["term"], lr["coef"]) if "constant" not in str(t))
+            self.add("7. The competition", head,
+                     "Theory sets a long-run level for the target; each quarter the forecast is pulled back towards it, "
+                     "so scenario paths cannot drift away from the economy for long.",
+                     what=[f"Long run (levels, Engle-Granger step 1): the real target level on {lrs}." if lrs else
+                           "Long run (levels, Engle-Granger step 1).",
+                           "Short run: the target's growth on its own past growth, the gap to the long-run level last "
+                           "quarter, and the short-run drivers (changes)."],
+                     result=([f"Long run: the real target level moves with {lrs}."] if lrs else []) +
+                            [f"Speed of adjustment: {lam:.3f} (t = {lt:.2f}): {-lam:.1%} of a gap closes each quarter"
+                             + (f", half of it in about {half:.0f} quarters." if half == half else ".")
+                             if lam == lam else "No adjustment term estimated.",
+                             (f"Engle-Granger test on the long-run relation: p = {float(eg.group(1)):.3f} "
+                              + ("(a long-run relation is supported)." if float(eg.group(1)) < 0.05 else
+                                 "(a long-run relation is not clearly supported).")) if eg else "",
+                             f"Backtest error {err:.2f}%, rank {rk} of {len(C2)} (best: {best['model']}, "
+                             f"{best[col]:.2f}%)." if col else ""],
+                     read="Long run: elasticities of the real target level (a 1% higher driver, x% higher level). "
+                          "Adjustment: the share of last quarter's gap closed this quarter (negative = pulled back). "
+                          "Half-life = ln 0.5 / ln(1 + speed).",
+                     table=T)
+
+    def s_bounds(self):
+        """ARDLs in levels: is there a long-run relation at all (Pesaran-Shin-Smith bounds test)?"""
+        G = self.diag
+        if G.empty or "bounds F" not in G:
+            return
+        B = G[G["bounds F"].notna() & ~G["model"].astype(str).str.endswith("(tested)")]
+        if B.empty:
+            return
+        verdict = lambda n: (str(n).split("bounds test: ", 1)[1].split(" (")[0] if "bounds test: " in str(n) else "")
+        T = pd.DataFrame({"Model": B["model"], "Lags": B.get("lags", ""),
+                          "F": [f"{v:.2f}" for v in B["bounds F"]],
+                          "5% bounds I(0) - I(1)": [f"{a:.2f} - {b:.2f}" for a, b in zip(B["bounds F 5% I(0)"],
+                                                                                        B["bounds F 5% I(1)"])],
+                          "Verdict": [verdict(n) for n in B["note"]]})
+        yes = int(T["Verdict"].str.startswith("long-run relation").sum())
+        self.add("7. The competition", f"Is there a long-run relation? Yes for {yes} of {len(T)} driver sets",
+                 "The ARDL in levels tests whether the target's level and its drivers' levels move together over time "
+                 "(Pesaran, Shin and Smith 2001), without assuming it.",
+                 what=["The same drivers as each growth ARDL, un-differenced (ln for balances and indices, the level for "
+                       "rates), with lags chosen by the criterion."],
+                 why=["A long-run relation justifies an error-correction model; without one, the growth ARDLs are the "
+                      "safer form."],
+                 read="F above the I(1) bound: a long-run relation; below the I(0) bound: none; in between: "
+                      "inconclusive.",
                  table=T)
 
     def s_backtest_design(self):
