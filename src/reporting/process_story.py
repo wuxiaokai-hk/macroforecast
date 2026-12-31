@@ -220,6 +220,7 @@ class Story:
         self.finval = R("comparison", "15_financial_value.csv")
         self.finsel = R("comparison", "15b_financial_selection.csv")
         self.finfun = R("comparison", "15c_financial_funnel.csv")
+        self.fineq = R("comparison", "15d_financial_equations.csv")
         self.forms = R("common", "stationarity_tests.csv")
         self.a1, self.a2, self.a3, self.a4, self.a5, self.a6 = (R("screen_first", f) for f in (
             "A1_screen_all.csv", "A2_screen_best_per_variable.csv", "A3_clusters.csv", "A4_shortlist.csv",
@@ -297,7 +298,7 @@ class Story:
                   self.s_stability, self.s_focus, self.s_search_rules, self.s_search_rank, self.s_search_pick, self.s_families, self.s_ardl_family, self.s_long_run, self.s_bounds, self.s_twins,
                   self.s_backtest_design, self.s_one_origin, self.s_all_origins, self.s_leaderboard, self.s_data_needs,
                   self.s_by_horizon, self.s_oos_design, self.s_oos_gap, self.s_oos_vintages, self.s_driver_stability, self.s_holdout,
-                  self.s_fin_kept, self.s_financial,
+                  self.s_fin_kept, self.s_fin_equations, self.s_financial,
                   self.s_scorecard, self.s_expert, self.s_rec_model, self.s_rec_effects, self.s_rec_fit, self.s_coef_paths, self.s_diagnostics,
                   self.s_scen_inputs, self.s_scen_forecast, self.s_contrib, self.s_scen_check,
                   self.s_impact_responses, self.s_impact_reliability, self.s_impact_attribution, self.s_impact_whatif,
@@ -1454,6 +1455,50 @@ class Story:
                       f"quarter. Green: a higher value goes with higher {what_t}; red: lower. Effects are from the "
                       "final fit on the whole history.",
                  chart=self.save(f, p), table=T)
+
+    def s_fin_equations(self):
+        """The equations with the financial variables, next to the same equation without them: the macro drivers
+        are the screen-first model's; a horizon's equation gains only the financial variables kept for it."""
+        E, U = self.fineq, self._fin_uses()
+        if E.empty or U.empty:
+            return
+        mods = E["model"].astype(str).unique()
+        withm = next((m for m in mods if "drivers + financial" in m), None)
+        base = next((m for m in mods if m.endswith(" drivers") and "own history" not in m), None)
+        if not withm:
+            return
+        hs = sorted(U["horizon"].unique())[:3]
+        rows = []
+        lab = {"const": "constant", "y_now": f"{self.TARGET} growth at the origin"}
+        for h in hs:
+            a = E[(E["model"] == withm) & (E["horizon"] == h) & (E["role"] != "one-off dummy")]
+            b = E[(E["model"] == base) & (E["horizon"] == h)] if base else E.iloc[:0]
+            bmap = dict(zip(b["term"], b["coef"]))
+            for r in a.itertuples():
+                if r.role == "financial variable":
+                    v, _, l = r.term.split("|")
+                    name = f"{v}: growth in {pd.Period(str(self.cfg['sample']['hist_end']), freq='Q') - int(l[1:])}"
+                else:
+                    name = lab.get(r.term, self.label(r.term) if r.role.startswith("macro") else r.term)
+                rows.append({"Horizon": f"{h}q ahead", "Term": str(name)[:64], "With financial": f"{r.coef:.4g}",
+                             "t": f"{r.t:.1f}", "Without": (f"{bmap[r.term]:.4g}" if r.term in bmap else "-")})
+        T = pd.DataFrame(rows).head(16)
+        drv = E[(E["model"] == withm) & (E["role"] == "macro driver (in the forecast quarter)")]["term"].unique()
+        self.add(self.FIN, "The equations: the screen-first drivers, plus the financial variables kept",
+                 "For each horizon, one regression: the target's growth that many quarters ahead on its growth at the "
+                 "origin, the screen-first macro drivers in the forecast quarter, and the financial variables kept for "
+                 "that horizon.",
+                 what=[f"Macro drivers: the screen-first model's ({', '.join(self.label(d) for d in drv[:3])}"
+                       + (", ..." if len(drv) > 3 else "") + "), not chosen again.",
+                       "Financial variables: chosen per horizon (screen, best lag, clusters, significant together); "
+                       "a horizon where none is kept has the macro-only equation.",
+                       "The 'without' column: the same direct equation without the financial variables, so the change "
+                       "in the macro coefficients shows what the financial variables take over."],
+                 read="Coefficients as estimated. The target's growth is a fraction (0.01 = 1%), and so are the macro "
+                      "growth terms; the financial variables are in %, so x100 gives pp per 1% (e.g. 0.0051 -> +0.51 pp "
+                      "of growth per 1% faster growth). t: Newey-West. All horizons, dummies included: "
+                      "comparison/15d_financial_equations.csv.",
+                 table=T)
 
     def _fin_selected(self, cols):
         """Bullets: how the financial variables were selected (like the macro drivers), which were kept."""

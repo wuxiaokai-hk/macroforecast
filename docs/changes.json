@@ -2760,7 +2760,7 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story": {
-  "hash": "1d471e4c8c6f",
+  "hash": "d2a5602b67fe",
   "added": "2026-11-18",
   "changed": "2026-12-31"
  },
@@ -2800,7 +2800,7 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story.load": {
-  "hash": "c0e0c862ffec",
+  "hash": "89e282405cd3",
   "added": "2026-11-18",
   "changed": "2026-12-31"
  },
@@ -2815,7 +2815,7 @@
   "changed": "2026-11-18"
  },
  "src.reporting.process_story.Story.build": {
-  "hash": "9ff40f5937be",
+  "hash": "3bbb710aae5a",
   "added": "2026-11-18",
   "changed": "2026-12-31"
  },
@@ -4320,7 +4320,7 @@
   "changed": "2026-12-16"
  },
  "src.models.financial.DirectFinancial": {
-  "hash": "92b4fa4e4ea3",
+  "hash": "55fbb3c85203",
   "added": "2026-12-17",
   "changed": "2026-12-31"
  },
@@ -4345,7 +4345,7 @@
   "changed": "2026-12-31"
  },
  "src.models.financial.DirectFinancial.fit": {
-  "hash": "a6191d241264",
+  "hash": "7f2964e15b27",
   "added": "2026-12-17",
   "changed": "2026-12-31"
  },
@@ -4805,7 +4805,7 @@
   "changed": "2026-12-31"
  },
  "run_pipeline.financial_selection": {
-  "hash": "95e8c156b698",
+  "hash": "5151b7f7e90c",
   "added": "2026-12-31",
   "changed": "2026-12-31"
  },
@@ -4885,7 +4885,7 @@
   "changed": "2026-12-31"
  },
  "src.reporting.process_story.Story.s_fin_kept": {
-  "hash": "849c6583b63d",
+  "hash": "7d4bebbb4f31",
   "added": "2026-12-31",
   "changed": "2026-12-31"
  },
@@ -4904,47 +4904,12 @@
   "added": "2026-12-31",
   "changed": "2026-12-31"
  },
+ "src.reporting.process_story.Story.s_fin_equations": {
+  "hash": "0a1e01b0e375",
+  "added": "2026-12-31",
+  "changed": "2026-12-31"
+ },
  "_log": [
-  {
-   "date": "2026-12-29",
-   "id": "src.utils.trace.add_story",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.reporting.story._rank",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.panel.data.load_long",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.panel.data.bank_events",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.panel.data.organic",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.panel.data.aggregate",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.panel.data.Panel",
-   "what": "removed"
-  },
-  {
-   "date": "2026-12-29",
-   "id": "src.panel.data.Panel.__init__",
-   "what": "removed"
-  },
   {
    "date": "2026-12-29",
    "id": "src.panel.data.Panel._bank_ctx",
@@ -6403,6 +6368,46 @@
   {
    "date": "2026-12-31",
    "id": "src.utils.io.load_financial",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "run_pipeline.financial_selection",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story.load",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story.build",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story.s_fin_kept",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.reporting.process_story.Story.s_fin_equations",
+   "what": "added"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.models.financial.DirectFinancial",
+   "what": "changed"
+  },
+  {
+   "date": "2026-12-31",
+   "id": "src.models.financial.DirectFinancial.fit",
    "what": "changed"
   }
  ]

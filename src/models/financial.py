@@ -225,7 +225,7 @@ class DirectFinancial:
             keep, tt, jt, fun = self._choose(X, F, yv, h)   # on this window only: the backtest stays honest
             self.selected[h], self.screen_t[h], self.joint_t[h], self.funnel[h] = keep, tt, jt, fun
             Z = pd.concat([X, F[keep]], axis=1)
-            b, se = self._ols(Z.values, yv)
+            b, _, se = _hac_t(Z.values, yv, max(1, h))     # Newey-West standard errors, as in the selection
             self.eq[h] = (pd.Series(b, index=Z.columns), pd.Series(se, index=Z.columns))
         if self.eq:                                     # the one-quarter equation: for the tables and data checks
             self.params, self.bse = self.eq[min(self.eq)]

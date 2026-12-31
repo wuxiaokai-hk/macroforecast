@@ -34,6 +34,7 @@ ensure_packages()
 
 import warnings  # noqa: E402
 
+import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from src.features.transforms import all_features, candidate_forms  # noqa: E402
@@ -100,11 +101,26 @@ def financial_selection(all_fitted, cfg, out, log=print, ctx=None):
                 fun.append(Fn)
     if not rows:
         return None
+    eqs = []                                            # every horizon's full equation, for the three models
+    for k, m in all_fitted.items():
+        if getattr(m, "family", "") != "Financial (direct)" or not getattr(m, "eq", None):
+            continue
+        for h, (bb, se) in sorted(m.eq.items()):
+            for term in bb.index:
+                t = str(term)
+                role = ("constant" if t == "const" else "target's own change (at the origin)" if t == "y_now" else
+                        "one-off dummy" if t.startswith("D_") else "financial variable" if t.startswith("FIN.") else
+                        "macro driver (in the forecast quarter)")
+                eqs.append({"model": k, "horizon": h, "term": t.replace("FIN.", ""), "role": role,
+                            "coef": float(bb[term]), "std_err": float(se[term]),
+                            "t": float(bb[term] / se[term]) if se[term] else np.nan})
     S = pd.concat(rows, ignore_index=True)
     meas = (getattr(getattr(ctx, "financial", None), "attrs", {}) or {}).get("measured", {}) if ctx is not None else {}
     S["measured_as"] = S["variable"].map(lambda v: meas.get(v, ""))
     S["variable"] = S["variable"].astype(str).str.replace("FIN.", "", regex=False)
     tabs = {"15b_financial_selection": S}
+    if eqs:
+        tabs["15d_financial_equations"] = pd.DataFrame(eqs)
     if fun:
         Fn = pd.concat(fun, ignore_index=True)
         for c in ("kept", "kept_t", "kept_b", "passed_screen"):
