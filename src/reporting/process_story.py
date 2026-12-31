@@ -360,7 +360,7 @@ class Story:
                  ("Choose drivers", choose),
                  ("Compete", f"{len(self.comp)} models in {self.comp['family'].nunique()} families"),
                  ("Test", "Backtest and out-of-sample test, 1-12 quarters"
-                  + (f"; {len(self._fin_kept_short().split('; '))} financial variable(s) kept"
+                  + (f"; {len(self._fin_kept_short().split('; '))} financial variable(s) explain it"
                      if self._fin_kept_short() else "")),
                  ("Recommend", f"{self.REC['model']}"),
                  ("Forecast", "Every scenario, explained driver by driver")]
@@ -1281,258 +1281,147 @@ class Story:
                  why=["A linear model of the changes can forecast a level below zero, and treats a run of zeros as "
                       "ordinary changes; the censored models know the floor."], result=res)
 
-    FIN = "8. Testing: your financial variables"
+    FIN = "8. Your financial variables (analysis)"
 
-    def s_financial(self):
-        T = self.finval
-        cols = (self.cfg.get("financial") or {}).get("columns") or []
-        if T.empty or "comparison" not in T:
-            how = ["In the app: step ①, choose the target by name (not '(detect)'), then pick a few series in "
-                   "'Financial variables from this file'. In a config: financial: {columns: [...]}; in a system: "
-                   "system.financial: [...].",
-                   "Pick a few series you expect to matter (other balances, rates, margins): every one adds "
-                   "coefficients to estimate."]
-            if cols:
-                self.add(self.FIN, "Your financial variables could not be evaluated",
-                         f"{', '.join(map(str, cols))} were chosen, but the comparison models did not run: the "
-                         "log says why (often: the columns are not in the bank file, or too few quarters).",
-                         what=[f"Chosen: {', '.join(map(str, cols))}."], result=how)
-            else:
-                self.add(self.FIN, "No financial variables were chosen for this run",
-                         "Other series of your bank file (deposits, other loans, margins) can be tested here: does "
-                         "adding them make the forecast more accurate than the macro data alone?",
-                         what=["Three benchmark models are compared when they are chosen: the macro drivers alone, "
-                               "the same with your financial variables, and your financial variables alone."],
-                         result=how)
-            return
-        g = {r.comparison: r for r in T.itertuples()}
-        b0 = g.get("Macro drivers, direct (baseline)")
-        b1 = g.get("Macro drivers + financial, direct")
-        al = g.get("Financial only (own history + financial), direct")
-        best = g.get("Best model overall (no financial)")
-        gain = (b0.error - b1.error) / b0.error * 100 if b0 and b1 and b0.error else None
-        if gain is None:
-            head = "What your financial variables add"
-        elif gain > 2:
-            head = f"Your financial variables add information: {gain:.0f}% smaller errors"
-        elif gain > -2:
-            head = "Your financial variables add little"
-        else:
-            head = f"Your financial variables make the forecast worse ({-gain:.0f}%)"
-        tab = T.rename(columns={"comparison": "Comparison", "model": "Model", "error": "Error"})[["Comparison", "Model", "Error"]]
-        tab["Error"] = tab["Error"].map(lambda v: f"{v:.3f}%")
-        self.add(self.FIN, head,
-                 "The same direct model with and without the other series of your bank file: the difference is what "
-                 "they add beyond the macro data.",
-                 what=[f"Financial variables: {', '.join(map(str, cols))}. Their values are used only at the forecast "
-                       "origin (one regression per horizon), so no future values are needed and the test is honest.",
-                       "Macro drivers enter as in every model, from the scenario."],
-                 why=["They have no scenario paths, so they are a benchmark: the recommended model, which drives the "
-                      "scenarios, uses the macro data only (financial.recommend: true to allow them)."],
-                 result=self._fin_selected(cols) + [
-                         f"Direct, macro drivers: {b0.error:.3f}%; adding the financial variables: {b1.error:.3f}%."
-                         if b0 and b1 else "",
-                         f"Best model without them: {best.model} ({best.error:.3f}%)" +
-                         (": still more accurate than the direct model with them." if b1 and best.error < b1.error
-                          else ": the direct model with them beats it." if b1 else ".") if best else ""],
-                 table=tab)
+    @staticmethod
+    def _lag_words(lag):
+        lag = int(lag)
+        return "the previous quarter" if lag == 1 else f"{lag} quarters earlier"
 
     def _fin_kept_short(self):
-        """'applications (its growth in 2025Q4 helps 2026Q1); ...' or '' when none was kept."""
-        U = self._fin_uses()
-        if U.empty:
+        """'applications (its growth in the previous quarter, +0.51 pp per 1%); ...' or ''."""
+        S = self.finsel
+        if S.empty or "kept" not in S:
             return ""
-        out = []
-        for v in dict.fromkeys(U.sort_values("t", key=abs, ascending=False)["variable"]):
-            r = U[U["variable"] == v].sort_values("t", key=abs, ascending=False).iloc[0]
-            out.append(f"{v} (its {r.measured} in {r.used} helps {r.target_q})")
-        return "; ".join(out)
-
-    def _fin_uses(self):
-        """One row per (kept financial variable, horizon): the quarter of the variable used, the forecast quarter,
-        the coefficient and t (final fit), read in calendar quarters from the end of the history."""
-        S, Fn = self.finsel, self.finfun
-        if S.empty or Fn.empty or "kept_t" not in Fn:
-            return pd.DataFrame()
-        g = Fn[Fn["model"].astype(str).str.contains(r"drivers \+ financial")]
-        g = g if len(g) else Fn
-        w = S[S["model"].astype(str).str.contains(r"drivers \+ financial")]
-        w = w if len(w) else S
-        meas = dict(zip(w["variable"], w["measured_as"])) if "measured_as" in w else {}
-        end = pd.Period(str(self.cfg["sample"]["hist_end"]), freq="Q")
-        form = str(getattr(self.ctx, "target_form", "dlog"))
-        rows = []
-        for r in g.itertuples():
-            kt = {c.split(":")[0]: float(c.split(":")[1]) for c in str(r.kept_t).split(", ") if ":" in c}
-            kb = {c.split(":")[0]: float(c.split(":")[1]) for c in str(getattr(r, "kept_b", "")).split(", ") if ":" in c}
-            for c, t in kt.items():
-                v, _, lag = c.split("|")
-                lag = int(lag[1:])
-                b = kb.get(c, np.nan)
-                eff = b * 100 if form == "dlog" else b          # the target's change in pp
-                rows.append({"variable": v, "horizon": int(r.horizon), "lag": lag, "used": str(end - lag),
-                             "target_q": str(end + int(r.horizon)), "coef": b, "effect_pp": eff, "t": t,
-                             "measured": meas.get(v, "") or "growth"})
-        return pd.DataFrame(rows)
+        k = S[S["kept"].astype(bool)].sort_values("t", key=abs, ascending=False)
+        return "; ".join(f"{r.variable} (its {r.measured_as} in {self._lag_words(r.lag)}, {r.effect_pp:+.2f} pp per "
+                         f"{'1%' if r.measured_as == 'growth' else '1 unit'})" for r in k.itertuples())
 
     def s_fin_kept(self):
-        """The financial variables kept, in calendar quarters: which quarter of each variable helps forecast which
-        quarter of the target, and by how much."""
-        S = self.finsel
-        if S.empty or "horizons_selected" not in S:
+        """Which financial variables explain the target beyond the macro drivers, and by how much."""
+        S, Fn = self.finsel, self.finfun
+        cols = (self.cfg.get("financial") or {}).get("columns") or []
+        how = ["In the app: step ①, choose the target by name (not '(detect)'), then pick a few series in "
+               "'Financial variables from this file'. In a config: financial: {columns: [...]}; in a system: "
+               "system.financial: [...]."]
+        if S.empty or "kept" not in S:
+            if cols:
+                self.add(self.FIN, "Your financial variables could not be analysed",
+                         f"{', '.join(map(str, cols))} were chosen, but the analysis did not run: the log says why "
+                         "(often: the columns are not in the bank file, or too few quarters).", result=how)
+            else:
+                self.add(self.FIN, "No financial variables were chosen for this run",
+                         "Other series of your bank file (deposits, other loans, margins) can be analysed here: do they "
+                         "explain the target beyond the macro data? (An analysis only: the forecasts use the macro "
+                         "data.)", result=how)
             return
-        if not (self.cfg.get("financial") or {}).get("select", True):
-            return
-        w = S[S["model"].astype(str).str.contains(r"drivers \+ financial")]
-        w = w if len(w) else S
-        U = self._fin_uses()
-        left = w.loc[w["horizons_selected"] == 0, "variable"].tolist()
-        end = pd.Period(str(self.cfg["sample"]["hist_end"]), freq="Q")
         tname = str(self.TARGET)
         form = str(getattr(self.ctx, "target_form", "dlog"))
         what_t = "growth" if form == "dlog" else "change"
-        if U.empty:
-            self.add(self.FIN, "None of your financial variables helps the forecast",
-                     f"Tested: {', '.join(w['variable'])}. None is significant at any horizon once the macro drivers and "
-                     f"the {tname}'s own past are in the equation.",
-                     result=["They are left out of every horizon's equation, so the financial models equal the macro "
-                             "model."])
-            return
-        kept = list(dict.fromkeys(U.sort_values("t", key=abs, ascending=False)["variable"]))
-
-        def unit(m):
-            return "1% faster growth" if m == "growth" else "a 1-unit larger change"
-
-        bullets = []
-        for v in kept:
-            u = U[U["variable"] == v].sort_values("t", key=abs, ascending=False)
-            r = u.iloc[0]
-            also = u.iloc[1:]
-            bullets.append(f"{v}: its {r.measured} in {r.used} helps forecast the {tname} {what_t} in {r.target_q} "
-                           f"({r.horizon} quarter{'s' if r.horizon > 1 else ''} ahead): {unit(r.measured)} goes with "
-                           f"{r.effect_pp:+.2f} pp {what_t} (t = {r.t:.1f})."
-                           + (f" Also used {len(also)} other horizon(s)." if len(also) else ""))
-        # timeline: history on the left, forecast quarters on the right; arrows from the quarter used to the quarter
-        # it helps forecast
-        H = int(self.H)
-        lo = -max(4, int(U["lag"].max()) + 1)
-        f, ax, p = self.fig("financial_timeline", 9.5, 0.75 * len(kept) + 1.6)
-        ax.axvspan(lo - 0.5, 0.5, color="#EEF1F4", zorder=0)
-        ax.axvline(0.5, color=C["ink"], lw=1)
-        ax.text(0.45, len(kept) - 0.35, f"data end {end}  ", ha="right", va="bottom", fontsize=8, color=C["ink"])
-        ax.text(0.6, len(kept) - 0.35, "  forecast", ha="left", va="bottom", fontsize=8, color=C["ink"])
-        for i, v in enumerate(kept[::-1]):
-            u = U[U["variable"] == v]
-            for r in u.itertuples():
-                x0, x1 = -r.lag, r.horizon
-                col = C["green"] if r.effect_pp > 0 else C["red"]
-                ax.annotate("", xy=(x1, i), xytext=(x0, i), arrowprops=dict(arrowstyle="->", color=col, lw=1.4,
-                                                                          connectionstyle="arc3,rad=-0.25"))
-                ax.plot([x0], [i], "o", color=C["ink"], ms=7, zorder=3)
-                ax.plot([x1], [i], "s", color=col, ms=7, zorder=3)
-                ax.text(x1, i - 0.32, f"{r.effect_pp:+.2f}", ha="center", va="top", fontsize=7.5, color=col)
-        ticks = list(range(lo, H + 1))
-        ax.set_xticks(ticks)
-        ax.set_xticklabels([str(end + k)[2:] if k % 2 == 0 or len(ticks) < 14 else "" for k in ticks], fontsize=7.5)
-        ax.set_yticks(range(len(kept)))
-        ax.set_yticklabels(kept[::-1], fontsize=9.5)
-        ax.set_ylim(-0.8, len(kept) - 0.2)
-        ax.set_xlim(lo - 0.5, H + 0.5)
-        ax.grid(False)
-        ax.set_title(f"dot: the quarter of the variable used   square: the {tname} quarter it helps forecast "
-                     f"(effect in pp of {what_t})", loc="left", fontsize=8.5)
-        T = pd.DataFrame({"Variable": U["variable"], f"Its {U['measured'].iloc[0]} in": U["used"],
-                          f"Forecasts {what_t} in": [f"{q} ({h}q ahead)" for q, h in zip(U["target_q"], U["horizon"])],
-                          "Effect": [f"{e:+.2f} pp per {('1%' if m == 'growth' else '1 unit')}"
-                                     for e, m in zip(U["effect_pp"], U["measured"])],
-                          "t": [f"{t:.1f}" for t in U["t"]]}).sort_values(["Variable", f"Forecasts {what_t} in"]).head(12)
-        self.add(self.FIN, f"Financial variables that help: {', '.join(kept)}",
-                 f"{len(kept)} of {len(w)} tested add information beyond the macro drivers"
-                 + (f"; not used: {', '.join(left)}." if left else "."),
-                 result=bullets[:4],
-                 read=f"Read each line from the dot to the square: the variable's {what_t} in the dot's quarter (known "
-                      f"when forecasting, so no guess of its future is needed) helps forecast the {tname} in the square's "
-                      f"quarter. Green: a higher value goes with higher {what_t}; red: lower. Effects are from the "
-                      "final fit on the whole history.",
-                 chart=self.save(f, p), table=T)
+        K = S[S["kept"].astype(bool)].sort_values("t", key=abs, ascending=False)
+        L = S[~S["kept"].astype(bool)]
+        bullets = [f"{r.variable}: its {r.measured_as} in {self._lag_words(r.lag)}: "
+                   f"{'1% faster' if r.measured_as == 'growth' else 'a 1-unit larger change'} goes with "
+                   f"{r.effect_pp:+.2f} pp {tname} {what_t} this quarter (t = {r.t:.1f}; kept in "
+                   f"{r.kept_in_backtest_windows} backtest windows)." for r in K.itertuples()][:4]
+        if not Fn.empty:
+            r = Fn.iloc[0]
+            bullets.append(f"Selected like the macro drivers: {int(r.candidates)} candidates (each variable at lags "
+                           f"1-{(self.cfg.get('financial') or {}).get('max_lag', 4)}) -> {int(r.screened)} pass the screen "
+                           f"-> {int(r.best_lag)} best lag -> {int(r.clustered)} after clusters -> {int(r.significant)} "
+                           "significant together.")
+        chart = None
+        if len(K):
+            Ew = self.fineq[self.fineq["model"] == "Screen-first ARDL + financial"] if not self.fineq.empty else None
+            f, ax, p = self.fig("financial_effects", 7, 0.55 * len(K) + 1.3)
+            se = []
+            for r in K.itertuples():
+                row = Ew[Ew["term"] == f"{r.variable}|{r.form}|L{int(r.lag)}"] if Ew is not None else None
+                se.append(float(row["std_err"].iloc[0]) * (100 if form == "dlog" else 1) if row is not None and len(row)
+                          else 0.0)
+            yv = np.arange(len(K))[::-1]
+            ax.barh(yv, K["effect_pp"], xerr=1.96 * np.array(se), color=[C["green"] if v > 0 else C["red"]
+                                                                          for v in K["effect_pp"]], capsize=3)
+            ax.set_yticks(yv)
+            ax.set_yticklabels([f"{r.variable} ({self._lag_words(r.lag)})" for r in K.itertuples()], fontsize=9)
+            ax.axvline(0, color=C["ink"], lw=0.8)
+            ax.set_xlabel(f"pp of {tname} {what_t} per 1% faster growth (95% interval)", fontsize=9)
+            chart = self.save(f, p)
+        T = pd.DataFrame({"Variable": S["variable"], "Kept": ["yes" if k else "no" for k in S["kept"]],
+                          "Uses its value from": [self._lag_words(l) if k else "-" for l, k in zip(S["lag"], S["kept"])],
+                          "Effect": [f"{e:+.2f} pp per 1%" if k else "-" for e, k in zip(S["effect_pp"], S["kept"])],
+                          "t": [f"{t:.1f}" if k else "-" for t, k in zip(S["t"], S["kept"])],
+                          "Kept in backtest windows": S["kept_in_backtest_windows"]})
+        self.add(self.FIN, (f"Financial variables that explain the {tname}: {', '.join(K['variable'])}" if len(K) else
+                            f"None of your financial variables explains the {tname} beyond the macro drivers"),
+                 f"{len(K)} of {len(S)} are significant as lagged terms of the screen-first ARDL"
+                 + (f"; not significant: {', '.join(L['variable'])}" if len(L) else "")
+                 + ". An analysis only: the forecasts use the macro data.",
+                 result=bullets,
+                 read=f"Effect: how much the {tname}'s quarterly {what_t} moves this quarter when the variable grew 1% "
+                      "faster in that earlier quarter, with the macro drivers held fixed. 'Kept in backtest windows': "
+                      "how often the same selection, redone on shorter histories, keeps it (a stability check).",
+                 chart=chart, table=T)
 
     def s_fin_equations(self):
-        """The equations with the financial variables, next to the same equation without them: the macro drivers
-        are the screen-first model's; a horizon's equation gains only the financial variables kept for it."""
-        E, U = self.fineq, self._fin_uses()
-        if E.empty or U.empty:
+        """The screen-first ARDL with and without the financial variables kept."""
+        E, S = self.fineq, self.finsel
+        if E.empty or S.empty or not S["kept"].astype(bool).any():
             return
-        mods = E["model"].astype(str).unique()
-        withm = next((m for m in mods if "drivers + financial" in m), None)
-        base = next((m for m in mods if m.endswith(" drivers") and "own history" not in m), None)
-        if not withm:
-            return
-        hs = sorted(U["horizon"].unique())[:3]
+        a = E[(E["model"] == "Screen-first ARDL + financial") & (E["role"] != "one-off dummy")]
+        b = E[(E["model"] == "Screen-first ARDL (macro only)")]
+        bm = dict(zip(b["term"], zip(b["coef"], b["t"])))
+        lab = {"const": "constant", "y_lag1": f"{self.TARGET} growth last quarter"}
         rows = []
-        lab = {"const": "constant", "y_now": f"{self.TARGET} growth at the origin"}
-        for h in hs:
-            a = E[(E["model"] == withm) & (E["horizon"] == h) & (E["role"] != "one-off dummy")]
-            b = E[(E["model"] == base) & (E["horizon"] == h)] if base else E.iloc[:0]
-            bmap = dict(zip(b["term"], b["coef"]))
-            for r in a.itertuples():
-                if r.role == "financial variable":
-                    v, _, l = r.term.split("|")
-                    name = f"{v}: growth in {pd.Period(str(self.cfg['sample']['hist_end']), freq='Q') - int(l[1:])}"
-                else:
-                    name = lab.get(r.term, self.label(r.term) if r.role.startswith("macro") else r.term)
-                rows.append({"Horizon": f"{h}q ahead", "Term": str(name)[:64], "With financial": f"{r.coef:.4g}",
-                             "t": f"{r.t:.1f}", "Without": (f"{bmap[r.term]:.4g}" if r.term in bmap else "-")})
-        T = pd.DataFrame(rows).head(16)
-        drv = E[(E["model"] == withm) & (E["role"] == "macro driver (in the forecast quarter)")]["term"].unique()
-        self.add(self.FIN, "The equations: the screen-first drivers, plus the financial variables kept",
-                 "For each horizon, one regression: the target's growth that many quarters ahead on its growth at the "
-                 "origin, the screen-first macro drivers in the forecast quarter, and the financial variables kept for "
-                 "that horizon.",
-                 what=[f"Macro drivers: the screen-first model's ({', '.join(self.label(d) for d in drv[:3])}"
-                       + (", ..." if len(drv) > 3 else "") + "), not chosen again.",
-                       "Financial variables: chosen per horizon (screen, best lag, clusters, significant together); "
-                       "a horizon where none is kept has the macro-only equation.",
-                       "The 'without' column: the same direct equation without the financial variables, so the change "
-                       "in the macro coefficients shows what the financial variables take over."],
-                 read="Coefficients as estimated. The target's growth is a fraction (0.01 = 1%), and so are the macro "
-                      "growth terms; the financial variables are in %, so x100 gives pp per 1% (e.g. 0.0051 -> +0.51 pp "
-                      "of growth per 1% faster growth). t: Newey-West. All horizons, dummies included: "
-                      "comparison/15d_financial_equations.csv.",
+        for r in a.itertuples():
+            if r.role == "financial variable":
+                v, _, l = r.term.split("|")
+                name = f"{v}: growth in {self._lag_words(l[1:])}"
+            else:
+                name = lab.get(r.term, self.label(r.term) if r.role == "macro driver" else r.term)
+            w = bm.get(r.term)
+            rows.append({"Term": str(name)[:90], "With financial": f"{r.coef:.4g}", "t": f"{r.t:.1f}",
+                         "Without": f"{w[0]:.4g}" if w else "-", "t ": f"{w[1]:.1f}" if w else "-"})
+        V = self.finval
+        fit = []
+        if not V.empty and "adj_r2" in V:
+            v0, v1 = V.iloc[0], V.iloc[1]
+            fit = [f"Adjusted R2: {v0.adj_r2:.3f} without, {v1.adj_r2:.3f} with; BIC {v0.bic:.1f} -> {v1.bic:.1f} "
+                   f"({'better' if v1.bic < v0.bic else 'worse'}: lower is better)."]
+        self.add(self.FIN, "The equation: the screen-first ARDL, plus the financial variables kept",
+                 "The same equation as the screen-first model, estimated on the whole history, with the financial "
+                 "variables added as lagged terms.",
+                 result=fit + ["Where a macro coefficient shrinks once a financial variable is in, part of what it "
+                               "captured is better measured by that variable."],
+                 read="Coefficients as estimated: the target's growth is a fraction (0.01 = 1%), and so are the macro "
+                      "growth terms; the financial variables are in %, so x100 gives pp per 1%. t: Newey-West. Both "
+                      "equations, dummies included: comparison/15d_financial_equations.csv.",
+                 table=pd.DataFrame(rows).head(16))
+
+    def s_financial(self):
+        """Do they make the one-quarter forecast more accurate? (An analysis: they are not in the forecasts.)"""
+        V, S = self.finval, self.finsel
+        if V.empty or "error_1q" not in V or S.empty or not S["kept"].astype(bool).any():
+            return
+        v0, v1 = V.iloc[0], V.iloc[1]
+        e0, e1 = float(v0.error_1q), float(v1.error_1q)
+        if not (e0 == e0 and e1 == e1):
+            return
+        ch = (e1 - e0) / e0 * 100
+        u = str(v0.units)
+        T = pd.DataFrame({"Equation": V["equation"], "Adjusted R2": V["adj_r2"].map("{:.3f}".format),
+                          "BIC": V["bic"].map("{:.1f}".format),
+                          "1-quarter error": [f"{x:.3f}{u}" for x in V["error_1q"]],
+                          "Origins": V["backtest_origins"]})
+        self.add(self.FIN, (f"With them, the one-quarter forecast is {abs(ch):.0f}% more accurate" if ch < -0.5 else
+                            f"With them, the one-quarter forecast is {abs(ch):.0f}% less accurate" if ch > 0.5 else
+                            "With them, the one-quarter forecast is about as accurate"),
+                 "A check of how real the relation is: at each backtest origin the selection is redone and both "
+                 "equations re-estimated on the data up to it, then the next quarter is predicted.",
+                 result=[f"One quarter ahead: {e0:.3f}{u} without, {e1:.3f}{u} with ({int(v0.backtest_origins)} origins).",
+                         "Only one quarter ahead: further out the financial variables' own future would be needed. They "
+                         "are not used in the forecasts, which use the macro data only."],
                  table=T)
-
-    def _fin_selected(self, cols):
-        """Bullets: how the financial variables were selected (like the macro drivers), which were kept."""
-        S = self.finsel
-        names = [str(c).replace("FIN.", "") for c in cols]
-        if S.empty or "variable" not in S:
-            return [f"Tested: {', '.join(names)}."]
-        w = S[S["model"].astype(str).str.contains(r"drivers \+ financial")]
-        w = w if len(w) else S
-        fs = self.cfg.get("financial") or {}
-        if not fs.get("select", True):
-            return [f"All used (no selection): {', '.join(names)}."]
-        out = []
-        Fn = self.finfun
-        if not Fn.empty and "candidates" in Fn:
-            g = Fn[Fn["model"].astype(str).str.contains(r"drivers \+ financial")]
-            g = g if len(g) else Fn
-            r = g.iloc[0]
-            out.append(f"Selected like the macro drivers, per horizon. 1 quarter ahead: {int(r.candidates)} candidates "
-                       f"-> {int(r.screened)} pass the screen -> {int(r.best_form)} best lag -> {int(r.clustered)} "
-                       f"after clusters -> {int(r.significant)} significant together.")
-
-        def plain(fl):
-            f, l = (str(fl).split("|") + ["L0"])[:2]
-            lag = int(l[1:]) if l[1:].isdigit() else 0
-            return (("change over 4 quarters" if f == "yoy" else "quarterly change")
-                    + (", at the origin" if lag == 0 else f", {lag} quarter{'s' if lag > 1 else ''} earlier"))
-        used = w[w["horizons_selected"] > 0]
-        out.append("Kept: " + ("; ".join(f"{r.variable} ({plain(r.form_lag)}; horizons {r.selected_at_horizons})"
-                                         for r in used.itertuples()) if len(used) else "none") + ".")
-        lo = w.loc[w["horizons_selected"] == 0, "variable"].tolist()
-        if lo:
-            out.append(f"Left out at every horizon: {', '.join(lo)}.")
-        return out
 
     def s_data_needs(self):
         D = self.dneeds
@@ -2246,8 +2135,8 @@ class Story:
                        "Drivers: " + "; ".join(self.label(d) for d in self.rec_drivers) + "." if self.rec_drivers else "",
                        "Re-run the process each quarter when new data arrive; check whether the drivers and the ranking change.",
                        "Keep the runner-up models as challengers and report their forecasts alongside."]
-                      + ([f"Your financial variables that add information: {self._fin_kept_short()} (in the "
-                          "benchmark models; they have no scenario paths)."] if self._fin_kept_short() else [])
+                      + ([f"Your financial variables that explain the target: {self._fin_kept_short()} (an "
+                          "analysis; the forecasts use the macro data)."] if self._fin_kept_short() else [])
                       + ([f"For expert judgement (no written formula, not recommended): {', '.join(self._expert()[:3])}."]
                          if self._expert() else []),
                  kind="closing")

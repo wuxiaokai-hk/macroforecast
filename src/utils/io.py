@@ -627,7 +627,8 @@ def load_metadata(cfg):
 
 def load_financial(cfg, log=print):
     """The financial variables you chose from the bank file (financial.columns): their quarterly changes, log growth
-    (x100) for a series that is always positive, plain change otherwise. Used by src/models/financial.py.
+    (x100) for a series that is always positive, plain change otherwise. Used by src/models/financial.py (an
+    analysis of what explains the target; never in the forecasts).
 
     Returns:
         DataFrame (quarters x 'FIN.<column>'), empty when none are chosen.
@@ -656,7 +657,7 @@ def load_financial(cfg, log=print):
         measured[f"FIN.{c}"] = "growth" if grow else "change"
     F = pd.DataFrame(out)
     if len(F.columns):
-        log(f"  financial variables (their values at each forecast origin, direct forecasts): {list(F.columns)}")
+        log(f"  financial variables (an analysis of what explains the target, not in the forecasts): {list(F.columns)}")
     F.attrs["measured"] = measured                      # 'growth' (log growth x100) or 'change' per column
     return F
 

@@ -377,42 +377,31 @@ def run_chain(scfg, base_cfg, data, out_dir, log=print):
 
 
 def financial_summary(targets, out_dir, fin_cols, log=print):
-    """system/9_financial_value.csv: for every target, the direct model's backtest error with its macro drivers
-    alone, adding the financial variables, and with the financial variables alone (from each target's
-    comparison/15_financial_value.csv), and the change the financial variables make."""
+    """system/9_financial_value.csv: for every target, the financial variables that explain it beyond its
+    screen-first macro drivers (lagged terms of the ARDL, an analysis: not in the forecasts), their lag, effect and
+    t, and the one-quarter-ahead error without and with them (each target's comparison/15_*.csv)."""
     rows = []
     for t in targets:
-        f = os.path.join(out_dir, "targets", t["name"], "comparison", "15_financial_value.csv")
-        if not os.path.exists(f) or not os.path.getsize(f):
+        d = os.path.join(out_dir, "targets", t["name"], "comparison")
+        f, sf = os.path.join(d, "15_financial_value.csv"), os.path.join(d, "15b_financial_selection.csv")
+        if not (os.path.exists(f) and os.path.exists(sf) and os.path.getsize(f) and os.path.getsize(sf)):
             continue
-        T = pd.read_csv(f)
-        if "comparison" not in T or "error" not in T:
+        V, S = pd.read_csv(f), pd.read_csv(sf)
+        if "error_1q" not in V or "kept" not in S:
             continue
-        g = dict(zip(T["comparison"], T["error"]))
-        b0, b1 = g.get("Macro drivers, direct (baseline)"), g.get("Macro drivers + financial, direct")
-        sel = "all"
-        sf = os.path.join(out_dir, "targets", t["name"], "comparison", "15b_financial_selection.csv")
-        if os.path.exists(sf) and os.path.getsize(sf):
-            S = pd.read_csv(sf)
-            if "horizons_selected" in S:
-                S = S[S["model"].astype(str).str.contains(r"drivers \+ financial")]
-                sel = ", ".join(f"{r.variable} ({getattr(r, 'form_lag', '')}, h {r.selected_at_horizons})"
-                                for r in S.itertuples() if r.horizons_selected > 0) or "none"
+        K = S[S["kept"].astype(bool)]
+        e0, e1 = float(V["error_1q"].iloc[0]), float(V["error_1q"].iloc[1])
         rows.append({"target": t["name"], "financial_variables": ", ".join(c for c in fin_cols if c != t["column"]),
-                     "selected": sel,
-                     "macro_direct": b0, "macro_plus_financial": b1,
-                     "financial_only": g.get("Financial only (own history + financial), direct"),
-                     "best_model_no_financial": g.get("Best model overall (no financial)"),
-                     "change_pct": (b1 - b0) / b0 * 100 if b0 and b1 is not None and b0 == b0 and b1 == b1 else None,
-                     "units": "pp" if t.get("form") == "diff" else "%"})
+                     "kept": ", ".join(f"{r.variable} (lag {int(r.lag)}, {r.effect_pp:+.2f} pp, t {r.t:.1f})"
+                                       for r in K.itertuples()) or "none",
+                     "adj_r2_without": float(V["adj_r2"].iloc[0]), "adj_r2_with": float(V["adj_r2"].iloc[1]),
+                     "error_1q_without": e0, "error_1q_with": e1,
+                     "change_pct": (e1 - e0) / e0 * 100 if e0 else None, "units": str(V["units"].iloc[0])})
     if rows:
         R = pd.DataFrame(rows)
         R.to_csv(os.path.join(out_dir, "system", "9_financial_value.csv"), index=False)
         for r in R.itertuples():
-            if r.change_pct == r.change_pct and r.change_pct is not None:
-                log(f"  financial variables, {r.target}: direct error {r.macro_direct:.3f} -> "
-                    f"{r.macro_plus_financial:.3f}{r.units} ({r.change_pct:+.1f}%)")
-
+            log(f"  financial variables, {r.target}: {r.kept}")
 
 def series_level(s):
     x = s.copy()

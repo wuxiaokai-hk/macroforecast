@@ -53,96 +53,16 @@ warnings.filterwarnings("ignore")
 APPROACHES = {"screen_first": screen_first, "en_first": en_first, "focus_first": focus_first}
 
 
-def financial_value(comp, cfg, log=print):
-    """What the financial variables of the bank file add: the direct model with and without them, the financial
-    variables alone, the best macro model and the best benchmark (backtest errors). Empty without financial variables."""
-    fam = comp["family"].astype(str) if "family" in comp else pd.Series(dtype=str)
-    D = comp[fam == "Financial (direct)"]
-    if D.empty:
-        return pd.DataFrame()
-    col = f"avg_1_{cfg['sample']['horizon']}_pct" if f"avg_1_{cfg['sample']['horizon']}_pct" in comp else \
-        [c for c in comp.columns if c.startswith("avg_1_") and c.endswith("_pct")][-1]
-    base = D[~D["model"].str.contains("financial") & D["model"].str.startswith("Direct:")]
-    withf = D[D["model"].str.contains(r"drivers \+ financial")]
-    alone = D[D["model"].str.contains(r"own history \+ financial")]
-    rest = comp[~fam.isin(["Financial (direct)", "Look-ahead check"])]
-    bench = rest[rest["family"].astype(str) == "Benchmark"].sort_values(col).head(1)
-    best = rest.sort_values(col).head(1)
-    rows = []
-    for lab, t in (("Macro drivers, direct (baseline)", base), ("Macro drivers + financial, direct", withf),
-                   ("Financial only (own history + financial), direct", alone), ("Best model overall (no financial)", best),
-                   ("Best benchmark", bench)):
-        if len(t):
-            rows.append({"comparison": lab, "model": t["model"].iloc[0], "error": float(t[col].iloc[0])})
-    T = pd.DataFrame(rows)
-    T["metric"] = col
-    if len(base) and len(withf):
-        b0, b1 = float(base[col].iloc[0]), float(withf[col].iloc[0])
-        T.attrs["gain_pct"] = (b0 - b1) / b0 * 100 if b0 else float("nan")
-        log(f"  financial variables: direct error {b0:.3f} with the macro drivers, {b1:.3f} adding the financial "
-            f"variables ({abs(b0 - b1) / b0 * 100:.1f}% {'smaller' if b1 < b0 else 'larger'} error); financial only {float(alone[col].iloc[0]) if len(alone) else float('nan'):.3f}; "
-            f"best model without them {float(best[col].iloc[0]):.3f} ({best['model'].iloc[0]})")
-    return T
-
-
-def financial_selection(all_fitted, cfg, out, log=print, ctx=None):
-    """comparison/15b_financial_selection.csv (per variable: kept at which horizons, in which form and lag) and
-    15c_financial_funnel.csv (per horizon: candidates -> screen -> best form -> clusters -> significant together),
-    from the final fit on the whole sample."""
-    rows, fun = [], []
-    for k, m in all_fitted.items():
-        if getattr(m, "family", "") == "Financial (direct)" and getattr(m, "fin", None) and hasattr(m, "selection"):
-            T = m.selection()
-            T.insert(0, "model", k)
-            rows.append(T)
-            if hasattr(m, "funnel_table"):
-                Fn = m.funnel_table()
-                Fn.insert(0, "model", k)
-                fun.append(Fn)
-    if not rows:
-        return None
-    eqs = []                                            # every horizon's full equation, for the three models
-    for k, m in all_fitted.items():
-        if getattr(m, "family", "") != "Financial (direct)" or not getattr(m, "eq", None):
-            continue
-        for h, (bb, se) in sorted(m.eq.items()):
-            for term in bb.index:
-                t = str(term)
-                role = ("constant" if t == "const" else "target's own change (at the origin)" if t == "y_now" else
-                        "one-off dummy" if t.startswith("D_") else "financial variable" if t.startswith("FIN.") else
-                        "macro driver (in the forecast quarter)")
-                eqs.append({"model": k, "horizon": h, "term": t.replace("FIN.", ""), "role": role,
-                            "coef": float(bb[term]), "std_err": float(se[term]),
-                            "t": float(bb[term] / se[term]) if se[term] else np.nan})
-    S = pd.concat(rows, ignore_index=True)
-    meas = (getattr(getattr(ctx, "financial", None), "attrs", {}) or {}).get("measured", {}) if ctx is not None else {}
-    S["measured_as"] = S["variable"].map(lambda v: meas.get(v, ""))
-    S["variable"] = S["variable"].astype(str).str.replace("FIN.", "", regex=False)
-    tabs = {"15b_financial_selection": S}
-    if eqs:
-        tabs["15d_financial_equations"] = pd.DataFrame(eqs)
-    if fun:
-        Fn = pd.concat(fun, ignore_index=True)
-        for c in ("kept", "kept_t", "kept_b", "passed_screen"):
-            if c in Fn:
-                Fn[c] = Fn[c].fillna("").astype(str).str.replace("FIN.", "", regex=False)
-        tabs["15c_financial_funnel"] = Fn
-    report.write_tables(os.path.join(out, "comparison"), tabs)
-    fsel = cfg.get("financial") or {}
-    w = S[S["model"].str.contains(r"drivers \+ financial")]
-    w = w if len(w) else S
-    used = w.loc[w["horizons_selected"] > 0]
-    if not fsel.get("select", True):
-        log(f"  financial variables: all used (financial.select: false): {list(w['variable'])}")
-    else:
-        log("  financial variables selected like the macro drivers (screen p <= "
-            f"{float(fsel.get('screen_p', 0.05)):g}, best form, clusters, all significant together at |t| >= "
-            f"{float(fsel.get('t_min', 1.96)):g}): "
-            + (", ".join(f"{r.variable} ({r.form_lag}, horizons {r.selected_at_horizons})" for r in used.itertuples())
-               or "none")
-            + (f"; left out: {', '.join(w.loc[w['horizons_selected'] == 0, 'variable'])}"
-               if (w["horizons_selected"] == 0).any() else ""))
-    return S
+def financial_analysis(ctx, sel, cfg, out, log=print):
+    """Your financial variables: which explain the target beyond the screen-first macro drivers (an analysis, not a
+    forecast). Writes comparison/15_financial_value, 15b_financial_selection, 15c_financial_funnel and
+    15d_financial_equations (src/models/financial.py)."""
+    from src.models import financial
+    feats = (sel.get("screen_first") or sel.get("en_first") or {}).get("features", [])
+    tabs = financial.analyse(ctx, feats, cfg, log)
+    if tabs:
+        report.write_tables(os.path.join(out, "comparison"), tabs)
+    return tabs
 
 
 def main():
@@ -335,7 +255,7 @@ def run(cfg, args):
         comp = comp.merge(DN[["model", "enough_data", "data_note"]], on="model", how="left")
         comp["enough_data"] = comp["enough_data"].fillna(True).astype(bool)
         comp["data_note"] = comp["data_note"].fillna("")
-    FV = safe.step("financial-variable check", lambda: financial_value(comp, cfg, log), log, default=pd.DataFrame())
+    safe.step("financial variables (analysis)", lambda: financial_analysis(ctx, sel, cfg, out, log), log)
     diag = pd.DataFrame([v["diagnostics"] for v in ev.values()] + hc_extra.get("diag", []))
     drivers = pd.concat([v["drivers"] for v in ev.values()] + hc_extra.get("drivers", []))
     scen = pd.concat([v["scenarios"] for v in ev.values()] + ([hc_extra["scen"]] if len(hc_extra.get("scen", [])) else []))
@@ -369,7 +289,7 @@ def run(cfg, args):
     tables = {"1_model_comparison": comp, "2_backtest_by_horizon": by_h.round(4), "3_drivers": drivers,
               "4_diagnostics": diag, "5_scenario_yearend": yearend, "6_scenario_forecasts": scen,
               "7_coefficient_paths": coef_paths, "9_model_list": notes, "12_backtest_forecasts": tests.round(6),
-              "14_data_needs": DN, "15_financial_value": FV}
+              "14_data_needs": DN}
     if len(implausible):
         tables["16_implausible_paths"] = implausible
     if hc_choices is not None:
@@ -405,7 +325,6 @@ def run(cfg, args):
                 all_fitted[k] = pickle.loads(v["fitted"])
             except Exception:
                 pass
-    safe.step("financial-variable selection", lambda: financial_selection(all_fitted, cfg, out, log, ctx), log)
     if (cfg.get("impact") or {}).get("enabled", True):
         log("\nHow the economy affects the target (impact/) ...")
         try:

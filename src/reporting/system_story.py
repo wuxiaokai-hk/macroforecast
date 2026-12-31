@@ -292,49 +292,27 @@ class SystemStory:
                      table=tab)
 
     def s_financial(self):
-        """What the financial variables add, target by target (system/9_financial_value.csv)."""
+        """Which financial variables explain each target beyond its macro drivers (system/9_financial_value.csv)."""
         F = self.read("9_financial_value.csv")
-        if F.empty:
+        if F.empty or "kept" not in F:
             return
         cols = sorted({c.strip() for v in F["financial_variables"].fillna("") for c in str(v).split(",") if c.strip()})
-        ch = pd.to_numeric(F["change_pct"], errors="coerce")
-        helped = F.loc[ch < -2, "target"].tolist()
-        hurt = F.loc[ch > 2, "target"].tolist()
-        head = (f"Your financial variables help {len(helped)} of {len(F)} targets" if helped else
-                "Your financial variables add little to any target")
+        has = F[F["kept"].astype(str) != "none"]
         tab = pd.DataFrame({
             "Target": F["target"].map(lambda n: self.label.get(n, n)),
-            "Macro drivers": [f"{v:.3f}{u}" if v == v else "-" for v, u in zip(F["macro_direct"], F["units"])],
-            "+ financial": [f"{v:.3f}{u}" if v == v else "-" for v, u in zip(F["macro_plus_financial"], F["units"])],
-            "Financial only": [f"{v:.3f}{u}" if v == v else "-" for v, u in zip(F["financial_only"], F["units"])],
-            "Change": [f"{v:+.1f}%" if v == v else "-" for v in ch]})
-        if "selected" in F:
-            tab.insert(1, "Selected", F["selected"].fillna("").astype(str).str.replace(r" \([^)]*\)", "", regex=True))
-        f, ax, p = self.fig("system_financial_value", 8, 0.9 + 0.3 * len(F))
-        y = np.arange(len(F))
-        ax.barh(y, ch.fillna(0).values, color=[C["green"] if v < -2 else C["red"] if v > 2 else C["grey"]
-                                                for v in ch.fillna(0).values])
-        ax.set_yticks(y)
-        ax.set_yticklabels(tab["Target"], fontsize=9)
-        ax.axvline(0, color=C["ink"], lw=0.8)
-        ax.invert_yaxis()
-        ax.set_xlabel("change in error with the financial variables (%): below 0 = more accurate", fontsize=9)
-        self.add("7. Results", head,
-                 "Each target's direct model with and without your financial variables: the difference is what they "
-                 "add beyond the macro data.",
-                 what=[f"Financial variables: {', '.join(cols)} (never a target's own series); for each target "
-                       "and horizon they are selected like the macro drivers (screen, best form, clusters) and all that "
-                       "are significant together are kept.",
-                       "For every target, three benchmark models: its macro drivers alone, with the financial "
-                       "variables, and the financial variables alone (one regression per horizon, the financial "
-                       "variables' values at the forecast origin, so the backtest is honest)."],
-                 result=([f"More accurate with them: {', '.join(self.label.get(n, n) for n in helped)}."] if helped else [])
-                        + ([f"Less accurate with them: {', '.join(self.label.get(n, n) for n in hurt)}."] if hurt else [])
-                        + ["They stay out of the recommended models: they have no scenario paths. Where they help, "
-                           "consider making them targets of the system, so they get a forecast in every scenario."],
-                 read="Errors are the direct models' average backtest errors over the horizon (% for balances, pp for "
-                      "rates). Each target's details: targets/<name>/comparison/15_financial_value.csv.",
-                 chart=self.save(f, p), table=tab)
+            "Explained by (lag, effect per 1%, t)": F["kept"].astype(str),
+            "Adj. R2 without / with": [f"{a:.3f} / {b:.3f}" for a, b in zip(F["adj_r2_without"], F["adj_r2_with"])],
+            "1-quarter error without / with": [f"{a:.3f} / {b:.3f}{u}" for a, b, u in
+                                               zip(F["error_1q_without"], F["error_1q_with"], F["units"])]})
+        self.add("7. Results", (f"Your financial variables explain {len(has)} of {len(F)} targets beyond the macro data"
+                                if len(has) else "Your financial variables explain no target beyond the macro data"),
+                 "For each target: its screen-first ARDL with the financial variables added as lagged terms, selected "
+                 "like the macro drivers. An analysis only: the forecasts use the macro data.",
+                 what=[f"Financial variables: {', '.join(cols)} (never a target's own series); each at lags 1-4, "
+                       "screened, best lag, clusters, and all that are significant together kept."],
+                 read="Lag 1 = the previous quarter's growth. Effect: pp of the target's quarterly growth (or change) per "
+                      "1% faster growth of the variable. Each target's details: targets/<name>/comparison/15*.csv.",
+                 table=tab)
 
     def s_methods(self):
         from ..system.recommend import DESCRIBE

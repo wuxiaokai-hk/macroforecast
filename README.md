@@ -1059,43 +1059,39 @@ outputs/<run_name>/      common/, screen_first/, en_first/, comparison/, summary
 
 **Financial variables from your bank file** (`financial.columns`, `src/models/financial.py`)
 
-Your other series (other balances, rates, flows) may carry more information than the macro data, but they have no scenario paths. Choose a few in the app's ① (one target) or under `financial.columns`. They're used only **at the forecast origin**, in direct forecasts: one regression per horizon h of the target's change h quarters ahead on:
-- its change at the origin;
-- the financial variables' changes at the origin;
-- the macro drivers in that quarter.
+Your other series (other balances, rates, flows): which of them explain the target beyond the macro data, and by how
+much? **An analysis only**: they never enter a forecast, the model comparison, the recommendation or the scenarios,
+which use the macro data.
 
-No future values are needed, so the out-of-sample test stays honest.
-
-They are **selected the way the macro drivers are** (`financial.select: true`, the default), for each horizon and
-on each estimation window only, so the backtest stays honest:
-1. **candidates:** each variable's quarterly change (`financial.forms: [chg]`; `yoy`, the change over four
-   quarters, can be added) at lags 0 to `financial.max_lag` (4) before the forecast origin;
-2. **screen:** each candidate alone in the equation (with the target's change, the macro drivers and the
-   dummies), Newey-West t, kept if p <= `financial.screen_p` (0.05) for the variable as a whole (its lags share the
-   5%, `financial.per_variable`), so a variable with nothing to add rarely gets through by luck;
-3. **best form:** per variable, the lag (and form) with the largest |t|;
+They are added to the **screen-first ARDL** itself (the target's growth on its growth last quarter, the screen-first
+macro drivers at their lags, the one-off dummies) as **lagged terms only**, selected the way the macro drivers are
+(`financial.select: true`, the default):
+1. **candidates:** each variable's quarterly change (`financial.forms: [chg]`; `yoy`, the change over four quarters,
+   can be added) at lags 1 to `financial.max_lag` (4);
+2. **screen:** each candidate alone in the ARDL, Newey-West t, kept if p <= `financial.screen_p` (0.05) for the
+   variable as a whole (its lags share the 5%, `financial.per_variable`), so noise rarely gets through by luck;
+3. **best lag** (and form) per variable;
 4. **clusters:** of two survivors correlated above `financial.cluster_corr` (0.75), the stronger;
-5. **significant together:** all survivors in one equation; the weakest is dropped while any |t| <
-   `financial.t_min` (1.96). Every variable that stays significant is kept (`financial.max_selected` caps it).
+5. **significant together:** all survivors in the ARDL; the weakest dropped while any |t| < `financial.t_min` (1.96).
+   Every variable that stays significant is kept (`financial.max_selected` caps it).
 
-In the one-off quarters (`sample.dummy_quarters`), where the target has a dummy, the financial variables get their
-median, so a few extreme quarters do not decide what is kept. A horizon where none is kept uses the macro drivers
-only. `comparison/15b_financial_selection.csv` (per variable: kept at which horizons, at which lag),
-`15c_financial_funnel.csv` (per horizon: candidates, screened, best form, clusters, significant), the log and the
-process story show the result. `financial.select: false` uses all of them as they are.
+In the one-off quarters (`sample.dummy_quarters`), the financial variables get their median, so a few extreme quarters
+do not decide what is kept. `financial.select: false` puts every variable in at lag 1.
 
-Three models make the comparison:
-- **Direct: <approach> drivers:** the macro drivers in direct form, the baseline.
-- **… + financial:** the same plus the financial variables.
-- **Direct: own history + financial:** the financial variables without macro drivers.
-
-`comparison/15_financial_value.csv`, the log and the process story say what the financial variables add: the baseline's error vs. with them, vs. the best model without them. They're benchmarks, so the recommended model (which drives the scenarios) stays macro-only unless `financial.recommend: true`. The selection drops those that add nothing, but every candidate is one more chance of a false positive: give it the series you have a reason to expect to matter.
+What you get (`comparison/`):
+- `15b_financial_selection.csv`: per variable, kept or not, its lag, coefficient, t, effect (pp of the target's growth
+  per 1% faster growth), and how often the same selection, redone on shorter histories, keeps it;
+- `15d_financial_equations.csv`: the ARDL with and without them (every coefficient);
+- `15_financial_value.csv`: adjusted R², BIC and a one-quarter-ahead backtest error with and without them (at each
+  origin the selection is redone and both equations re-estimated on the data up to it);
+- `15c_financial_funnel.csv`: candidates -> screened -> best lag -> clusters -> significant;
+- three process-story slides: "Financial variables that explain the target: ...", the equation with and without,
+  and the one-quarter accuracy.
 
 **In a system:** choose them in the app's system set-up (the series of the file that are not targets), or under
-`system.financial` in the system config. Every target gets the same three models (never with its own series), and
-`system/9_financial_value.csv` and a slide of the system deck compare, target by target, the error with and without
-them. Where they help a lot, consider making them targets of the system: then they get a forecast in every scenario
-and can drive the other targets.
+`system.financial`. Every target gets the same analysis (never with its own series); `system/9_financial_value.csv` and
+a system-deck slide list, target by target, the variables that explain it. To use one in the forecasts, make it a
+target of the system: then it gets a forecast in every scenario and can drive the other targets.
 
 **Rates between 0 and 100%: probit and logit** (`target.transform: probit | logit`, `src/utils/target.py`)
 

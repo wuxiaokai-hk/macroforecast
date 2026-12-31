@@ -1114,11 +1114,10 @@ try:                                          # the page: any error is explained
                                 S["fin_cols"] = st.multiselect(
                                     "Financial variables from this file (optional)",
                                     [c for c in _num if c not in _picks], key="sys_fin_cols",
-                                    help="Your other series (other balances, rates, margins). For every target, three "
-                                         "benchmark models are added: its macro drivers alone, with these, and these "
-                                         "alone, so the results show what they add. They are selected like the macro "
-                                         "drivers (screen, best lag, clusters); all that are significant are kept. "
-                                         "They have no scenario paths, so the recommended models stay macro-only.")
+                                    help="Your other series (other balances, rates, margins): which of them explain each "
+                                         "target beyond the macro data? They are added to each target's screen-first "
+                                         "ARDL as lagged terms, selected like the macro drivers; every one that is "
+                                         "significant is kept. An analysis only: the forecasts use the macro data.")
                             else:
                                 st.caption("Pick two or more.")
                         elif len(_num) > 1:
@@ -1130,12 +1129,10 @@ try:                                          # the page: any error is explained
                                     "Financial variables from this file (optional)",
                                     [c for c in _num if c != target],
                                     key=f"fin_cols_{target}",
-                                    help="Your other series (other balances, rates, flows). They have no scenario paths, so "
-                                         "they are used only at the forecast origin (one regression per horizon) in three "
-                                         "benchmark models: the macro drivers alone, with them, and them alone. The "
-                                         "comparison shows what they add; the recommended model stays macro-only. They "
-                                         "are selected like the macro drivers (screen, best lag, clusters) and all that "
-                                         "are significant together are kept.")
+                                    help="Your other series (other balances, rates, flows): which of them explain the "
+                                         "target beyond the macro data? They are added to the screen-first ARDL as lagged "
+                                         "terms, selected like the macro drivers (screen, best lag, clusters); every one "
+                                         "that is significant is kept. An analysis only: the forecasts use the macro data.")
                     except Exception as _ex:                   # say it: a hidden error looks like 'no targets'
                         st.error(f"Could not read the target file to list its series: {type(_ex).__name__}: "
                                  f"{str(_ex)[:300]}. Check it has a date column and one column per series.")

@@ -68,7 +68,7 @@ DEFAULTS = {
                "lookalike_corr": 0.75, "draws": 300, "seed": 42, "attribution": True, "attribution_models": "explanatory+best", "what_if": [], "episodes": []},
     "recommend": {"require_formula": True, "weights": {"accuracy": 0.6, "interpretation": 0.3, "sensitivity": 0.1}, "max_error_ratio": 1.5,
                   "min_coverage": 0.25, "max_drivers": 5, "transparency": {}, "require_stable": True},
-    "financial": {"columns": [], "recommend": False, "file": None, "date_column": None, "select": True,
+    "financial": {"columns": [], "file": None, "date_column": None, "select": True,
                   "forms": ["chg"], "max_lag": 4, "per_variable": True, "screen_p": 0.05, "cluster_corr": 0.75, "t_min": 1.96,
                   "max_selected": None},
     "oos": {"first_origin": None, "step": 4, "horizon": None, "window": "expanding", "window_length": 40,

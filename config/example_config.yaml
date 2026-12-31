@@ -254,19 +254,18 @@ en_first:                           # Elastic Net -> group correlated picks -> s
   rep_tolerance: 0.75
 
 
-financial:                        # your other series in the bank file: what do they add? (src/models/financial.py)
-  columns: []                     # e.g. [mortgage_rate, deposit_balance]: used only at the forecast origin (direct
-                                  #   forecasts, one regression per horizon) in three benchmark models
-  select: true                    # selected like the macro drivers, per horizon (false = all, as they are):
-  forms: [chg]                    #   candidates: quarterly change (add yoy, the change over 4 quarters: it is
-                                  #   persistent and lets more noise through), at lags 0..max_lag before the origin
-  max_lag: 4
-  screen_p: 0.05                  #   screen: each alone, Newey-West t, kept if p <= screen_p
-  per_variable: true              #   ... for the variable as a whole (its forms and lags share the 5%)
-  cluster_corr: 0.75              #   best form per variable; of two correlated above this, the stronger
-  t_min: 1.96                     #   all left in one equation; the weakest dropped while any |t| < t_min
+financial:                        # your other series in the bank file: which explain the target? An analysis only:
+                                  #   never in the forecasts, which use the macro data (src/models/financial.py)
+  columns: []                     # e.g. [mortgage_rate, deposit_balance]
+  select: true                    # selected like the macro drivers, as lagged terms in the screen-first ARDL
+                                  #   (false: each at lag 1, all of them)
+  forms: [chg]                    #   candidates: quarterly change (add yoy, the change over 4 quarters),
+  max_lag: 4                      #   at lags 1..max_lag
+  screen_p: 0.05                  #   screen: each alone in the ARDL, Newey-West t, kept if p <= screen_p
+  per_variable: true              #   ... for the variable as a whole (its lags share the 5%)
+  cluster_corr: 0.75              #   best lag per variable; of two correlated above this, the stronger
+  t_min: 1.96                     #   all left in the ARDL; the weakest dropped while any |t| < t_min
   max_selected: null              #   null = keep all that are significant; a number caps it
-  recommend: false                # true: they may be recommended (they have no scenario paths)
 
 data_needs:                       # is each model's smallest training sample big enough? (src/models/data_needs.py)
   mode: flag                      # flag: run, mark and do not recommend models short of data; skip: do not run them

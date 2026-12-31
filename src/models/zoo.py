@@ -290,30 +290,6 @@ def build(cfg, ctx, sel, log=print):
                                                                       for i in long_run_items()) + "; short run: literature core",
                     ecm_cfg.get("source", ""))
 
-    with safe.section("models: financial variables", log) as _sec:
-        _sec.check()
-        fin = getattr(ctx, "financial", None)
-        if fin is not None and len(fin.columns):            # your other series: what they add (direct forecasts)
-            from .financial import DirectFinancial
-            fcfg = cfg.get("financial") or {}
-            fsel = {"select": fcfg.get("select", True), "max_selected": fcfg.get("max_selected"),
-                    "screen_p": fcfg.get("screen_p", 0.05), "t_min": fcfg.get("t_min", 1.96),
-                    "cluster_corr": fcfg.get("cluster_corr", 0.75), "forms": fcfg.get("forms") or ["chg"],
-                    "max_lag": fcfg.get("max_lag", (cfg.get("features") or {}).get("max_lag", 4)),
-                    "per_variable": fcfg.get("per_variable", True)}
-            Hf = int(cfg["sample"]["horizon"])
-            fcols = list(fin.columns)
-            tag = "screen first" if sel.get("screen_first") else ("elastic net first" if sel.get("en_first") else "")
-            how = ("one regression per horizon h: target change h quarters ahead on its change and the financial "
-                   "variables at the origin (known when forecasting) and the macro drivers in that quarter")
-            if champion:
-                add(DirectFinancial(f"Direct: {tag} drivers", champion, [], Hf),
-                    "Direct forecasts with the macro drivers only: the baseline for the financial versions", how)
-                add(DirectFinancial(f"Direct: {tag} drivers + financial", champion, fcols, Hf, **fsel),
-                    f"Direct forecasts with the macro drivers and the financial variables {fcols}", how)
-            add(DirectFinancial("Direct: own history + financial", [], fcols, Hf, **fsel),
-                f"Direct forecasts with the target's own change and the financial variables {fcols}", how)
-
     with safe.section("models: censored (zeros)", log) as _sec:
         _sec.check()
         zi = getattr(ctx, "zero_info", None) or {}

@@ -432,29 +432,24 @@ def test_financial_variables_from_their_own_file(tmp_path):
 
 
 def test_financial_variables_are_selected_not_all_used():
-    """Selected like the macro drivers: noise is left out; a series that leads the target is kept, at its lag; and
-    every one that is significant together is kept (no cap)."""
-    from src.models.financial import DirectFinancial
+    """Selected like the macro drivers, as lagged terms of the ARDL: noise is left out; a series that moves the
+    target a quarter later is kept at lag 1, one that moves it three quarters later at lag 3; all significant kept."""
+    from src.models.financial import choose
     rng = np.random.default_rng(0)
-    n = 90
-    lead, lag2 = rng.normal(0, 1, n), rng.normal(0, 1, n)
-    y = np.r_[0.0, 0.8 * lead[:-1]] + np.r_[0.0, 0.0, 0.0, 0.6 * lag2[:-3]] + rng.normal(0, 0.3, n)
+    n = 120
+    a, b = rng.normal(0, 1, n), rng.normal(0, 1, n)
+    y = np.zeros(n)
+    for t in range(3, n):
+        y[t] = 0.2 * y[t - 1] + 0.8 * a[t - 1] + 0.6 * b[t - 3] + rng.normal(0, 0.3)
     q = pd.period_range("2000Q1", periods=n, freq="Q")
-    fin = pd.DataFrame({"FIN.lead": lead, "FIN.lag2": lag2, **{f"FIN.noise{i}": rng.normal(0, 1, n) for i in range(4)}},
-                       index=q)
-
-    def panel(m):
-        P = pd.DataFrame({"y": y}, index=q)
-        for c in m.fin:
-            form = {"chg": fin[c], "yoy": fin[c].rolling(4).sum()}
-            for f in m.forms:
-                for l in range(m.max_lag + 1):
-                    P[f"{c}|{f}|L{l}"] = form[f].shift(l)
-        return P
-    m = DirectFinancial("t", [], list(fin.columns), 2, forms=("chg", "yoy"))
-    m.fit(panel(m), q[5], q[-1])
-    assert sorted(m.selected[1]) == ["FIN.lag2|chg|L2", "FIN.lead|chg|L0"], m.selected[1]
-    assert m.funnel[1]["candidates"] == 6 * 2 * 5 and m.funnel[1]["significant"] == 2
-    allm = DirectFinancial("t", [], list(fin.columns), 2, select=False)
-    allm.fit(panel(allm), q[5], q[-1])
-    assert len(allm.eq[1][0]) == 2 + 6                              # const, own change, all six as they are
+    fin = {"FIN.a": a, "FIN.b": b, **{f"FIN.noise{i}": rng.normal(0, 1, n) for i in range(4)}}
+    F = pd.DataFrame({f"{c}|chg|L{l}": pd.Series(v, index=q).shift(l) for c, v in fin.items() for l in range(1, 5)})
+    X = pd.DataFrame({"const": 1.0, "y_lag1": pd.Series(y, index=q).shift(1)}, index=q)
+    ok = X.notna().all(axis=1) & F.notna().all(axis=1)
+    st = {"select": True, "forms": ["chg"], "max_lag": 4, "screen_p": 0.05, "per_variable": True,
+          "cluster_corr": 0.75, "t_min": 1.96, "max_selected": None}
+    keep, tt, jt, fun = choose(X[ok], F[ok], y[ok.values], st)
+    assert sorted(keep) == ["FIN.a|chg|L1", "FIN.b|chg|L3"], keep
+    assert fun["candidates"] == 24 and fun["significant"] == 2
+    allk, *_ = choose(X[ok], F[ok], y[ok.values], {**st, "select": False})
+    assert len(allk) == 6                                   # select: false -> every variable at lag 1
