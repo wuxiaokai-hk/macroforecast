@@ -293,8 +293,9 @@ class Story:
                   self.s_signs, self.s_literature, self.s_transforms, self.s_stationarity, self.s_lags,
                   self.s_funnel, self.s_screen, self.s_bestform, self.s_clusters, self.s_shortlist, self.s_en,
                   self.s_stability, self.s_focus, self.s_search_rules, self.s_search_rank, self.s_search_pick, self.s_families, self.s_twins,
-                  self.s_backtest_design, self.s_one_origin, self.s_all_origins, self.s_leaderboard, self.s_data_needs, self.s_financial,
+                  self.s_backtest_design, self.s_one_origin, self.s_all_origins, self.s_leaderboard, self.s_data_needs,
                   self.s_by_horizon, self.s_oos_design, self.s_oos_gap, self.s_oos_vintages, self.s_driver_stability, self.s_holdout,
+                  self.s_financial,
                   self.s_scorecard, self.s_rec_model, self.s_rec_effects, self.s_rec_fit, self.s_coef_paths, self.s_diagnostics,
                   self.s_scen_inputs, self.s_scen_forecast, self.s_contrib, self.s_scen_check,
                   self.s_impact_responses, self.s_impact_reliability, self.s_impact_attribution, self.s_impact_whatif,
@@ -1112,16 +1113,35 @@ class Story:
                  why=["A linear model of the changes can forecast a level below zero, and treats a run of zeros as "
                       "ordinary changes; the censored models know the floor."], result=res)
 
+    FIN = "8. Testing: your financial variables"
+
     def s_financial(self):
         T = self.finval
-        if T.empty:
+        cols = (self.cfg.get("financial") or {}).get("columns") or []
+        if T.empty or "comparison" not in T:
+            how = ["In the app: step ①, choose the target by name (not '(detect)'), then pick a few series in "
+                   "'Financial variables from this file'. In a config: financial: {columns: [...]}; in a system: "
+                   "system.financial: [...].",
+                   "Pick a few series you expect to matter (other balances, rates, margins): every one adds "
+                   "coefficients to estimate."]
+            if cols:
+                self.add(self.FIN, "Your financial variables could not be evaluated",
+                         f"{', '.join(map(str, cols))} were chosen, but the comparison models did not run: the "
+                         "log says why (often: the columns are not in the bank file, or too few quarters).",
+                         what=[f"Chosen: {', '.join(map(str, cols))}."], result=how)
+            else:
+                self.add(self.FIN, "No financial variables were chosen for this run",
+                         "Other series of your bank file (deposits, other loans, margins) can be tested here: does "
+                         "adding them make the forecast more accurate than the macro data alone?",
+                         what=["Three benchmark models are compared when they are chosen: the macro drivers alone, "
+                               "the same with your financial variables, and your financial variables alone."],
+                         result=how)
             return
         g = {r.comparison: r for r in T.itertuples()}
         b0 = g.get("Macro drivers, direct (baseline)")
         b1 = g.get("Macro drivers + financial, direct")
         al = g.get("Financial only (own history + financial), direct")
         best = g.get("Best model overall (no financial)")
-        cols = (self.cfg.get("financial") or {}).get("columns") or []
         gain = (b0.error - b1.error) / b0.error * 100 if b0 and b1 and b0.error else None
         if gain is None:
             head = "What your financial variables add"
@@ -1133,7 +1153,7 @@ class Story:
             head = f"Your financial variables make the forecast worse ({-gain:.0f}%)"
         tab = T.rename(columns={"comparison": "Comparison", "model": "Model", "error": "Error"})[["Comparison", "Model", "Error"]]
         tab["Error"] = tab["Error"].map(lambda v: f"{v:.3f}%")
-        self.add("7. Testing", head,
+        self.add(self.FIN, head,
                  "The same direct model with and without the other series of your bank file: the difference is what "
                  "they add beyond the macro data.",
                  what=[f"Financial variables: {', '.join(map(str, cols))}. Their values are used only at the forecast "
@@ -1141,10 +1161,13 @@ class Story:
                        "Macro drivers enter as in every model, from the scenario."],
                  why=["They have no scenario paths, so they are a benchmark: the recommended model, which drives the "
                       "scenarios, uses the macro data only (financial.recommend: true to allow them)."],
-                 result=[f"Direct, macro drivers: {b0.error:.3f}%; adding the financial variables: {b1.error:.3f}%."
+                 result=[f"Tested: {', '.join(str(c).replace('FIN.', '') for c in cols)}.",
+                         f"Direct, macro drivers: {b0.error:.3f}%; adding the financial variables: {b1.error:.3f}%."
                          if b0 and b1 else "",
                          f"Financial variables without macro drivers: {al.error:.3f}%." if al else "",
-                         f"Best model without them: {best.model} ({best.error:.3f}%)." if best else ""],
+                         f"Best model without them: {best.model} ({best.error:.3f}%)" +
+                         (": still more accurate than the direct model with them." if b1 and best.error < b1.error
+                          else ": the direct model with them beats it." if b1 else ".") if best else ""],
                  table=tab)
 
     def s_data_needs(self):
@@ -1157,7 +1180,7 @@ class Story:
         tab = short.rename(columns={"model": "Model", "family": "Family", "coefficients": "Coefficients",
                                     "needs": "Needs", "has": "Has", "unit": "Unit"})[
             ["Model", "Family", "Coefficients", "Needs", "Has", "Unit"]] if len(short) else None
-        self.add("7. Testing", f"Enough data? {len(short)} of {len(D)} models are short of it" if len(short) else
+        self.add("8. Testing", f"Enough data? {len(short)} of {len(D)} models are short of it" if len(short) else
                  f"Enough data? Every model has enough ({has} quarters in the smallest training sample)",
                  "A model fitted on too few quarters can look accurate by chance: those short of data are flagged and "
                  "not recommended." if len(short) else "No model is asked to learn more than the data can support.",
